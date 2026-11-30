@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dieline Studio</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>var PDFJS_URL="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +28,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn:hover{border-color:var(--mute)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
 .app{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:calc(100vh - 66px)}
 aside{background:var(--panel);border-right:1px solid var(--line);padding:18px}
-aside>section,#layPanel>section,#desPanel>section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+aside>section,#layBody>section,#desPanel>section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .brand h1 a{color:inherit;text-decoration:none}
 body.home .app,body.home .ex{display:none}body:not(.home) #home{display:none}
 #home{padding:clamp(18px,3vw,40px) max(2.5vw,16px)}
@@ -144,6 +145,21 @@ body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom 
 .chk2{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.chk2 li{font-size:13px;padding:7px 10px;border-radius:8px;line-height:1.35}
 .chk2 .e{background:light-dark(#fdecea,#3a1717);color:light-dark(#b3261e,#ff9c94)}.chk2 .w{background:light-dark(#fff6e6,#3a2c12);color:light-dark(#9a5b00,#ffc76b)}.chk2 .o{background:light-dark(#eaf7ee,#13301d);color:light-dark(#15803d,#6fdc94)}.chk2 .i{background:light-dark(#e8f0fb,#14243a);color:light-dark(#1f4f8f,#8cb8f0)}
 .sheetbg{fill:#fff;stroke:#9aa3ad}.lguide{fill:none;stroke:#00A3E0;stroke-dasharray:4 3}.lcut{fill:none;stroke:#e2231a}.lblock{fill:#00A3E0;fill-opacity:.05;stroke:none}.marks *{fill:#111}.marks .wr{fill:#fff;stroke:#00A3E0}
+.lmarg{fill:#00A3E0;fill-opacity:.06}.lcells rect{fill:#00A3E0;fill-opacity:.07}.lcells rect.gh{fill-opacity:.035}.lwhite rect{fill:#10B981;fill-opacity:.16;stroke:none}
+.chip.bad{border-color:#e2231a;color:#e2231a}.chip.bad b{color:inherit}
+.chk2 li b{display:inline-block;width:1.1em}
+#layPanel details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}#layPanel details>summary::-webkit-details-marker{display:none}
+#layPanel details>summary h2{margin:0;flex:1}#layPanel details>summary::after{content:'+';font-size:18px;color:var(--mute)}#layPanel details[open]>summary::after{content:'–'}#layPanel details[open]>summary{margin-bottom:6px}
+.f.ft{grid-template-columns:minmax(0,1fr) 170px}.f.fw{grid-template-columns:88px minmax(0,1fr)}.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:14px}.mrow .seg button{padding:0 10px;font-size:13px}#lProf{padding:0;margin-top:4px}.f.ft .in input{text-align:left;font-size:14px}
+.cg{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}.cg .chk{margin:2px 0}
+.pm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}.pm[hidden]{display:none}
+.pm .box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column}
+.pm .hd,.pm .ft2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.pm .ft2{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
+.pm .hd h2{margin:0;flex:1;font-size:17px}.pm .hd select{width:auto;flex:1;min-width:200px}
+.pm .bd{overflow:auto;padding:4px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
+.pm h4{grid-column:1/-1;margin:14px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.pf{display:grid;gap:4px;font-size:13px}.pf.wide{grid-column:1/-1}.pf textarea{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--board);color:inherit;padding:6px 8px}
+.pf.chk{display:flex}@media(max-width:640px){.pm .bd{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header class="top">
   <div class="brand"><h1><a href="#gallery" id="homeLink">Dieline Studio</a></h1><p>Parametric packaging, folder, print and geometric templates, 1:1 for die making</p></div>
@@ -168,25 +184,7 @@ body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom 
 <aside id="side">
   <div class="crumb"><button class="lnk back" id="back">← All designs</button><h2 class="tname" id="tname"></h2><p class="hint" id="tdesc"></p>
     <div class="seg vt" role="group" aria-label="Step"><button data-view="design">1 · Design</button><button data-view="layout">2 · Sheet layout</button></div></div>
-  <div id="layPanel" hidden>
-  <section><h2>Die cutter</h2>
-    <div class="f"><label for="lMach">Machine</label><select id="lMach"></select></div>
-    <div class="f" id="lModeRow"><label for="lMode">Mode</label><select id="lMode"></select></div>
-    <p class="mcard" id="lCard"></p></section>
-  <section><h2>Sheet</h2>
-    <div class="f"><label for="lSheet">Sheet size</label><select id="lSheet"></select></div>
-    <div id="lSheetF"></div><button class="btn sm" id="lSwap">Swap width and length</button></section>
-  <section><h2>Layout</h2><div id="lLayF"></div></section>
-  <section><h2>Artwork (optional)</h2>
-    <p class="hint">Add the print artwork as a PDF the same size as the flat design (bleed outside the trim box is fine). It's stepped into every position on the print PDF.</p>
-    <label class="btn sm up">Choose artwork PDF<input type="file" id="lArt" accept=".pdf,application/pdf" hidden></label> <button class="lnk" id="lArtX" hidden>Remove</button>
-    <p class="hint" id="lArtS"></p>
-    <label class="chk"><input type="checkbox" id="lProof"> Show die lines on the print PDF (proof only)</label></section>
-  <section><h2>Export</h2>
-    <div class="xg"><button class="btn" id="lxDie">Die PDF</button><button class="btn" id="lxDxf">Die DXF (zip)</button><button class="btn" id="lxPrint">Print PDF</button><button class="btn pri" id="lxPkg">Die-maker package</button></div>
-    <p class="hint">Die PDF and DXF hold every position with CUT, CREASE, PERF, EMBOSS, DEBOSS and REG_MARKS on separate layers. The package adds the print PDF and a job sheet.</p></section>
-  <div id="lChecks"></div>
-  </div>
+  <div id="layPanel" hidden><div id="lChecks" aria-live="polite"></div><div id="layBody"></div></div>
   <div id="desPanel">
   <section>
     <div class="row"><h2>Dimensions</h2><div class="seg" role="group" aria-label="Units"><button data-u="mm">mm</button><button data-u="in">in</button></div></div>
@@ -231,6 +229,11 @@ body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom 
   </div>
 </main>
 </div>
+<div class="pm" id="pModal" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="box">
+ <div class="hd"><h2 id="pTitle">Machine profiles</h2><select id="pSel" aria-label="Profile"></select><button class="btn sm" data-close>Close</button></div>
+ <div class="hd"><button class="btn sm" id="pNew">New</button><button class="btn sm" id="pDup">Duplicate</button><button class="btn sm" id="pDel">Delete / restore</button><button class="btn sm" id="pImport">Import JSON</button><button class="btn sm" id="pExport">Export JSON</button><input type="file" id="pImportIn" accept=".json,application/json" hidden><span class="hint" id="pNote"></span></div>
+ <div class="bd" id="pForm"></div>
+ <div class="ft2"><button class="btn sm" data-close>Cancel</button><button class="btn sm pri" id="pSave">Save and use</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -816,7 +819,7 @@ function san(src){const p={...src},n=(v,d)=>{v=+v;return isFinite(v)&&v>0?v:d},z
 function gen(src){const p=san(src),T=TPL[p.tpl];
  const o=norm(KIND[T.kind](p,T));windows(o,p.windows||[]);emboss(o,p.emb||[]);perfs(o,p.perfs||[]);
  {const rot=((+p.drot||0)%360+360)%360;if(rot)rotateGeo(o,rot)}
- if(p.fold==='perf'){o.fperf.push(...dash(o.crease,Math.max(0.5,+p.perfLen||3)));o.crease=[]}
+ if(p.fold==='perf'){o.fperfL=o.crease.map(q=>q.slice());o.fperf.push(...dash(o.crease,Math.max(0.5,+p.perfLen||3)));o.crease=[]}
  return o}
 function rotateGeo(o,rot){const w=o.w,h=o.h,f=rot===90?([x,y])=>[h-y,x]:rot===180?([x,y])=>[w-x,h-y]:([x,y])=>[y,w-x],mp=ps=>ps.map(pl=>{const q=pl.map(f);if(pl.kind)q.kind=pl.kind;return q});
  for(const k of['cut','crease','perf','fperf','glue','win','emb'])o[k]=mp(o[k]);
@@ -887,11 +890,12 @@ function draw(){if(view==='layout'){drawLayout();return}
  <g class="crease" id="gC">${paths(geo.crease)}</g><g class="perf" id="gP">${paths(geo.perf)}</g><g class="perf" id="gF">${paths(geo.fperf)}</g><g class="cut" id="gK">${paths(geo.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${geo.emb.map(D).join('')}"/></g><g id="hits">${geo.sel.map((q,k)=>`<path class="hit${drag&&drag.k===k?' on':''}" data-sel="${k}" d="${D(q.pts)}Z"><title>${esc(q.lab)} · drag to move</title></path>`).join('')}</g>`;
  setVB()}
 function setVB(){const r=stage.getBoundingClientRect();if(!r.width)return;const k=r.width/vb.w;
+ svg.querySelectorAll('[data-sw]').forEach(e=>{e.setAttribute('stroke-width',e.dataset.sw/k);if(e.dataset.da)e.setAttribute('stroke-dasharray',e.dataset.da.split(' ').map(v=>v/k).join(' '))});svg.querySelectorAll('[data-fs]').forEach(e=>e.setAttribute('font-size',e.dataset.fs/k));
  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
  const gK=$('#gK'),gC=$('#gC'),gP=$('#gP'),gl=svg.querySelector('.gl');
  if(gK)gK.setAttribute('stroke-width',1.6/k);if(gC){gC.setAttribute('stroke-width',1.4/k);gC.setAttribute('stroke-dasharray',`${6/k} ${4/k}`)}
  if(gP){gP.setAttribute('stroke-width',1.8/k);gP.setAttribute('stroke-dasharray',`${2/k} ${3/k}`)}const gF=$('#gF');if(gF)gF.setAttribute('stroke-width',1.6/k);const gE=$('#gE');if(gE)gE.setAttribute('stroke-width',1.2/k);const gH=$('#hits');if(gH){gH.setAttribute('stroke-width',2/k);gH.setAttribute('stroke-dasharray',`${5/k} ${3/k}`)}if(gl)gl.setAttribute('stroke-width',1/k)}
-function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+20,y0:-14}:{w:geo.w,h:geo.h,y0:0};
+function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+64,y0:-52}:{w:geo.w,h:geo.h,y0:0};
  let w=E.w*1.1,h=E.h*1.1+0.0001;const ar=r.width/r.height;if(w/h<ar)w=h*ar;else h=w/ar;
  vb={x:E.w/2-w/2,y:E.y0+E.h/2-h/2,w,h};setVB()}
 function zoomAt(ux,uy,f){vb.x=ux-(ux-vb.x)*f;vb.y=uy-(uy-vb.y)*f;vb.w*=f;vb.h*=f;setVB()}
@@ -921,79 +925,268 @@ $('#zi').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.8);$('#zo').onclick=()=>zo
 const ro=new ResizeObserver(fit);ro.observe(stage);
 
 
-/* ---------- sheet layout (ported from DieLayout: machine rules, imposition, marks, exports) ---------- */
-const MACH={
- dsm1000:{name:'Duplo DSM-1000 platen die cutter',minW:279,minH:279,maxW:530,maxH:750,defW:508,defH:711.2,cutW:494,cutH:710,rule:5000,speed:3100,marks:'dsm',alignX:'right',
-  modes:{diecut:{lab:'Die-cut only',min:{lead:10,trail:10,left:10,right:23,gx:0,gy:0},def:{lead:10,trail:10,left:10,right:33,gx:3,gy:3}},
-   sep:{lab:'Die-cut + waste separation',min:{lead:50,trail:50,left:35,right:35,gx:20,gy:50},def:{lead:50,trail:50,left:35,right:35,gx:20,gy:50}}},
-  note:'Rules from the DSM-1000 spec sheet and instruction manual (Rev.2609). Strip marks sit 12 mm in from the non-operator (right) edge; total blade length 5000 mm or less.'},
- ud310:{name:'Duplo UD-310 rotary die cutter',minW:210,minH:297,maxW:389.9,maxH:519.9,defW:330.2,defH:482.6,cutW:355.6,cutH:508,speed:4000,marks:'ud310',alignX:'center',
-  modes:{diecut:{lab:'Die-cut',min:{lead:10,trail:10,left:10,right:10,gx:10,gy:6},def:{lead:25,trail:10,left:10,right:10,gx:10,gy:10}}},
-  note:'Rules from the UD-310 prepress and die line guide. With the X/Y marks the first cut must be at least 25 mm from the lead edge; max die plate 14 × 20 in.'},
- dpc600:{name:'Duplo DPC-600 PKG digital die cutter',pending:true,defW:508,defH:711.2,marks:'dots4',alignX:'center',
-  modes:{diecut:{lab:'Digital cut',min:{lead:0,trail:0,left:0,right:0,gx:0,gy:0},def:{lead:25,trail:50,left:25,right:25,gx:6,gy:6}}},
-  note:'Registration: four 3.2 mm dots, 20 mm in from the sides, 20 mm from the lead edge and 45.4 mm from the trail edge (from the Duplo Pocket Folder sample). Sheet limits, margins and speed still to come.'},
- generic:{name:'Generic die cutter',marks:'target',alignX:'center',defW:330.2,defH:482.6,
-  modes:{diecut:{lab:'Die-cut',min:{lead:0,trail:0,left:0,right:0,gx:0,gy:0},def:{lead:15,trail:10,left:8,right:8,gx:6,gy:6}}},note:'Target marks 5 mm in from each corner. Use for machines without a profile yet.'}};
-const LSHEETS=[['20 × 28 in',508,711.2],['20 × 26 in',508,660.4],['19 × 25 in',482.6,635],['B2 500 × 707 mm',500,707],['530 × 750 mm (DSM-1000 max)',530,750],['A2 420 × 594 mm',420,594],['14.33 × 20.5 in',364,520.7],['13 × 20 in',330.2,508],['13 × 19 in',330.2,482.6],['12 × 18 in',304.8,457.2],['SRA3 320 × 450 mm',320,450],['11 × 17 in',279.4,431.8]];
-const LDEF=()=>{const M=MACH.dsm1000,d=M.modes.diecut.def;return{machine:'dsm1000',mode:'diecut',sheetW:M.defW,sheetH:M.defH,rot:'auto',cols:0,rows:0,gx:d.gx,gy:d.gy,m:{lead:d.lead,trail:d.trail,left:d.left,right:d.right},alignX:M.alignX,alignY:'center',qty:0,proof:false}};
-if(!S.lay||!MACH[S.lay.machine])S.lay=LDEF();
+/* ---------- sheet layout: DieLayout engine (machine profiles, imposition with blade-length limit and progressive pressing, every check, marks) ----------
+   Units: mm. Sheet coordinates: x across from the left (operator) edge, y down from the LEAD edge (feed direction is +y). */
 let art=null;
-function applyMachine(id,mode){const M=MACH[id],L=S.lay;L.machine=id;L.mode=M.modes[mode]?mode:'diecut';const d=M.modes[L.mode].def;L.gx=d.gx;L.gy=d.gy;L.m={lead:d.lead,trail:d.trail,left:d.left,right:d.right};L.alignX=M.alignX;if(mode===undefined){L.sheetW=M.defW;L.sheetH=M.defH}L.cols=0;L.rows=0}
-function dsmMarks(W,H,t){const P=[],pb=[],inset=12,X0=W-inset-t,rect=(x,y,w,h)=>P.push({k:'fr',x,y,w,h});
- rect(X0,12,t,20);const cf1=H-10,cf0=cf1-t;if(H-10-t<198)pb.push('Sheet is too short for the DSM-1000 feed-direction mark (needs 198 mm from the lead edge).');rect(W-inset-16,cf0,16,t);
- const zones=[[231,251],[363,383],[439,459],[470,490],[647,667]],len=30,maxEnd=cf0-30-2,ok=v=>v>=195&&v+len<=maxEnd&&!zones.some(([a,b])=>v<b&&v+len>a);let s0=null;for(let c=Math.floor(maxEnd-len);c>=195;c--)if(ok(c)){s0=c;break}
- if(s0==null)pb.push('No valid position for the DSM-1000 moving-side mark on this sheet length.');else rect(X0,s0,t,len);
- return{prims:P,problems:pb,desc:`DSM-1000 strip marks ${t} mm wide, 12 mm in from the right (non-operator) edge: fixed mark 12–32 mm from lead${s0!=null?`, moving mark ${s0}–${s0+len} mm`:''}, feed mark 10 mm from trail.`}}
-function markPrims(M,W,H){if(M.marks==='dsm')return dsmMarks(W,H,3);
- if(M.marks==='ud310'){const P=[{k:'fr',x:W/2-50,y:5,w:100,h:3},{k:'fr',x:W/2-100-1.5,y:5,w:3,h:20}];return{prims:P,problems:[],desc:'UD-310 X/Y marks: 100 × 3 mm Y bar centered 5 mm from lead, 3 × 20 mm X mark 100 mm left of center (face up).'}}
- if(M.marks==='dots4'){const r=1.6;return{prims:[[20,20],[W-20,20],[20,H-45.4],[W-20,H-45.4]].map(([x,y])=>({k:'fc',x,y,r})),problems:[],desc:'Four 3.2 mm registration dots: 20 mm from the sides, 20 mm from the lead edge and 45.4 mm from the trail edge.'}}
- const P=[];for(const[x,y]of[[7.5,7.5],[W-7.5,7.5],[7.5,H-7.5],[W-7.5,H-7.5]])P.push({k:'sc',x,y,r:1.55,w:0.18},{k:'ln',a:[x-2.5,y],b:[x+2.5,y],w:0.18},{k:'ln',a:[x,y-2.5],b:[x,y+2.5],w:0.18});
- return{prims:P,problems:[],desc:'Target marks 5 mm in from each sheet corner.'}}
-function computeLayout(){const L=S.lay,M=MACH[L.machine],md=M.modes[L.mode]||M.modes.diecut,W=L.sheetW,H=L.sheetH,m=L.m,iw=geo.w,ih=geo.h;
- const aw=W-m.left-m.right,ah=H-m.lead-m.trail,limW=M.cutW?Math.min(aw,M.cutW):aw,limH=M.cutH?Math.min(ah,M.cutH):ah;
- const fitN=(a,s,g)=>s>0?Math.max(0,Math.floor((a+g+1e-6)/(s+g))):0;
- const tryR=rot=>{const w=rot?ih:iw,h=rot?iw:ih,fc=fitN(limW,w,L.gx),fr=fitN(limH,h,L.gy),c=L.cols>0?L.cols:fc,r=L.rows>0?L.rows:fr;return{rot,w,h,c,r,fc,fr,n:c*r}};
- const pick=L.rot==='auto'?[tryR(0),tryR(90)].reduce((a,b)=>b.n>a.n?b:a):tryR(+L.rot);
- const bw=pick.c*pick.w+Math.max(0,pick.c-1)*L.gx,bh=pick.r*pick.h+Math.max(0,pick.r-1)*L.gy;
- const bx=L.alignX==='left'?m.left:L.alignX==='right'?W-m.right-bw:m.left+(aw-bw)/2,by=L.alignY==='lead'?m.lead:L.alignY==='trail'?H-m.trail-bh:m.lead+(ah-bh)/2;
- const cells=[];for(let r=0;r<pick.r;r++)for(let c=0;c<pick.c;c++)cells.push({x:bx+c*(pick.w+L.gx),y:by+r*(pick.h+L.gy)});
- const tf=(cell)=>pick.rot?([x,y])=>[cell.x+(ih-y),cell.y+x]:([x,y])=>[cell.x+x,cell.y+y];
- const T={cut:geo.cut,crease:geo.crease,perf:[...geo.perf,...geo.fperf],emboss:geo.emb.filter(q=>q.kind!=='deboss'),deboss:geo.emb.filter(q=>q.kind==='deboss')},placed={};
- for(const k in T)placed[k]=cells.flatMap(cell=>{const f=tf(cell);return T[k].map(p=>p.map(f))});
- const mk=markPrims(M,W,H),rule={};for(const k in placed)rule[k]=plen(placed[k]);const totalRule=Object.values(rule).reduce((a,b)=>a+b,0);
- const chk=[];const e=t=>chk.push(['e',t]),w=t=>chk.push(['w',t]),ok=t=>chk.push(['o',t]),info=t=>chk.push(['i',t]);
- if(M.pending)info('DPC-600 PKG profile is a placeholder: registration dots from your sample file; sheet limits and margins to come.');
- if(pick.n===0)e('The design does not fit on this sheet inside the margins'+(M.cutW?' and cutting area':'')+'.');
- if(M.minW&&(W<M.minW-0.5||H<M.minH-0.5))e(`Sheet is smaller than the ${M.name.split(' ').slice(0,2).join(' ')} minimum (${fmt(M.minW)} × ${fmt(M.minH)} ${S.unit}).`);
- if(M.maxW&&(W>M.maxW+0.5||H>M.maxH+0.5))e(`Sheet is larger than the machine maximum (${fmt(M.maxW)} × ${fmt(M.maxH)} ${S.unit}).`);
- for(const[k,lab]of[['lead','Lead'],['trail','Trail'],['left','Left'],['right','Right']])if(m[k]<md.min[k]-0.01)e(`${lab} margin is below the ${fmt(md.min[k])} ${S.unit} minimum for this machine.`);
- if(L.gx<md.min.gx-0.01||L.gy<md.min.gy-0.01)e(`Gutters must be at least ${fmt(md.min.gx)} across and ${fmt(md.min.gy)} ${S.unit} along the feed.`);
- if(L.cols>pick.fc||L.rows>pick.fr)e('The across/down count you set does not fit; positions run past the margins.');
- if(M.cutW&&(bw>M.cutW+0.5||bh>M.cutH+0.5))e(`Layout block exceeds the max cutting area (${fmt(M.cutW)} × ${fmt(M.cutH)} ${S.unit}).`);
- if(M.rule&&totalRule>M.rule)e(`Total blade length ${Math.round(totalRule)} mm is over the ${M.rule} mm limit for this die. Use fewer positions.`);
- if(M.marks==='ud310'&&m.lead<25)w('With UD-310 X/Y marks the first cut must be at least 25 mm from the lead edge.');
- if(M.marks==='dpc600'||M.marks==='dots4'){if(by<25||by+bh>H-50||bx<24||bx+bw>W-24)w('Die lines come close to the registration dots; keep about 4 mm clear around each dot.')}
- mk.problems.forEach(e);
- if(!chk.some(c=>c[0]==='e')&&pick.n>0)ok(`${pick.n} up fits the ${M.name.replace(/ (platen|rotary|digital) die cutter/,'')} rules${M.rule?` · blade length ${Math.round(totalRule)} of ${M.rule} mm`:''}.`);
- const sheets=L.qty>0&&pick.n?Math.ceil(L.qty/pick.n):0;
- return{L,M,W,H,pick,cells,placed,mk,rule,totalRule,chk,block:[bx,by,bw,bh],sheets,run:sheets&&M.speed?sheets/M.speed:0,aw,ah}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')deepMerge(a[k],b[k]);else a[k]=b[k]}return a}
+const PT=25.4/72,IN=25.4;
+const MK=o=>Object.assign({shape:'target',size:5,stroke:0.5,anchor:'sheet',dx:5,dy:5,corners:{ul:true,ur:true,ll:true,lr:true},extra:{on:false,corner:'ul',shift:15},movingStart:0,face:'up',color:'k',crop:false,slug:true},o);
+const DEF_PROFILES=[
+ {id:'dsm1000',name:'Duplo DSM-1000',kind:'platen die cutter',builtIn:true,ver:4,
+  prog:{max:3,minLen:{2:396,3:516},interval:{2:[120,370],3:[120,237]}},refSide:'right',defAlignX:'right',
+  minW:279,minH:279,maxW:530,maxH:750,defSheetW:508,defSheetH:711.2,
+  minLead:10,minTrail:10,minLeft:10,minRight:23,defLead:10,defTrail:10,defLeft:10,defRight:33,
+  minGutterX:0,minGutterY:0,defGutterX:3,defGutterY:3,allowShared:true,
+  maxCutW:494,maxCutH:710,maxRuleLen:5000,minGsm:120,maxGsm:600,maxCaliper:1.0,speed:3100,
+  marks:MK({shape:'dsm',size:3}),
+  sep:{enabled:true,pending:false,minLead:50,minTrail:50,minLeft:35,minRight:35,defLead:50,defTrail:50,defLeft:35,defRight:35,
+   minGutterX:20,minGutterY:50,defGutterX:20,defGutterY:50,allowShared:false,units:3,extraUnits:4,unitPitch:61,guidePitch:48,guideOffset:12.5},
+  dieNotes:'DSM-1000 die board 820 x 520 mm, 18 mm (+/-0.5) thick; blade height 23.6 mm (23.55-23.8); total blade length 5000 mm or less per press; press area 730 x 502 mm, max cutting area 710 x 494 mm; 8 mm board edge to first blade (brackets) plus 10 mm for sponge; keep 4 mm clear along both feed-direction edges of the die. Width alignment: W2 (non-operator paper edge to blade) = W1 (die reference to blade) + 15 mm.',
+  notes:'Rules from the DSM-1000 spec sheet and instruction manual (Rev.2609).'},
+ {id:'ud310',name:'Duplo UD-310 Rotary Die Cutter',kind:'rotary die cutter',builtIn:true,ver:2,rotary:true,defAlignX:'center',
+  minW:8.267*IN,minH:11.693*IN,maxW:15.35*IN,maxH:20.47*IN,defSheetW:13*IN,defSheetH:19*IN,
+  minLead:10,minTrail:10,minLeft:10,minRight:10,defLead:25,defTrail:10,defLeft:10,defRight:10,
+  minGutterX:10,minGutterY:6,defGutterX:10,defGutterY:10,maxGutterYRec:10,allowShared:false,
+  maxCutW:14*IN,maxCutH:20*IN,maxRuleLen:0,minGsm:106,maxGsm:400,maxCaliper:0.4,speed:4000,
+  speeds:[['High',4000],['Medium',2700],['Low',1350]],
+  marks:MK({shape:'ud310',size:3}),
+  sep:{enabled:true,pending:false,minGsm:200,minItemLen:88.9},
+  dieColors:{cut:{cmyk:[0.5,0,1,0],aci:3,dash:null},crease:{cmyk:[1,1,0,0],aci:5,dash:null},perf:{cmyk:[0.5,0,1,0],aci:3,dash:[2,2]}},
+  dieColorNote:'Cut = lime, crease = blue, perforation = dashed lime, kiss cut / partial / wavy = aqua, plate holes = fuchsia, plate mark = orange, sheet going into cutter = dashed black.',
+  sheetDashed:true,
+  dieExtras:{holes:{fromLead:5,spacing:120,r:1},feed:{fromLead:10,len:100},wavy:{off:0.25*IN,min:0.125*IN}},
+  dieNotes:'UD-310 flexible die on a magnetic cylinder. Supply vector die lines at 1:1 (plates are made to 4/1000 in). Max die plate 14 x 20 in. Plate holes 120 mm apart, centred 5 mm from the lead edge; first knife 10 mm from the lead edge. Wavy partial lines each side outside the cutting area (0.25 in from trim, min 0.125 in). A dummy cut may be added 10 mm from the lead edge to help feeding.',
+  notes:'Rules from the UD-310 prepress & die line guide (March 2026) and UD-310 spec sheet.'},
+ {id:'dpc600',name:'Duplo DPC-600 PKG Digital Die Cutter',kind:'digital die cutter',builtIn:true,ver:1,pending:true,defAlignX:'center',
+  minW:0,minH:0,maxW:0,maxH:0,defSheetW:508,defSheetH:711.2,
+  minLead:0,minTrail:0,minLeft:0,minRight:0,defLead:25,defTrail:50,defLeft:25,defRight:25,
+  minGutterX:0,minGutterY:0,defGutterX:6,defGutterY:6,allowShared:false,
+  maxCutW:0,maxCutH:0,maxRuleLen:0,minGsm:0,maxGsm:0,maxCaliper:0,speed:0,
+  marks:MK({shape:'dots4',size:3.2}),sep:{enabled:false},
+  dieNotes:'',notes:'Registration: four 3.2 mm dots, 20 mm in from the sides, 20 mm from the lead edge and 45.4 mm from the trail edge (from the Duplo Pocket Folder sample). Sheet limits, margins and speed still to come.'},
+ {id:'generic',name:'Generic die cutter (template)',kind:'die cutter',builtIn:true,ver:2,defAlignX:'center',
+  minW:210,minH:297,maxW:13*IN,maxH:26*IN,defSheetW:13*IN,defSheetH:19*IN,
+  minLead:15,minTrail:10,minLeft:8,minRight:8,defLead:15,defTrail:10,defLeft:8,defRight:8,
+  minGutterX:3,minGutterY:3,defGutterX:6,defGutterY:6,allowShared:false,
+  maxCutW:0,maxCutH:0,maxRuleLen:0,minGsm:0,maxGsm:0,maxCaliper:0,speed:0,
+  marks:MK({shape:'target',extra:{on:true,corner:'ul',shift:15}}),sep:{enabled:false},
+  dieNotes:'',notes:'Template: duplicate it in Machines and enter a machine’s real spec.'}];
+let PROFILES=clone(DEF_PROFILES);
+try{const sv=JSON.parse(localStorage.getItem('dieline-profiles')||'null');if(Array.isArray(sv)&&sv.length){PROFILES=sv;
+ for(const d of DEF_PROFILES.slice().reverse()){const i=PROFILES.findIndex(p=>p.id===d.id);if(i<0)PROFILES.unshift(clone(d));else if(PROFILES[i].builtIn&&(PROFILES[i].ver||0)<d.ver)PROFILES[i]=clone(d)}}}catch(e){}
+const saveProfiles=()=>{try{localStorage.setItem('dieline-profiles',JSON.stringify(PROFILES))}catch(e){}};
+const LSHEETS=[['20 × 28 in',508,711.2],['20 × 26 in',508,660.4],['19 × 25 in',482.6,635],['B2 500 × 707 mm',500,707],['A2 420 × 594 mm',420,594],['520 × 720 mm',520,720],['530 × 750 mm (DSM-1000 max)',530,750],
+ ['12 × 18 in',304.8,457.2],['13 × 19 in',330.2,482.6],['13 × 20 in',330.2,508],['13 × 26 in',330.2,660.4],['14.33 × 20.5 in',364,520.7],['11 × 17 in (Tabloid)',279.4,431.8],['8.5 × 11 in (Letter)',215.9,279.4],
+ ['SRA3 320 × 450 mm',320,450],['330 × 483 mm',330,483],['A3 297 × 420 mm',297,420],['SRA4 225 × 320 mm',225,320],['A4 210 × 297 mm',210,297]];
+const LDEF=()=>{const m=DEF_PROFILES[0];return{v:2,machine:'dsm1000',mode:'diecut',sheetW:m.defSheetW,sheetH:m.defSheetH,rot:'auto',presses:'auto',cols:0,rows:0,gx:3,gy:3,
+ m:{lead:10,trail:10,left:10,right:33},alignX:'right',alignY:'center',qty:0,sepExtra:false,gsm:'',caliper:'',speedIdx:0,bleed:3.175,dedupe:true,artX:0,artY:0,artBox:'trim',job:'',
+ marks:clone(m.marks),exp:{spot:{cut:'CUT',crease:'CREASE',perf:'PERF',emboss:'EMBOSS',deboss:'DEBOSS',marks:'REG_MARKS'},dxfUnits:'mm',perfSpec:'',notes:'',dxfMarks:true,dxfSheet:true,proof:false,extras:{holes:true,feed:true,wavy:true}},
+ show:{art:true,guides:true}}};
+if(!S.lay||S.lay.v!==2)S.lay=LDEF();else S.lay=deepMerge(LDEF(),S.lay);
+const machine=()=>PROFILES.find(p=>p.id===S.lay.machine)||PROFILES[0];
+const hasSep=m=>!!(m&&m.sep&&m.sep.enabled);
+const isSep=()=>S.lay.mode==='separation'&&hasSep(machine());
+const dv=(a,b)=>a!=null&&a!==''?a:b;
+const minOf=r=>({lead:r.minLead||0,trail:r.minTrail||0,left:r.minLeft||0,right:r.minRight||0,gx:r.minGutterX||0,gy:r.minGutterY||0});
+function rules(){const m=machine();
+ if(S.lay.mode==='separation'&&hasSep(m)){const r=Object.assign({},m);for(const k in m.sep)if(k!=='enabled'&&m.sep[k]!==undefined&&m.sep[k]!=='')r[k]=m.sep[k];r.modeLabel='Die-cut + waste separation';return r}
+ return Object.assign({},m,{pending:false,modeLabel:'Die-cut only'})}
+function applyModeDefaults(){const r=rules(),mn=minOf(r),L=S.lay;
+ L.m={lead:dv(r.defLead,mn.lead),trail:dv(r.defTrail,mn.trail),left:dv(r.defLeft,mn.left),right:dv(r.defRight,mn.right)};
+ L.gx=dv(r.defGutterX,mn.gx);L.gy=dv(r.defGutterY,mn.gy);L.alignX=r.defAlignX||'center';L.cols=0;L.rows=0}
+function applyMachine(){const m=machine(),L=S.lay;if(!hasSep(m))L.mode='diecut';L.speedIdx=0;applyModeDefaults();L.marks=deepMerge(MK({}),clone(m.marks));
+ if(m.defSheetW&&m.defSheetH){L.sheetW=m.defSheetW;L.sheetH=m.defSheetH}L.presses='auto'}
+const fmtU=(v,d)=>(S.unit==='in'?(+(v/25.4).toFixed(d!=null?d:3)):(+v.toFixed(d!=null?d:1)))+(S.unit==='in'?'"':' mm');
+const fmtWH=(w,h)=>S.unit==='in'?`${(+(w/25.4).toFixed(2))} × ${(+(h/25.4).toFixed(2))} in`:`${(+w.toFixed(1))} × ${(+h.toFixed(1))} mm`;
+const mmR=v=>Math.round(v).toLocaleString()+' mm';
+
+/* imposition (DieLayout impose(), y measured from the lead edge). maxN caps items PER PRESS (blade length); cols/rows are per press. */
+const fitCount=(a,s,g)=>s>0?Math.max(0,Math.floor((a+g+1e-6)/(s+g))):0;
+const rng=n=>Array.from({length:Math.max(0,n)},(_,i)=>i+1);
+function impose(J){const{W,H,m,gx,gy,iw,ih}=J,availW=W-m.left-m.right,availH=H-m.lead-m.trail;
+ const limW=J.maxBlockW>0?Math.min(availW,J.maxBlockW):availW,limH=J.maxBlockH>0?Math.min(availH,J.maxBlockH):availH;
+ const prog=J.prog,Ps=prog?(J.presses==='auto'||J.presses==null?[1,2,3]:[+J.presses]):[1],fixedP=prog&&Ps.length===1&&Ps[0]>1;
+ const tryRot=rot=>{const w=rot?ih:iw,h=rot?iw:ih,sheetC=fitCount(availW,w,gx),sheetR=fitCount(availH,h,gy);let maxC=fitCount(limW,w,gx);const pressR=fitCount(limH,h,gy);let unitsCap=false;
+  if(J.maxCols>0&&maxC>J.maxCols){maxC=J.maxCols;unitsCap=true}
+  const search=(useRule,useIv)=>{let best=null;
+   for(const P of Ps){if(P>1&&!fixedP&&H<(prog.minLen[P]||0)-0.5)continue;
+    const cs=J.cols>0?[J.cols]:rng(maxC),rMax=J.rows>0?J.rows:Math.min(pressR,Math.floor(sheetR/P)),rs=J.rows>0?[J.rows]:rng(rMax);
+    for(const c of cs)for(const r of rs){if(useRule&&J.maxN>0&&c*r>J.maxN)continue;if(P>1&&r*P>sheetR&&!fixedP)continue;
+     const I=r*(h+gy);if(P>1&&useIv){const iv=prog.interval[P];if(iv&&(I<iv[0]-0.5||I>iv[1]+0.5))continue}
+     const bw=c*w+(c-1)*gx,bh=r*h+(r-1)*gy,s=[c*r*P,-P,-Math.max(bw/limW,bh/limH)];
+     if(!best||s[0]>best.s[0]||(s[0]===best.s[0]&&(s[1]>best.s[1]||(s[1]===best.s[1]&&s[2]>best.s[2]))))best={c,r,P,I,s}}}
+   return best};
+  let best=search(true,true),intervalForced=false;
+  if(!best&&fixedP){best=search(true,false);intervalForced=!!best}
+  if(!best)best=search(false,false)||{c:0,r:0,P:1,I:0};
+  const noRule=J.maxN>0?search(false,true):null,n=best.c*best.r*best.P;let limitedBy=null;
+  if(noRule&&noRule.c*noRule.r*noRule.P>n)limitedBy='rule';else if(unitsCap&&n<sheetC*sheetR)limitedBy='units';else if(n<sheetC*sheetR&&best.P===1&&maxC*pressR<sheetC*sheetR)limitedBy='area';
+  const fits=n>0&&best.c*w+(best.c-1)*gx<=availW+0.5&&(best.r*best.P)*h+(best.r*best.P-1)*gy<=availH+0.5&&!(J.minCellH>0&&h<J.minCellH-0.05);
+  return{rot,w,h,c:best.c,r:best.r,P:best.P,I:best.I,intervalForced,geoC:maxC,geoR:pressR,sheetN:sheetC*sheetR,limitedBy,n,fits}};
+ let pick;if(J.rot==='auto'){const a=tryRot(0),b=tryRot(90);pick=a.fits!==b.fits?(a.fits?a:b):b.n>a.n?b:a}else pick=tryRot(+J.rot||0);
+ const cols=pick.c,rowsPer=pick.r,P=pick.P,rows=rowsPer*P,bw=cols*pick.w+Math.max(0,cols-1)*gx,bh=rows*pick.h+Math.max(0,rows-1)*gy;
+ let bx=m.left+(availW-bw)/2;if(J.alignX==='left')bx=m.left;if(J.alignX==='right')bx=W-m.right-bw;
+ const by=J.alignY==='lead'?m.lead:J.alignY==='trail'?H-m.trail-bh:m.lead+(availH-bh)/2;
+ const placements=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=bx+c*(pick.w+gx),y=by+r*(pick.h+gy);placements.push({r,c,press:Math.floor(r/Math.max(1,rowsPer)),cell:[x,y,x+pick.w,y+pick.h]})}
+ const pressBlocks=[];for(let p=0;p<P;p++){const cs=placements.filter(q=>q.press===p).map(q=>q.cell);if(cs.length)pressBlocks.push([Math.min(...cs.map(c=>c[0])),Math.min(...cs.map(c=>c[1])),Math.max(...cs.map(c=>c[2])),Math.max(...cs.map(c=>c[3]))])}
+ return{rot:pick.rot,cols,rows,rowsPer,presses:P,interval:P>1?rowsPer*(pick.h+gy):0,intervalForced:pick.intervalForced,pressBlocks,maxCols:pick.geoC,maxRows:pick.geoR,autoCols:pick.c,autoRows:pick.r,
+  sheetN:pick.sheetN,limitedBy:pick.limitedBy,cellW:pick.w,cellH:pick.h,block:[bx,by,bx+bw,by+bh],availW,availH,placements}}
+
+/* marks (DieLayout markPlacements / markPrims / dsmMarks / ud310Marks / cropMarkPrims / rotaryExtras), y from the lead edge */
+function markPlacements(sp,W,H,block){const box=sp.anchor==='block'?block:[0,0,W,H],s=sp.anchor==='block'?-1:1,h=sp.size/2;
+ const C={ul:[box[0]+s*(sp.dx+h),box[1]+s*(sp.dy+h)],ur:[box[2]-s*(sp.dx+h),box[1]+s*(sp.dy+h)],ll:[box[0]+s*(sp.dx+h),box[3]-s*(sp.dy+h)],lr:[box[2]-s*(sp.dx+h),box[3]-s*(sp.dy+h)]},out=[];
+ for(const k of['ul','ur','ll','lr'])if(sp.corners[k])out.push({x:C[k][0],y:C[k][1],corner:k});
+ if(sp.extra&&sp.extra.on&&C[sp.extra.corner]){const b=C[sp.extra.corner],dir=(sp.extra.corner==='ul'||sp.extra.corner==='ll')?1:-1;out.push({x:b[0]+dir*sp.extra.shift,y:b[1],corner:sp.extra.corner,extra:true})}
+ return out}
+function markPrim(sp,p){const Sz=sp.size,h=Sz/2,w=(sp.stroke||0.5)*PT,x=p.x,y=p.y;
+ switch(sp.shape){case'dot':return[{k:'fc',x,y,r:h}];case'square':return[{k:'fr',x:x-h,y:y-h,w:Sz,h:Sz}];
+  case'cross':return[{k:'ln',a:[x-h,y],b:[x+h,y],w},{k:'ln',a:[x,y-h],b:[x,y+h],w}];
+  case'lcorner':{const sx=(p.corner==='ul'||p.corner==='ll')?1:-1,sy=(p.corner==='ul'||p.corner==='ur')?1:-1,ox=x-sx*h,oy=y-sy*h;
+   return[{k:'fr',x:Math.min(ox,ox+sx*Sz),y:Math.min(oy,oy+sy*w),w:Sz,h:w},{k:'fr',x:Math.min(ox,ox+sx*w),y:Math.min(oy,oy+sy*Sz),w,h:Sz}]}
+  default:return[{k:'sc',x,y,r:h*0.62,w},{k:'ln',a:[x-h,y],b:[x+h,y],w},{k:'ln',a:[x,y-h],b:[x,y+h],w}]}}
+const DSM_ZONES=[[231,251],[363,383],[439,459],[470,490],[647,667]];
+function dsmMarks(W,H,o){const t=o.thick||3,inset=12,out={prims:[],white:[],info:{},problems:[]};
+ const xr=(a,b)=>o.refSide==='left'?[a,b]:[W-b,W-a];
+ const rect=(d0,d1,f0,f1,white)=>{const[x0,x1]=xr(d0,d1),r={k:white?'wr':'fr',x:x0,y:f0,w:x1-x0,h:f1-f0};(white?out.white:out.prims).push(r)};
+ rect(inset,inset+t,12,32);rect(0,inset,0,34,true);rect(inset+t,inset+t+10,0,34,true);out.info.fixed=[12,32];
+ const zT=o.convFromTrail||10,cf1=H-zT,cf0=cf1-t;
+ if(H-zT-t<198)out.problems.push('Sheet is too short for the DSM-1000 feed-direction mark (needs 198 mm from the lead edge and 10 mm from the trail edge).');
+ rect(inset,inset+16,cf0,cf1);rect(inset,inset+16,cf0-30,cf0,true);rect(inset,inset+16,cf1,Math.min(H,cf1+3),true);out.info.conv={fromTrail:zT,fromLead:cf0};
+ const len=30,maxEnd=cf0-30-2,okAt=s=>s>=195&&s+len<=maxEnd&&!DSM_ZONES.some(([a,b])=>s<b&&s+len>a);let s=null;
+ if(o.movingStart>0){s=o.movingStart;if(!okAt(s))out.problems.push(`Moving-side mark at ${s} mm is not allowed (needs 195 mm or more from the lead edge, clear of the unreadable zones at ${DSM_ZONES.map(z=>z[0]+'-'+z[1]).join(', ')} mm and of the feed-direction mark).`)}
+ else for(let c=Math.floor(maxEnd-len);c>=195;c--)if(okAt(c)){s=c;break}
+ if(s==null)out.problems.push('No valid position for the DSM-1000 moving-side mark on this sheet length.');
+ else{rect(inset,inset+t,s,s+len);rect(0,inset,s-2,s+len+2,true);rect(inset+t,inset+t+10,s-2,s+len+2,true);out.info.moving=[s,s+len]}
+ return out}
+function ud310Marks(W,H,o){const t=o.thick||3,out={prims:[],white:[],info:{faces:[]}};
+ const bar=(x0,x1,y0,y1)=>{out.prims.push({k:'fr',x:x0,y:y0,w:x1-x0,h:y1-y0});const wy0=Math.max(0,y0-1),wy1=Math.min(25,y1+1);out.white.push({k:'wr',x:x0-1,y:wy0,w:x1-x0+2,h:wy1-wy0})};
+ bar(W/2-50,W/2+50,5,5+t);
+ if(o.face==='up'||o.face==='both'){const cx=W/2-100;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face up: 100 mm left of centre')}
+ if(o.face==='down'||o.face==='both'){const cx=W/2+76;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face down: 76 mm right of centre')}
+ return out}
+function dotMarks(W,H,o){const r=(o.size||3.2)/2;return{prims:[[20,20],[W-20,20],[20,H-45.4],[W-20,H-45.4]].map(([x,y])=>({k:'fc',x,y,r})),white:[]}}
+function cropMarkPrims(b,len,off,w){const[x0,y0,x1,y1]=b,P=[];for(const[x,y,sx,sy]of[[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]]){P.push({k:'ln',a:[x+sx*off,y],b:[x+sx*(off+len),y],w});P.push({k:'ln',a:[x,y+sy*off],b:[x,y+sy*(off+len)],w})}return P}
+function rotaryExtras(W,H,block,ex,want){const out=[];if(!ex)return out;
+ if(ex.holes&&want.holes){const y=ex.holes.fromLead,r=ex.holes.r||1,half=ex.holes.spacing/2;
+  out.push({key:'holes',label:'Plate holes',spot:'PLATE_HOLE',layer:'PLATE_HOLES',aci:6,cmyk:[0,1,0,0],col:'#FF00FF',circles:[[W/2-half,y,r],[W/2+half,y,r]],lines:[]});
+  out.push({key:'platemark',label:'Plate centre mark',spot:'PLATE_MARK',layer:'PLATE_MARK',aci:30,cmyk:[0,0.5,1,0],col:'#FF8000',circles:[],lines:[[[W/2,0],[W/2,3]]]})}
+ if(ex.feed&&want.feed){const y=ex.feed.fromLead,half=ex.feed.len/2;
+  if(block[1]>=y+2)out.push({key:'feed',label:'Feed knife (dummy cut)',spot:'PARTIAL',layer:'FEED_KNIFE',aci:4,cmyk:[0.7,0,0.1,0],col:'#00B8C8',circles:[],lines:[[[W/2-half,y],[W/2+half,y]]]});
+  else out.push({key:'feed',skipped:true,label:'Feed knife (dummy cut)'})}
+ if(ex.wavy&&want.wavy){const A=1.5,Pd=150,y0=block[1],y1=block[3],room=Math.min(block[0],W-block[2]),off=room>=ex.wavy.off+2*A?ex.wavy.off:ex.wavy.min,lines=[];
+  for(const side of[-1,1]){const x0=side<0?block[0]-off-A:block[2]+off+A,n=Math.max(24,Math.ceil((y1-y0)/4)),pl=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;pl.push([x0+side*A*Math.sin(2*Math.PI*(y-y0)/Pd),y])}lines.push(pl)}
+  out.push({key:'wavy',label:'Wavy tension lines',spot:'PARTIAL',layer:'WAVY',aci:4,cmyk:[0.7,0,0.1,0],col:'#00B8C8',circles:[],lines,offset:off})}
+ return out}
+const primBox=q=>q.k==='fc'||q.k==='sc'?[q.x-q.r,q.y-q.r,q.x+q.r,q.y+q.r]:q.k==='ln'?[Math.min(q.a[0],q.b[0]),Math.min(q.a[1],q.b[1]),Math.max(q.a[0],q.b[0]),Math.max(q.a[1],q.b[1])]:[q.x,q.y,q.x+q.w,q.y+q.h];
+const primsBox=ps=>ps.map(primBox).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1e9,1e9,-1e9,-1e9]);
+/* artwork clip: full bleed on the outside of the block, bleed trimmed to half the gutter between items */
+function cellClip(pl,lay,bleed,gx,gy){const[x0,y0,x1,y1]=pl.cell,bx=Math.min(bleed,gx/2),by=Math.min(bleed,gy/2);
+ return[x0-(pl.c>0?bx:bleed),y0-(pl.r>0?by:bleed),x1+(pl.c<lay.cols-1?bx:bleed),y1+(pl.r<lay.rows-1?by:bleed)]}
+
+/* die line types */
+const LTYPES={cut:{label:'Cut',cmyk:[0,1,1,0],aci:1,col:'#E3262F',dash:null,rule:true},crease:{label:'Crease',cmyk:[1,0.55,0,0],aci:5,col:'#1F6FD1',dash:[3,1.5],rule:true},
+ perf:{label:'Perforation',cmyk:[0.85,0,1,0.2],aci:3,col:'#178A4A',dash:[1,1],rule:true},emboss:{label:'Emboss',cmyk:[0,1,0,0],aci:6,col:'#B0168F',dash:null,rule:false},deboss:{label:'Deboss',cmyk:[0.6,0.9,0,0],aci:200,col:'#6B1BB0',dash:null,rule:false}};
+const DTYPES=Object.keys(LTYPES);
+const ltStyle=t=>{const dc=machine().dieColors||{},o=dc[t];return{cmyk:o?o.cmyk:LTYPES[t].cmyk,aci:o?o.aci:LTYPES[t].aci,dash:o&&o.dash!==undefined?(o.dash?o.dash.map(v=>v*PT):null):LTYPES[t].dash}};
+const itemTypes=()=>({cut:geo.cut,crease:geo.crease,perf:[...geo.perf,...(geo.fperfL||[])],emboss:geo.emb.filter(q=>q.kind!=='deboss'),deboss:geo.emb.filter(q=>q.kind==='deboss')});
+function placeTypes(T,pls,lay,dedupe){const iw=geo.w,ih=geo.h,out={};let removed=0;
+ for(const t of DTYPES){out[t]=[];for(const pl of pls){const x=pl.cell[0],y=pl.cell[1],f=lay.rot?([a,b])=>[x+(ih-b),y+a]:([a,b])=>[x+a,y+b];for(const p of T[t])out[t].push(p.map(f))}}
+ if(dedupe)for(const t of['cut','crease','perf']){const seen=new Set(),r=v=>Math.round(v*50)/50,res=[];
+  for(const p of out[t]){let run=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],k1=r(a[0])+','+r(a[1])+';'+r(b[0])+','+r(b[1]),k2=r(b[0])+','+r(b[1])+';'+r(a[0])+','+r(a[1]);
+    if(seen.has(k1)||seen.has(k2)){removed++;if(run.length>1)res.push(run);run=[b]}else{seen.add(k1);run.push(b)}}if(run.length>1)res.push(run)}out[t]=res}
+ return{byType:out,removed}}
+const typeLens=bt=>{const o={};for(const t of DTYPES)o[t]={n:bt[t].length,len:plen(bt[t])};return o};
+
+/* compute (DieLayout compute(): limits, presses, every check) */
 let LY=null;
-function drawLayout(){LY=computeLayout();const{W,H,L,M,block,placed,mk}=LY,m=L.m;
- const cutA=M.cutW?`<rect class="lguide" x="${(block[0]+block[2]/2-M.cutW/2).toFixed(2)}" y="${(L.m.lead).toFixed(2)}" width="${M.cutW}" height="${Math.min(M.cutH,H-m.lead)}" opacity=".5"/>`:'';
- const mp=mk.prims.map(q=>q.k==='fr'?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`:q.k==='fc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}"/>`:q.k==='sc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`:`<path d="M${q.a}L${q.b}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`).join('');
- svg.innerHTML=`<defs><pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><path class="gl" d="M10 0H0V10"/></pattern></defs>
- <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>
- <rect class="sheetbg" x="0" y="0" width="${W}" height="${H}" vector-effect="non-scaling-stroke"/>
- <rect class="lguide" id="gG" x="${m.left}" y="${m.lead}" width="${Math.max(0,W-m.left-m.right)}" height="${Math.max(0,H-m.lead-m.trail)}" vector-effect="non-scaling-stroke"/>
- <rect class="lblock" x="${block[0]}" y="${block[1]}" width="${block[2]}" height="${block[3]}"/>
- <g class="crease" id="gC">${paths(placed.crease)}</g><g class="perf" id="gP">${paths(placed.perf)}</g><g class="cut" id="gK">${paths(placed.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${[...placed.emboss,...placed.deboss].map(D).join('')}"/></g>
- <g class="marks">${mp}</g>
- <text x="${W/2}" y="-6" font-size="${Math.max(6,W/60)}" text-anchor="middle" fill="currentColor" style="fill:var(--mute)">Lead edge (feed ↓)</text>`;
- setVB();layChips();layChecks()}
-function layChips(){const{pick,W,H,L,sheets,run,totalRule}=LY;
- $('#chips').innerHTML=`<span class="chip">Up <b>${pick.n}</b></span><span class="chip">Layout <b>${pick.c} × ${pick.r}${pick.rot?' · 90°':''}</b></span><span class="chip">Sheet <b>${fmt(W)} × ${fmt(H)} ${S.unit}</b></span><span class="chip">Rule / sheet <b>${fmtRule(totalRule)}</b></span>${sheets?`<span class="chip">Sheets <b>${sheets.toLocaleString()}</b></span>`:''}${run?`<span class="chip">Run <b>${run<1?Math.round(run*60)+' min':run.toFixed(1)+' h'}</b></span>`:''}`}
-function layChecks(){$('#lChecks').innerHTML=`<ul class="chk2">${LY.chk.map(([t,x])=>`<li class="${t}">${esc(x)}</li>`).join('')}</ul>`}
+function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.sheetW,H=L.sheetH,mg=L.m;
+ const M=(type,text)=>{if(text)out.msgs.push({type,text})};
+ const T=itemTypes();let perItem=0;for(const t of DTYPES)if(LTYPES[t].rule)perItem+=plen(T[t]);out.perItemRule=perItem;
+ const J={W,H,m:mg,gx:L.gx,gy:L.gy,iw:geo.w,ih:geo.h,rot:L.rot,cols:+L.cols||0,rows:+L.rows||0,alignX:L.alignX,alignY:L.alignY};
+ if(m.maxCutW>0){J.maxBlockW=m.maxCutW;J.maxBlockH=m.maxCutH}
+ const sepOn=isSep();if(sepOn&&m.sep.units)J.maxCols=m.sep.units+(L.sepExtra?m.sep.extraUnits:0)+1;
+ if(Mc.prog){J.prog=Mc.prog;J.presses=L.presses}
+ if(sepOn&&m.sep.minItemLen)J.minCellH=m.sep.minItemLen;
+ if(m.maxRuleLen>0&&perItem>0)J.maxN=Math.max(1,Math.floor(m.maxRuleLen/perItem));
+ const lay=impose(J);out.job=J;out.lay=lay;const n=lay.cols*lay.rows;
+ const all=placeTypes(T,lay.placements,lay,L.dedupe);out.byType=all.byType;out.dupRemoved=all.removed;
+ if(lay.presses>1){out.dieByType=placeTypes(T,lay.placements.filter(p=>p.press===0),lay,L.dedupe).byType;out.ghostByType=placeTypes(T,lay.placements.filter(p=>p.press>0),lay,false).byType}else out.dieByType=out.byType;
+ // marks
+ const mk=L.marks;out.markPrims=[];out.markWhite=[];out.markBoxes=[];
+ if(mk.shape==='ud310'){const r=ud310Marks(W,H,{face:mk.face||'up',thick:mk.size});out.markPrims=r.prims;out.markWhite=r.white;out.ud310=r.info}
+ else if(mk.shape==='dsm'){const r=dsmMarks(W,H,{thick:mk.size,refSide:m.refSide||'right',movingStart:+mk.movingStart||0,convFromTrail:10});out.markPrims=r.prims;out.markWhite=r.white;out.dsm=r.info;out.dsmProblems=r.problems;out.markBoxes=r.prims.concat(r.white).map(primBox)}
+ else if(mk.shape==='dots4'){const r=dotMarks(W,H,mk);out.markPrims=r.prims;out.markBoxes=r.prims.map(q=>{const b=primBox(q);return[b[0]-4,b[1]-4,b[2]+4,b[3]+4]});out.dots=true}
+ else if(mk.shape!=='none'){const pts=markPlacements(mk,W,H,lay.block);for(const p of pts)out.markPrims.push(...markPrim(mk,p));out.markPts=pts;out.markBoxes=pts.map(p=>primsBox(markPrim(mk,p)))}
+ out.cropPrims=mk.crop&&n?cropMarkPrims(lay.block,6.35,1.5875,0.25*PT):[];
+ const exAll=m.dieExtras&&n?rotaryExtras(W,H,lay.pressBlocks[0]||lay.block,m.dieExtras,L.exp.extras):[];out.extras=exAll.filter(e=>!e.skipped);out.extrasSkipped=exAll.filter(e=>e.skipped);
+ out.slugPos=[Math.max(mg.left,6.35),H-Math.max(1.4,Math.min(mg.trail-3.2,mg.trail/2-1))];out.slugText=mk.slug&&n?slugText(lay):'';
+ /* checks */
+ const cut=T.cut.length;if(!cut)M('warn','This design has no cut line.');
+ if(n&&lay.presses>1){M('info',`Progressive pressing: the die holds ${lay.cols*lay.rowsPer} (${lay.cols} across × ${lay.rowsPer} down) and presses ${lay.presses} times per sheet, ${fmtU(lay.interval)} apart, for ${n} per sheet. The die files contain one press only.`);
+  const iv=Mc.prog.interval[lay.presses];if(iv&&(lay.interval<iv[0]-0.5||lay.interval>iv[1]+0.5))M('err',`Press interval ${fmtU(lay.interval)} is outside the ${fmtU(iv[0])}–${fmtU(iv[1])} range the ${Mc.name} supports for ${lay.presses} presses. Change the rows per press.`);
+  if(H<(Mc.prog.minLen[lay.presses]||0)-0.5)M('err',`${lay.presses} presses need a sheet at least ${fmtU(Mc.prog.minLen[lay.presses])} long.`);
+  if(lay.rows*lay.cellH+(lay.rows-1)*L.gy>lay.availH+0.5)M('err',`${lay.presses} presses of ${lay.rowsPer} rows do not fit along the sheet inside the margins.`)}
+ const auto=!+L.cols&&!+L.rows;
+ if(n&&auto&&lay.limitedBy==='rule')M('info',`Limited to ${n}-up by blade length: each item uses ${mmR(perItem)} of rule and the die board allows ${mmR(m.maxRuleLen)} per press. The sheet itself would hold ${lay.sheetN}.${Mc.prog&&L.presses!=='auto'?' Set Presses to Auto to let progressive pressing fit more.':''}`);
+ else if(n&&auto&&lay.limitedBy==='units')M('info',`Limited to ${lay.cols} across by the number of separation units. The sheet itself would hold ${lay.sheetN}.`);
+ else if(n&&auto&&lay.limitedBy==='area')M('info',`Limited to ${n}-up by the ${fmtWH(m.maxCutW,m.maxCutH)} max cutting area. The sheet itself would hold ${lay.sheetN}.`);
+ if(!n)M('err',`Nothing fits. The item (${fmtWH(geo.w,geo.h)}) plus margins is larger than the sheet: try a bigger sheet, smaller margins, or the other orientation.`);
+ if(m.maxW>0&&(W>m.maxW+0.5||H>m.maxH+0.5))M('err',`Sheet ${fmtWH(W,H)} is larger than the ${m.name} maximum (${fmtWH(m.maxW,m.maxH)}).`);
+ if(m.minW>0&&(W<m.minW-0.5||H<m.minH-0.5))M('err',`Sheet ${fmtWH(W,H)} is smaller than the machine minimum (${fmtWH(m.minW,m.minH)}).`);
+ const mn=minOf(m),mlab=m.modeLabel.toLowerCase();if(mk.shape==='ud310')mn.lead=Math.max(mn.lead,25);
+ const cl=n?{lead:lay.block[1],trail:H-lay.block[3],left:lay.block[0],right:W-lay.block[2]}:mg;
+ const sideName={lead:'Lead edge',trail:'Trail edge',left:m.refSide==='left'?'Left (non-operator) edge':'Left (operator) edge',right:m.refSide==='right'?'Right (non-operator) edge':'Right edge'};
+ for(const k of['lead','trail','left','right'])if(mn[k]&&cl[k]<mn[k]-0.05)M('err',`${sideName[k]} to first cut is ${fmtU(cl[k])}; ${mlab} on the ${Mc.name} needs at least ${fmtU(mn[k])}.`);
+ if(lay.cols>1&&L.gx<mn.gx-0.05)M('err',`Gap across between items is ${fmtU(L.gx)}; ${mlab} needs at least ${fmtU(mn.gx)}.`);
+ if(lay.rows>1&&L.gy<mn.gy-0.05)M('err',`Gap along the feed between items is ${fmtU(L.gy)}; ${mlab} needs at least ${fmtU(mn.gy)}.`);
+ if(!sepOn&&m.refSide==='right'&&n&&cl.right<33-0.05&&cl.right>=mn.right-0.05)M('info',`Non-operator edge clearance is ${fmtU(cl.right)}: enough without sponge, but 33 mm is needed if the die uses the 10 mm sponge strip on that side.`);
+ if(sepOn&&n&&m.sep.units){const units=m.sep.units+(L.sepExtra?m.sep.extraUnits:0),fromRef=x=>m.refSide==='left'?x:W-x,xs=[];
+  const colX=[...new Set(lay.placements.map(p=>+p.cell[0].toFixed(2)))].sort((a,b)=>a-b),go=m.sep.guideOffset||12.5;
+  xs.push({t:'G',x:lay.block[0]-go});for(let i=1;i<colX.length;i++)xs.push({t:'SP',x:(colX[i-1]+lay.cellW+colX[i])/2});xs.push({t:'G',x:lay.block[2]+go});
+  out.sepPos=xs.map(q=>({...q,d:fromRef(q.x)})).sort((a,b)=>a.d-b.d);const nSP=xs.filter(q=>q.t==='SP').length;
+  if(nSP>units)M('err',`${lay.cols} across needs ${nSP} separation units; ${units} ${L.sepExtra?'are':'come with the DSM-SP'}.${!L.sepExtra&&m.sep.extraUnits?' Tick "Additional separation unit installed" if it is.':''}`);
+  for(let i=1;i<out.sepPos.length;i++){const a=out.sepPos[i-1],b=out.sepPos[i],gap=b.d-a.d,need=(a.t==='G'||b.t==='G')?(m.sep.guidePitch||0):(m.sep.unitPitch||0);
+   if(need&&gap<need-0.05&&!(a.t==='G'&&b.t==='G')){M('err',`Separation units would be ${fmtU(gap)} apart (${a.t} to ${b.t}); minimum is ${fmtU(need)}. Items are too narrow across for separation at this gap: widen the gap across or use fewer across.`);break}}
+  const g=parseFloat(L.gsm);out.nick=g>0?(g<=209.7?'0.3 mm':'0.5 mm'):'0.3 mm up to 209.7 gsm, 0.5 mm above'}
+ if(mk.shape==='ud310'&&n&&lay.block[1]<25-0.05)M('err',`With UD-310 registration marks the first cut must be at least 25 mm from the lead edge (20 mm below the Y mark). It is ${fmtU(lay.block[1])}.`);
+ if(m.maxGutterYRec&&lay.rows>1&&L.gy>m.maxGutterYRec+0.05)M('info',`Gap along the feed is ${fmtU(L.gy)}; the ${Mc.name} guide recommends ${fmtU(mn.gy)}–${fmtU(m.maxGutterYRec)}.`);
+ if(sepOn&&m.sep.minGsm){const g=parseFloat(L.gsm);if(!(g>0))M('info',`The separator needs ${m.sep.minGsm} gsm or heavier stock. Enter the stock weight above to check it.`);else if(g<m.sep.minGsm)M('err',`${g} gsm stock is too light for waste separation; it needs ${m.sep.minGsm} gsm or heavier.`)}
+ if(sepOn&&m.sep.minItemLen&&n&&lay.cellH<m.sep.minItemLen-0.05)M('err',`Pieces are ${fmtU(lay.cellH)} long in the feed direction; the separator needs at least ${fmtU(m.sep.minItemLen)}. Try the other orientation.`);
+ if(out.extrasSkipped.length)M('info','Feed knife left off: there is no clear strip ahead of the first cut. The die maker will place a dummy cut if one is needed.');
+ if(out.dsmProblems)for(const pr of out.dsmProblems)M('err',pr);
+ if(!m.allowShared&&(lay.cols>1&&L.gx<0.05||lay.rows>1&&L.gy<0.05))M('err',`Zero gutter (shared cut lines) isn't allowed for ${mlab} on this machine.`);
+ if(Mc.pending)M('warn',`${Mc.name} profile is a placeholder: registration dots come from your sample file; sheet limits, margins and blade rules are still to come.`);
+ if(m.pending)M('warn',`${Mc.name} waste-separation specs aren't loaded yet. Die-cut-only rules are being used as placeholders for this mode.`);
+ if(n&&m.maxCutW>0){const bw=lay.block[2]-lay.block[0],bh=lay.block[3]-lay.block[1],pb=lay.pressBlocks[0]||lay.block,ph=pb[3]-pb[1];
+  if(bw>m.maxCutW+0.5||ph>m.maxCutH+0.5)M('err',`Die layout is ${fmtWH(bw,ph)}, larger than the max cutting area of ${fmtWH(m.maxCutW,m.maxCutH)}. Use fewer across/down.`)}
+ const lens=typeLens(out.dieByType);out.lens=lens;out.ruleLen=DTYPES.filter(t=>LTYPES[t].rule).reduce((a,t)=>a+lens[t].len,0);
+ if(n&&m.maxRuleLen>0){const rule=out.ruleLen,lab=lay.presses>1?'Blade length per press':'Total blade length';
+  if(perItem>m.maxRuleLen)M('err',`One ${TPL[S.tpl].name.toLowerCase()} alone needs ${mmR(perItem)} of cut, perforation and crease rule, more than the ${mmR(m.maxRuleLen)} this die board allows per press. Make the design smaller or plan a split die with the die maker.`);
+  else if(rule>m.maxRuleLen)M('err',`${lab} is ${mmR(rule)} (cut, perforation and crease rules), over the ${mmR(m.maxRuleLen)} limit for this die board. Reduce the number up${Mc.prog&&L.presses!=='auto'?' or set Presses to Auto':''}.`);
+  else if(rule>m.maxRuleLen*0.9&&!(lay.limitedBy==='rule'&&auto))M('warn',`${lab} ${mmR(rule)} is close to the ${mmR(m.maxRuleLen)} limit.`)}
+ const gsm=parseFloat(L.gsm),cal=parseFloat(L.caliper);
+ if(m.maxGsm>0&&gsm>0&&(gsm<m.minGsm||gsm>m.maxGsm))M('err',`${gsm} gsm stock is outside the ${m.minGsm}–${m.maxGsm} gsm range for this machine.`);
+ if(m.maxCaliper>0&&cal>m.maxCaliper)M('err',`Stock caliper ${cal} mm is over the ${m.maxCaliper} mm maximum.`);
+ if(n&&(lay.block[0]<mg.left-0.5||lay.block[2]>W-mg.right+0.5||lay.block[1]<mg.lead-0.5||lay.block[3]>H-mg.trail+0.5))M('err','The layout runs into the margins: reduce the number across/down or the gutters.');
+ if(art&&n&&L.bleed>0&&(lay.cols>1&&L.gx<2*L.bleed||lay.rows>1&&L.gy<2*L.bleed))M('info',`Gutter is less than 2 × bleed, so bleed between items is trimmed to half the gutter (${fmtU(Math.min(lay.cols>1?L.gx:1e9,lay.rows>1?L.gy:1e9)/2)}).`);
+ if(art){const b=artBox(),tw=b.w*PT,th=b.h*PT;if(Math.abs(tw-geo.w)>1.5||Math.abs(th-geo.h)>1.5)M('warn',`The artwork ${L.artBox} box is ${fmtWH(tw,th)} but the flat design is ${fmtWH(geo.w,geo.h)}, so the art will not line up. ${Math.abs(tw-geo.h)<1.5&&Math.abs(th-geo.w)<1.5?'Rotate the design 90° in step 1 to match the artwork.':'Check the design size.'}`);
+  if(!art.hasTrim&&L.artBox==='trim')M('info','The artwork PDF has no trim box, so the full page is treated as the finished piece.')}
+ if(out.dupRemoved)M('info',`${out.dupRemoved} duplicate shared cut line${out.dupRemoved>1?'s':''} removed.`);
+ if(out.markBoxes.length&&n&&mk.shape!=='ud310'){const pad=out.dots?0:1;let clash=false,off=false;
+  for(const bb of out.markBoxes){if(bb[0]<-0.01||bb[1]<-0.01||bb[2]>W+0.01||bb[3]>H+0.01)off=true;
+   for(const pl of lay.placements){const c=pl.cell;if(bb[0]<c[2]+pad&&bb[2]>c[0]-pad&&bb[1]<c[3]+pad&&bb[3]>c[1]-pad){clash=true;break}}}
+  if(off&&!out.dots)M('err','A registration mark falls off the sheet: reduce the mark offset or size.');
+  if(clash)M(out.dots?'warn':'err',mk.shape==='dsm'?'The die layout runs into a registration mark or its required white area (12–28 mm in from the non-operator edge): increase that side’s margin.':out.dots?'Die lines come within 4 mm of a registration dot: increase the margins.':'A registration mark overlaps the die layout: increase margins or change the mark offset.')}
+ if(n){const used=n*(lay.cellW*lay.cellH)/(W*H);out.used=used;
+  if(used<0.45){const bw=lay.block[2]-lay.block[0],bh=lay.block[3]-lay.block[1],sw=Math.max(bw+mg.left+mg.right,m.minW||0),sh=Math.max(bh+mg.lead+mg.trail,m.minH||0);
+   if(sw<W-1||sh<H-1)M('info',`Only ${Math.round(used*100)}% of the sheet is used. The smallest sheet that holds this ${n}-up layout is ${fmtWH(sw,sh)}.`)}
+  if(!out.msgs.some(x=>x.type==='err'||x.type==='warn'))M('ok',`Ready: ${n}-up fits the ${Mc.name} limits (${mlab})${m.maxRuleLen>0?`, blade ${mmR(out.ruleLen)} of ${mmR(m.maxRuleLen)}${lay.presses>1?' per press':''}`:''}.`)}
+ if(n&&m.refSide){const W2=m.refSide==='left'?lay.block[0]:W-lay.block[2];out.align2={W2,W1:W2-15,L2:H-lay.block[3],pressL2:lay.pressBlocks.map(b=>H-b[3])}}
+ const ord={err:0,warn:1,info:2,ok:3};out.msgs.sort((a,b)=>ord[a.type]-ord[b.type]);
+ return out}
+function slugText(lay){const n=lay.cols*lay.rows,L=S.lay;return[L.job||TPL[S.tpl].name,fmtWH(L.sheetW,L.sheetH),`${n}-up (${lay.cols}x${lay.rows}${lay.presses>1?', '+lay.presses+' presses':''})`,machine().name+(hasSep(machine())?' / '+rules().modeLabel:''),new Date().toISOString().slice(0,10)].join('  |  ')}
+
 /* ---------- 3D finished-product renderer ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const prj=(p,ya,pi)=>{const ca=Math.cos(ya),sa=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi),x1=p[0]*ca-p[1]*sa,y1=p[0]*sa+p[1]*ca;return[x1,-(p[2]*cp+y1*sp),y1*cp-p[2]*sp]};
@@ -1199,82 +1392,281 @@ $('#xZip').onclick=()=>give(base()+'.zip',zip([{name:base()+'.svg',data:svgOut(g
 $('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(svgOut(geo));toast('SVG copied')}catch(e){toast('Copy was blocked here')}};
 
 
-/* ---------- sheet layout: controls, view switch, exports ---------- */
-const lfield=(path,label,ty='len',opts)=>{const v=path.split('.').reduce((o,k)=>o[k],S.lay);
- if(ty==='sel')return `<div class="f"><label for="l-${path}">${label}</label><select id="l-${path}" data-l="${path}">${opts.map(([o,t])=>`<option value="${o}"${String(v)===String(o)?' selected':''}>${t}</option>`).join('')}</select></div>`;
- return `<div class="f"><label for="l-${path}">${label}</label><div class="in"><input id="l-${path}" data-l="${path}" data-ty="${ty}" type="number" inputmode="decimal" step="any" min="0" value="${ty==='len'?fmt(v):v}"><span>${ty==='len'?S.unit:''}</span></div></div>`};
-function renderLayout(){const L=S.lay,M=MACH[L.machine];
- $('#lMach').innerHTML=Object.entries(MACH).map(([k,m])=>`<option value="${k}"${k===L.machine?' selected':''}>${m.name}${m.pending?' (specs pending)':''}</option>`).join('');
- const modes=Object.entries(M.modes);$('#lModeRow').hidden=modes.length<2;$('#lMode').innerHTML=modes.map(([k,v])=>`<option value="${k}"${k===L.mode?' selected':''}>${v.lab}</option>`).join('');
- const md=M.modes[L.mode]||M.modes.diecut,mn=md.min;
- $('#lCard').innerHTML=[M.maxW?`Sheet <b>${fmt(M.minW)} × ${fmt(M.minH)}</b> to <b>${fmt(M.maxW)} × ${fmt(M.maxH)} ${S.unit}</b>`:'',M.cutW?`Max cutting area <b>${fmt(M.cutW)} × ${fmt(M.cutH)} ${S.unit}</b>${M.rule?` · blade length ≤ ${M.rule} mm`:''}`:'',
-  (mn.lead||mn.left)?`Min to first cut: lead ${fmt(mn.lead)}, trail ${fmt(mn.trail)}, left ${fmt(mn.left)}, right ${fmt(mn.right)} ${S.unit}`:'',M.speed?`Up to ${M.speed.toLocaleString()} sheets/hr`:'',esc(M.note)].filter(Boolean).join('<br>');
+/* ---------- sheet layout: preview ---------- */
+function drawLayout(){LY=computeLayout();const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,mg=L.m,sh=L.show,iw=geo.w,ih=geo.h,n=lay.cols*lay.rows;
+ const tfm=pl=>lay.rot?`matrix(0 1 -1 0 ${(pl.cell[0]+ih).toFixed(3)} ${pl.cell[1].toFixed(3)})`:`translate(${pl.cell[0].toFixed(3)} ${pl.cell[1].toFixed(3)})`;
+ let defs='',artG='';
+ if(art&&art.img&&sh.art&&n){const b=artBox(),v=art.img.view,x0=(v[0]-b.x)*PT+(+L.artX||0),y0=(b.y+b.h-v[3])*PT+(+L.artY||0);
+  defs+=`<image id="artI" href="${art.img.url}" x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${((v[2]-v[0])*PT).toFixed(3)}" height="${((v[3]-v[1])*PT).toFixed(3)}" preserveAspectRatio="none"/>`;
+  lay.placements.forEach((pl,i)=>{const r=cellClip(pl,lay,+L.bleed||0,L.gx,L.gy);defs+=`<clipPath id="ac${i}"><rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}"/></clipPath>`;artG+=`<g clip-path="url(#ac${i})"><use href="#artI" transform="${tfm(pl)}"/></g>`})}
+ else artG=`<g class="lcells">${lay.placements.map(pl=>`<rect x="${pl.cell[0]}" y="${pl.cell[1]}" width="${lay.cellW}" height="${lay.cellH}"${pl.press?' class="gh"':''}/>`).join('')}</g>`;
+ const bt=c.byType,prim=q=>q.k==='fr'?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`:q.k==='fc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}"/>`:q.k==='sc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`:`<path d="M${q.a}L${q.b}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`;
+ const lab=(x,y,t,col,anchor='start')=>`<text x="${x}" y="${y}" data-fs="11" fill="${col}" text-anchor="${anchor}" font-weight="600">${esc(t)}</text>`;
+ let s=`<defs><pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><path class="gl" d="M10 0H0V10"/></pattern>${defs}</defs>
+ <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>
+ <rect class="sheetbg" x="0" y="0" width="${W}" height="${H}" vector-effect="non-scaling-stroke"/>`;
+ if(sh.guides)s+=`<path class="lmarg" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z M${mg.left} ${mg.lead}V${H-mg.trail}H${W-mg.right}V${mg.lead}Z"/><rect class="lguide" x="${mg.left}" y="${mg.lead}" width="${Math.max(0,W-mg.left-mg.right)}" height="${Math.max(0,H-mg.lead-mg.trail)}" vector-effect="non-scaling-stroke"/>`;
+ s+=artG;
+ if(sh.guides&&c.markWhite.length)s+=`<g class="lwhite">${c.markWhite.map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`).join('')}</g>`;
+ s+=`<g class="emb" id="gE"><path fill-rule="evenodd" d="${[...bt.emboss,...bt.deboss].map(p=>D(p)+'Z').join('')}"/></g><g class="crease" id="gC">${paths(bt.crease)}</g><g class="perf" id="gP">${paths(bt.perf)}</g><g class="cut" id="gK">${paths(bt.cut)}</g>`;
+ for(const e of c.extras)s+=`<g fill="none" stroke="${e.col}" data-sw="1.4">${e.circles.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}${e.lines.map(p=>`<path d="${D(p)}"/>`).join('')}</g>`;
+ if(sh.guides&&lay.presses>1)lay.pressBlocks.forEach((b,i)=>{const pd=2.5;s+=`<rect x="${b[0]-pd}" y="${b[1]-pd}" width="${b[2]-b[0]+2*pd}" height="${b[3]-b[1]+2*pd}" fill="none" stroke="#0057B8" data-sw="1.5" data-da="8 4"/>`+lab(b[0]-pd,b[1]-pd-1.5,i?`Press ${i+1} · same die`:'Press 1 · this is the die','#0057B8')});
+ if(sh.guides&&c.sepPos)for(const q of c.sepPos)s+=`<path d="M${q.x} -2V${H+2}" stroke="#7C3AED" fill="none" data-sw="1.5" data-da="6 4"/>`+lab(q.x,-3,q.t,'#7C3AED','middle');
+ s+=`<g class="marks">${c.markPrims.concat(c.cropPrims).map(prim).join('')}${c.slugText?`<text x="${c.slugPos[0]}" y="${c.slugPos[1]}" font-size="2.1" style="fill:#333">${esc(c.slugText)}</text>`:''}</g>`;
+ s+=`<text x="${W/2}" y="-9" data-fs="11" text-anchor="middle" style="fill:var(--acc)" font-weight="600">▲ LEAD EDGE · FEED DIRECTION ▼</text>`;
+ svg.innerHTML=s;setVB();layChips();layChecks();layCR();layCard()}
+function layChips(){const c=LY,lay=c.lay,L=S.lay,m=rules(),n=lay.cols*lay.rows,q=+L.qty||0,sp=m.speeds?(m.speeds[L.speedIdx]||m.speeds[0])[1]:m.speed;
+ const sheets=n&&q?Math.ceil(q/n):0,mins=sheets&&sp?sheets/sp*60:0;
+ $('#chips').innerHTML=`<span class="chip">Up <b>${n}${lay.presses>1?` · die ${lay.cols*lay.rowsPer}-up`:''}${lay.limitedBy==='rule'&&!+L.cols&&!+L.rows?' · blade limit':''}</b></span><span class="chip">Layout <b>${lay.cols} × ${lay.rows}${lay.presses>1?' · '+lay.presses+' presses':''}${lay.rot?' · 90°':''}</b></span>`
+  +`<span class="chip">Sheet <b>${fmtWH(L.sheetW,L.sheetH)}</b></span>${c.used?`<span class="chip">Sheet use <b>${Math.round(c.used*100)}%</b></span>`:''}`
+  +`<span class="chip${m.maxRuleLen>0&&c.ruleLen>m.maxRuleLen?' bad':''}">Blade${lay.presses>1?' / press':''} <b>${mmR(c.ruleLen)}${m.maxRuleLen>0?' of '+mmR(m.maxRuleLen):''}</b></span>`
+  +(sheets?`<span class="chip">Sheets <b>${sheets.toLocaleString()}</b></span>`:'')+(mins?`<span class="chip">Run <b>${lay.presses>1?'≥ ':''}${mins<60?Math.max(1,Math.round(mins))+' min':(mins/60).toFixed(1)+' h'}</b></span>`:'')}
+function layChecks(){const cls={err:'e',warn:'w',info:'i',ok:'o'},ic={err:'✕',warn:'!',info:'i',ok:'✓'};$('#lChecks').innerHTML=`<ul class="chk2">${LY.msgs.map(x=>`<li class="${cls[x.type]}"><b>${ic[x.type]}</b> ${esc(x.text)}</li>`).join('')}</ul>`}
+function layCR(){const lay=LY.lay,L=S.lay,el=$('#lCR');if(!el)return;
+ const opt=(max,cur,auto)=>{let h=`<option value="0">Auto (${auto})</option>`;for(let i=1;i<=Math.max(max,cur||0,1);i++)h+=`<option value="${i}"${i===+cur?' selected':''}>${i}</option>`;return h};
+ const prog=!!machine().prog;el.innerHTML=`<div class="f"><label for="l-cols">Across</label><select id="l-cols" data-l="cols" data-ty="int">${opt(lay.maxCols,L.cols,lay.autoCols)}</select></div><div class="f"><label for="l-rows">${prog?'Down (per press)':'Down'}</label><select id="l-rows" data-l="rows" data-ty="int">${opt(lay.maxRows,L.rows,lay.autoRows)}</select></div>`}
+function layCard(){const el=$('#lCard');if(!el)return;const m=rules(),mn=minOf(m),L=S.lay,ref=m.refSide==='right'?' (non-operator)':'',A=[];
+ if(m.maxW>0)A.push(`Sheet <b>${fmtWH(m.minW,m.minH)}</b> min · <b>${fmtWH(m.maxW,m.maxH)}</b> max`);
+ if(m.maxCutW>0)A.push(`Max cutting area <b>${fmtWH(m.maxCutW,m.maxCutH)}</b>${m.maxRuleLen>0?` · blade length <b>≤ ${mmR(m.maxRuleLen)}</b>${m.prog?' per press':''}`:''}`);
+ if(m.prog)A.push(`Progressive pressing: up to ${m.prog.max} presses per sheet (2 presses: sheet ≥ ${fmtU(m.prog.minLen[2])}, interval ${fmtU(m.prog.interval[2][0])}–${fmtU(m.prog.interval[2][1])}; 3 presses: sheet ≥ ${fmtU(m.prog.minLen[3])}, interval ${fmtU(m.prog.interval[3][0])}–${fmtU(m.prog.interval[3][1])})`);
+ if(mn.lead||mn.left||mn.right)A.push(`Min to first cut: lead ${fmtU(mn.lead)}, trail ${fmtU(mn.trail)}, left ${fmtU(mn.left)}, right${ref} ${fmtU(mn.right)}`);
+ if(mn.gx||mn.gy)A.push(`Min gap between items: ${fmtU(mn.gx)} across, ${fmtU(mn.gy)} along feed`);
+ if(isSep()&&m.sep.units)A.push(`Separation: ${m.sep.units}${L.sepExtra?' + '+m.sep.extraUnits:''} separation units → up to ${m.sep.units+(L.sepExtra?m.sep.extraUnits:0)+1} across`);
+ if(m.maxGsm>0)A.push(`Stock ${m.minGsm}–${m.maxGsm} gsm or up to ${m.maxCaliper} mm thick${m.speed?' · up to '+m.speed.toLocaleString()+' sheets/hr':''}`);
+ if(m.notes)A.push('<i>'+esc(m.notes)+'</i>');el.innerHTML=A.join('<br>')}
+
+/* ---------- sheet layout: controls ---------- */
+const lget=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S.lay);
+const lset=(p,v)=>{const ks=p.split('.'),last=ks.pop(),t=ks.reduce((o,k)=>o[k]==null?(o[k]={}):o[k],S.lay);t[last]=v};
+function LF(path,label,ty='len',opts){const v=lget(path),id='l-'+path.replace(/\./g,'-');
+ if(ty==='sel')return `<div class="f"><label for="${id}">${label}</label><select id="${id}" data-l="${path}">${opts.map(([o,t])=>`<option value="${o}"${String(v)===String(o)?' selected':''}>${t}</option>`).join('')}</select></div>`;
+ if(ty==='chk')return `<label class="chk"><input type="checkbox" id="${id}" data-l="${path}" data-ty="chk"${v?' checked':''}> ${label}</label>`;
+ if(ty==='txt')return `<div class="f ft"><label for="${id}">${label}</label><div class="in"><input id="${id}" data-l="${path}" data-ty="txt" type="text" value="${esc(v==null?'':v)}"></div></div>`;
+ const unit=ty==='len'?S.unit:ty==='gsm'?'gsm':ty==='cal'?'mm':'';
+ return `<div class="f"><label for="${id}">${label}</label><div class="in"><input id="${id}" data-l="${path}" data-ty="${ty}" type="number" inputmode="decimal" step="any" min="0" value="${ty==='len'?fmt(+v||0):v==null?'':v}"><span>${unit}</span></div></div>`}
+const MARK_SHAPES=[['dsm','DSM-1000 strip marks (mark kit)'],['ud310','UD-310 X/Y marks'],['dots4','DPC-600 four dots'],['target','Target'],['dot','Solid dot'],['square','Solid square'],['lcorner','L corner'],['cross','Crosshair'],['none','None']];
+function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasSep(Mc);
  const i=LSHEETS.findIndex(q=>Math.abs(q[1]-L.sheetW)<0.6&&Math.abs(q[2]-L.sheetH)<0.6);
- $('#lSheet').innerHTML=LSHEETS.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${q[0]}</option>`).join('')+`<option value="c"${i<0?' selected':''}>Custom size</option>`;
- $('#lSheetF').innerHTML=lfield('sheetW','Width (across)')+lfield('sheetH','Length (feed direction)');
- $('#lLayF').innerHTML=lfield('rot','Orientation','sel',[['auto','Best fit (auto)'],['0','As designed'],['90','Rotated 90°']])+lfield('cols','Across (0 = auto)','num')+lfield('rows','Down (0 = auto)','num')
-  +lfield('gx','Gutter across')+lfield('gy','Gutter along feed')+lfield('m.lead','Lead margin')+lfield('m.trail','Trail margin')+lfield('m.left','Left margin')+lfield('m.right','Right margin')
-  +lfield('alignX','Position across','sel',[['center','Centered'],['left','Toward left'],['right','Toward right (non-operator)']])+lfield('alignY','Position along feed','sel',[['center','Centered'],['lead','Toward lead edge'],['trail','Toward trail edge']])+lfield('qty','Quantity (finished pieces)','num');
- $('#lProof').checked=!!L.proof;artStatus()}
+ let h=`<section><h2>Die cutter</h2>
+ <div class="f fw"><label for="lMach">Machine</label><select id="lMach">${PROFILES.map(p=>`<option value="${esc(p.id)}"${p.id===Mc.id?' selected':''}>${esc(p.name)}${p.pending?' (specs pending)':''}</option>`).join('')}</select></div>
+ ${sep?`<div class="mrow"><span>Mode</span><div class="seg" id="lModeSeg" role="group" aria-label="Mode"><button data-mode="diecut" aria-pressed="${L.mode!=='separation'}">Die-cut only</button><button data-mode="separation" aria-pressed="${L.mode==='separation'}">+ Waste separation</button></div></div>`:''}
+ ${isSep()&&m.sep.units?LF('sepExtra',`Additional separation unit installed (+${m.sep.extraUnits})`,'chk'):''}
+ ${Mc.speeds?LF('speedIdx','Speed','sel',Mc.speeds.map((q,k)=>[k,`${q[0]} · ${q[1].toLocaleString()} sheets/hr`])):''}
+ ${LF('gsm','Stock weight','gsm')}${LF('caliper','Stock caliper','cal')}
+ <p class="mcard" id="lCard"></p><button class="lnk" id="lProf">Machine profiles…</button></section>
+ <section><h2>Sheet</h2>
+ <div class="f"><label for="lSheet">Sheet size</label><select id="lSheet">${LSHEETS.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${q[0]}</option>`).join('')}<option value="c"${i<0?' selected':''}>Custom size</option></select></div>
+ ${LF('sheetW','Width (across)')}${LF('sheetH','Length (feed direction)')}<button class="btn sm" id="lSwap">Swap width and length</button></section>
+ <section><h2>Layout</h2>
+ ${LF('rot','Orientation','sel',[['auto','Best fit (auto)'],['0','As designed'],['90','Rotated 90°']])}
+ ${Mc.prog?LF('presses','Presses per sheet','sel',[['auto','Auto (most up)'],['1','1 press'],['2','2 presses (progressive)'],['3','3 presses (progressive)']]):''}
+ <div id="lCR"></div>
+ ${LF('gx','Gap across')}${LF('gy','Gap along feed')}${LF('m.lead','Lead margin')}${LF('m.trail','Trail margin')}${LF('m.left','Left margin')}${LF('m.right','Right margin'+(m.refSide==='right'?' (non-operator)':''))}
+ ${LF('alignX','Position across','sel',[['center','Centred'],['left','Toward left'],['right','Toward right'+(m.refSide==='right'?' (non-operator)':'')]])}${LF('alignY','Position along feed','sel',[['center','Centred'],['lead','Toward lead edge'],['trail','Toward trail edge']])}
+ ${LF('qty','Quantity (finished pieces)','int')}${LF('dedupe','Remove duplicate shared cut lines','chk')}${LF('show.guides','Show margins, presses and separation guides','chk')}</section>
+ <section><details${S.layOpen&&S.layOpen.marks?' open':''} data-sec="marks"><summary><h2>Registration marks</h2></summary>
+ ${LF('marks.shape','Mark type','sel',MARK_SHAPES)}`;
+ if(mk.shape==='dsm')h+=LF('marks.size','Strip width')+LF('marks.movingStart','Moving-side mark start (0 = auto)','int')+`<p class="hint">Strips sit 12 mm in from the ${m.refSide==='left'?'left':'right (non-operator)'} edge with their white keep-clear areas (shown green).</p>`;
+ else if(mk.shape==='ud310')h+=LF('marks.face','Sheets run','sel',[['up','Face up'],['down','Face down'],['both','Both (X mark each side)']])+LF('marks.size','Bar thickness');
+ else if(mk.shape==='dots4')h+=LF('marks.size','Dot diameter')+`<p class="hint">20 mm from the sides and lead edge, 45.4 mm from the trail edge.</p>`;
+ else if(mk.shape!=='none')h+=LF('marks.size','Size')+LF('marks.stroke','Line weight (pt)','num')+LF('marks.anchor','Measured from','sel',[['sheet','Sheet edges'],['block','Die block']])+LF('marks.dx','From side')+LF('marks.dy','From lead / trail')
+  +`<div class="cg">${[['ul','Lead-left'],['ur','Lead-right'],['ll','Trail-left'],['lr','Trail-right']].map(([k,t])=>LF('marks.corners.'+k,t,'chk')).join('')}</div>`+LF('marks.extra.on','Orientation mark (extra)','chk')
+  +(mk.extra.on?LF('marks.extra.corner','Next to','sel',[['ul','Lead-left'],['ur','Lead-right'],['ll','Trail-left'],['lr','Trail-right']])+LF('marks.extra.shift','Orientation offset'):'');
+ h+=LF('marks.color','Mark colour','sel',[['k','100% K'],['reg','Registration (all plates)']])+LF('marks.crop','Crop marks at the die block','chk')+LF('marks.slug','Job info line in the trail margin','chk')+LF('job','Job name','txt')+`</details></section>
+ <section><details${S.layOpen&&S.layOpen.art?' open':''} data-sec="art"><summary><h2>Artwork (optional)</h2></summary>
+ <p class="hint">Add the print artwork as a PDF the same size as the flat design (bleed outside the trim box is fine). It's stepped into every position on the preview and the print PDF.</p>
+ <label class="btn sm up">Choose artwork PDF<input type="file" id="lArt" accept=".pdf,application/pdf" hidden></label> <button class="lnk" id="lArtX"${art?'':' hidden'}>Remove</button>
+ <p class="hint" id="lArtS"></p>
+ ${LF('artBox','Finished size from','sel',[['trim','Trim box'],['crop','Crop box']])}${LF('artX','Nudge art right')}${LF('artY','Nudge art down')}${LF('bleed','Bleed')}
+ ${LF('show.art','Show artwork in the preview','chk')}${LF('exp.proof','Add die lines to the print PDF (proof only)','chk')}</details></section>
+ <section><details${S.layOpen&&S.layOpen.die?' open':''} data-sec="die"><summary><h2>Die file settings</h2></summary>
+ <p class="hint">Spot colour and layer names used in the die PDF, print PDF and DXF.</p>
+ ${DTYPES.map(t=>LF('exp.spot.'+t,LTYPES[t].label,'txt')).join('')}${LF('exp.spot.marks','Reg marks','txt')}
+ ${LF('exp.dxfUnits','DXF units','sel',[['mm','Millimetres'],['in','Inches']])}${LF('exp.dxfMarks','Include reg marks in the die files','chk')}${LF('exp.dxfSheet','Include the sheet outline','chk')}
+ ${m.dieExtras?`<p class="hint">${esc(Mc.name)} die extras:</p>${LF('exp.extras.holes','Plate holes and centre mark','chk')}${LF('exp.extras.feed','Feed knife (dummy cut)','chk')}${LF('exp.extras.wavy','Wavy tension lines','chk')}`:''}
+ ${LF('exp.perfSpec','Perforation spec (e.g. 4T × 4T)','txt')}${LF('exp.notes','Notes for the die maker','txt')}</details></section>
+ <section><h2>Export</h2>
+ <div class="xg"><button class="btn" id="lxDie">Die PDF</button><button class="btn" id="lxDxf">Die DXF (zip)</button><button class="btn" id="lxPrint">Print PDF</button><button class="btn pri" id="lxPkg">Die-maker package</button></div>
+ <p class="hint">With progressive pressing the die files hold one press (the die); the other presses are shown grey on the die PDF for reference. The package adds the print PDF, job sheet with machine setup, and settings.</p></section>`;
+ $('#layBody').innerHTML=h;artStatus();if(LY){layCR();layCard()}}
+function relay(full){if(full)renderLayout();update(false);if(full)layCR()}
+$('#layPanel').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){S.layOpen=S.layOpen||{};S.layOpen[d.dataset.sec]=d.open;save()}},true);
+function onLay(e){const el=e.target,p=el.dataset&&el.dataset.l;if(!p)return;const ty=el.dataset.ty;let v;
+ if(ty==='chk')v=el.checked;else if(ty==='txt')v=el.value;else if(el.tagName==='SELECT')v=ty==='int'?+el.value:el.value;
+ else{if(el.value===''&&(ty==='gsm'||ty==='cal')){v=''}else{v=parseFloat(el.value);if(!isFinite(v)||v<0)return;if(ty==='len')v=fromU(v);else if(ty==='int')v=Math.round(v)}}
+ if(p==='speedIdx')v=+v;lset(p,v);const L=S.lay;
+ if(p==='rot'||p==='presses'){L.cols=0;L.rows=0}
+ if(p==='marks.shape'&&v==='ud310'&&L.m.lead<25){L.m.lead=25;toast('Lead margin set to 25 mm for the UD-310 registration marks')}
+ if(p==='sheetW'||p==='sheetH'){const k=LSHEETS.findIndex(q=>Math.abs(q[1]-L.sheetW)<0.6&&Math.abs(q[2]-L.sheetH)<0.6);$('#lSheet').value=k<0?'c':String(k)}
+ if(['job','exp.perfSpec','exp.notes'].includes(p)||p.startsWith('exp.spot.')){save();if(p==='job')draw();return}
+ const full=['marks.shape','marks.extra.on','sepExtra','rot','presses','marks.color','artBox'].includes(p)&&e.type==='change';
+ if(p==='artBox'&&art)art.hasTrim=!!art.trim;
+ if(full)renderLayout();update(p==='sheetW'||p==='sheetH')}
+$('#layPanel').addEventListener('input',e=>{if(e.target.tagName!=='SELECT'&&e.target.type!=='checkbox')onLay(e)});
+$('#layPanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox'||e.target.dataset.ty==='len'||e.target.dataset.ty==='txt')onLay(e)});
+$('#layPanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.mode){if(S.lay.mode===t.dataset.mode)return;S.lay.mode=t.dataset.mode;applyModeDefaults();renderLayout();update(false);toast(rules().modeLabel+': margins and gaps reset to this mode’s defaults');return}
+ if(t.id==='lSwap'){const L=S.lay;[L.sheetW,L.sheetH]=[L.sheetH,L.sheetW];renderLayout();update();return}
+ if(t.id==='lProf'){openProfiles();return}
+ if(t.id==='lArtX'){art=null;renderLayout();update(false);return}
+ const x={lxDie:'die',lxDxf:'dxf',lxPrint:'print',lxPkg:'pkg'}[t.id];if(x)doExport(x)});
+$('#layPanel').addEventListener('change',e=>{const t=e.target;
+ if(t.id==='lMach'){S.lay.machine=t.value;applyMachine();renderLayout();update();toast('Applied '+machine().name+' defaults')}
+ else if(t.id==='lSheet'){const q=LSHEETS[+t.value];if(q){S.lay.sheetW=q[1];S.lay.sheetH=q[2];renderLayout();update()}}
+ else if(t.id==='lArt')loadArt(t)});
 function setStep(v){view=v==='layout'?'layout':'design';S.view=view;document.body.classList.toggle('lay',view==='layout');$('#layPanel').hidden=view!=='layout';$('#desPanel').hidden=view==='layout';
- $$('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='layout')renderLayout();update();}
+ $$('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='layout')renderLayout();update();if(view==='layout'){layCR();layCard()}}
 $$('.vt button').forEach(b=>b.onclick=()=>setStep(b.dataset.view));
-side.addEventListener('input',e=>{const el=e.target,p=el.dataset.l;if(!p)return;let v;
- if(el.tagName==='SELECT')v=el.value;else{v=parseFloat(el.value);if(!isFinite(v)||v<0)return;if(el.dataset.ty==='len')v=fromU(v);else v=Math.round(v)}
- const ks=p.split('.'),last=ks.pop(),t=ks.reduce((o,k)=>o[k],S.lay);t[last]=v;if(p==='sheetW'||p==='sheetH'){const i=LSHEETS.findIndex(q=>Math.abs(q[1]-S.lay.sheetW)<0.6&&Math.abs(q[2]-S.lay.sheetH)<0.6);$('#lSheet').value=i<0?'c':String(i)}
- if(p==='rot'){S.lay.cols=0;S.lay.rows=0;renderLayout()}update(p==='sheetW'||p==='sheetH')});
-$('#lMach').onchange=e=>{applyMachine(e.target.value);renderLayout();update();toast('Applied '+MACH[S.lay.machine].name+' defaults')};
-$('#lMode').onchange=e=>{const sw=S.lay.sheetW,sh=S.lay.sheetH;applyMachine(S.lay.machine,e.target.value);S.lay.sheetW=sw;S.lay.sheetH=sh;renderLayout();update(false);toast(MACH[S.lay.machine].modes[S.lay.mode].lab+': margins and gutters reset')};
-$('#lSheet').onchange=e=>{const q=LSHEETS[+e.target.value];if(q){S.lay.sheetW=q[1];S.lay.sheetH=q[2];renderLayout();update()}};
-$('#lSwap').onclick=()=>{const L=S.lay;[L.sheetW,L.sheetH]=[L.sheetH,L.sheetW];renderLayout();update()};
-$('#lProof').onchange=e=>{S.lay.proof=e.target.checked;save()};
-function artStatus(){const el=$('#lArtS');$('#lArtX').hidden=!art;if(!art){el.textContent='No artwork: the print PDF will carry the registration marks only.';return}
- const tw=art.trim.w*25.4/72,th=art.trim.h*25.4/72,okS=Math.abs(tw-geo.w)<1.5&&Math.abs(th-geo.h)<1.5;
- el.textContent=`${art.name} · trim ${fmt(tw)} × ${fmt(th)} ${S.unit}`+(okS?' · matches the flat design':` · flat design is ${fmt(geo.w)} × ${fmt(geo.h)} ${S.unit}, so the artwork will not line up`)}
-$('#lArt').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+
+/* ---------- artwork ---------- */
+const artBox=()=>art?(S.lay.artBox==='crop'?art.crop:art.trim||art.crop):null;
+function artStatus(){const el=$('#lArtS');if(!el)return;if(!art){el.textContent='No artwork: the print PDF will carry the registration marks only.';return}
+ const b=artBox(),tw=b.w*PT,th=b.h*PT,ok=Math.abs(tw-geo.w)<1.5&&Math.abs(th-geo.h)<1.5;
+ el.textContent=`${art.name} · ${S.lay.artBox} ${fmt(tw)} × ${fmt(th)} ${S.unit}`+(ok?' · matches the flat design':` · flat design is ${fmt(geo.w)} × ${fmt(geo.h)} ${S.unit}`)+(art.img?'':' · preview unavailable')}
+let pdfjsP=null;
+function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;
+ pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PDFJS_URL;s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_URL.replace('pdf.min.js','pdf.worker.min.js')}catch(e){}res(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;rej(new Error('pdf.js did not load'))};document.head.appendChild(s)});return pdfjsP}
+async function loadArt(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
  if(!window.PDFLib){toast('The PDF library did not load; reload the page and try again.');return}
- try{const bytes=new Uint8Array(await f.arrayBuffer()),doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true}),pg=doc.getPage(0),tb=pg.getTrimBox?pg.getTrimBox():pg.getMediaBox();
-  art={name:f.name,bytes,trim:{x:tb.x,y:tb.y,w:tb.width,h:tb.height}};artStatus();toast('Artwork loaded')}catch(err){toast('Could not read that PDF')}e.target.value=''};
-$('#lArtX').onclick=()=>{art=null;artStatus()};
-const lbase=()=>`${base()}-${S.lay.machine}-${LY?LY.pick.n:0}up`;
-const LCOL={cut:[0.886,0.137,0.102],crease:[0.122,0.435,0.82],perf:[0.09,0.541,0.29],emboss:[0.69,0.086,0.56],deboss:[0.42,0.11,0.69]};
-function rawPDF(Wmm,Hmm,body,info){const k=72/25.4,pw=Wmm*k,ph=Hmm*k,f=n=>(+n).toFixed(3);
- const cs=`${info?`BT /F1 6 Tf 8 4 Td (${info.replace(/[\\()]/g,'\\$&').replace(/[^\x20-\x7e]/g,'-')}) Tj ET\n`:''}q ${f(k)} 0 0 ${f(-k)} 0 ${f(ph)} cm 1 J 1 j\n${body}\nQ`;
- const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>`,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ try{const bytes=new Uint8Array(await f.arrayBuffer()),doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false}),pg=doc.getPage(0);
+  const bx=b=>({x:b.x,y:b.y,w:b.width,h:b.height}),mb=bx(pg.getMediaBox()),cb=bx(pg.getCropBox()),tb=bx(pg.getTrimBox());
+  const hasTrim=Math.abs(tb.x-cb.x)>0.5||Math.abs(tb.y-cb.y)>0.5||Math.abs(tb.w-cb.w)>0.5||Math.abs(tb.h-cb.h)>0.5;
+  art={name:f.name,bytes,media:mb,crop:cb,trim:tb,hasTrim,rotate:pg.getRotation().angle||0,img:null};renderLayout();update(false);toast('Artwork loaded');
+  try{const lib=await loadPdfjs(),d=await lib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise,p=await d.getPage(1),v=p.view.slice(),sc=Math.min(4,2400/Math.max(v[2]-v[0],v[3]-v[1])),vp=p.getViewport({scale:sc,rotation:0});
+   const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+   if(art&&art.bytes===bytes){art.img={url:cv.toDataURL('image/jpeg',0.86),view:v};artStatus();draw()}}catch(err){console.warn(err);artStatus()}
+ }catch(err){console.error(err);toast('Could not read that PDF')}}
+
+/* ---------- PDF writing helpers (mm, y down from the lead edge) ---------- */
+const asc=s=>String(s).replace(/×/g,'x').replace(/[·–—]/g,'-').replace(/°/g,' deg').replace(/[‘’]/g,"'").replace(/[“”″]/g,'"').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/[^\x20-\x7e]/g,'');
+const pstr=s=>'('+asc(s).replace(/[\\()]/g,'\\$&')+')';
+const pdfNm=s=>'/'+asc(s||'X').replace(/[^A-Za-z0-9_.-]/g,c=>'#'+c.charCodeAt(0).toString(16).padStart(2,'0'));
+const f3=n=>(+n).toFixed(3);
+function Spots(){const list=[];return{list,id(name,cmyk){const k=name+'|'+cmyk.join(',');let i=list.findIndex(q=>q.k===k);if(i<0){list.push({k,name,cmyk});i=list.length-1}return'/CS'+i}}}
+const pPoly=(ps,close)=>ps.map(p=>p.map(([x,y],i)=>`${f3(x)} ${f3(y)} ${i?'l':'m'}`).join(' ')+(close?' h':'')+' S').join('\n');
+const pCirc=(x,y,r)=>{const c=r*0.5523;return `${f3(x+r)} ${f3(y)} m ${f3(x+r)} ${f3(y+c)} ${f3(x+c)} ${f3(y+r)} ${f3(x)} ${f3(y+r)} c ${f3(x-c)} ${f3(y+r)} ${f3(x-r)} ${f3(y+c)} ${f3(x-r)} ${f3(y)} c ${f3(x-r)} ${f3(y-c)} ${f3(x-c)} ${f3(y-r)} ${f3(x)} ${f3(y-r)} c ${f3(x+c)} ${f3(y-r)} ${f3(x+r)} ${f3(y-c)} ${f3(x+r)} ${f3(y)} c`};
+const pPrims=ps=>ps.map(q=>q.k==='fr'||q.k==='wr'?`${f3(q.x)} ${f3(q.y)} ${f3(q.w)} ${f3(q.h)} re f`:q.k==='fc'?pCirc(q.x,q.y,q.r)+' f':q.k==='sc'?`${f3(q.w)} w `+pCirc(q.x,q.y,q.r)+' S':`${f3(q.w)} w ${f3(q.a[0])} ${f3(q.a[1])} m ${f3(q.b[0])} ${f3(q.b[1])} l S`).join('\n');
+const flip=(Hmm,x0=0)=>`q ${f3(1/PT)} 0 0 ${f3(-1/PT)} ${f3(x0/PT)} ${f3(Hmm/PT)} cm 1 J 1 j`;
+function markColorOps(sp){return S.lay.marks.color==='reg'?`${sp.id('All',[1,1,1,1])} cs 1 scn ${sp.id('All',[1,1,1,1])} CS 1 SCN`:'0 0 0 1 k 0 0 0 1 K'}
+function dieOps(bt,sp,lw){return DTYPES.map(t=>{if(!bt[t]||!bt[t].length)return'';const st=ltStyle(t),id=sp.id(S.lay.exp.spot[t]||LTYPES[t].label.toUpperCase(),st.cmyk);
+ return `${id} CS 1 SCN /GSop gs ${f3(lw)} w ${st.dash?'['+st.dash.map(f3).join(' ')+'] 0 d':'[] 0 d'}\n${pPoly(bt[t],t==='emboss'||t==='deboss')}`}).join('\n')+'\n[] 0 d'}
+function extrasOps(ex,sp,lw){return ex.map(e=>`${sp.id(e.spot,e.cmyk)} CS 1 SCN ${f3(lw)} w\n${e.circles.map(([x,y,r])=>pCirc(x,y,r)+' S').join('\n')}\n${pPoly(e.lines)}`).join('\n')}
+function rawPDF2(wPt,hPt,content,sp,title){const ob=[];const add=s=>{ob.push(s);return ob.length};
+ add('<< /Type /Catalog /Pages 2 0 R >>');add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');add('PAGE');add('CONTENT');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /ExtGState /OP true /op true /OPM 1 >>');
+ const cs=sp.list.map((q,i)=>`/CS${i} ${add(`[/Separation ${pdfNm(q.name)} /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [${q.cmyk.join(' ')}] /N 1 >>]`)} 0 R`).join(' ');
+ const info=add(`<< /Title ${pstr(title||'Dieline Studio')} /Creator (Dieline Studio) /Producer (Dieline Studio) >>`);
+ ob[2]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f3(wPt)} ${f3(hPt)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GSop 6 0 R >> /ColorSpace << ${cs} >> >> >>`;
+ ob[3]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
  let s='%PDF-1.4\n';const x=[];ob.forEach((b,i)=>{x.push(s.length);s+=`${i+1} 0 obj\n${b}\nendobj\n`});const xr=s.length;
- return s+`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+x.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`}
-const pf=n=>(+n).toFixed(3);
-const pPaths=ps=>ps.map(p=>p.map(([x,y],i)=>`${pf(x)} ${pf(y)} ${i?'l':'m'}`).join('\n')+'\nS').join('\n');
-const pCircle=(x,y,r)=>{const c=r*0.5523;return `${pf(x+r)} ${pf(y)} m ${pf(x+r)} ${pf(y+c)} ${pf(x+c)} ${pf(y+r)} ${pf(x)} ${pf(y+r)} c ${pf(x-c)} ${pf(y+r)} ${pf(x-r)} ${pf(y+c)} ${pf(x-r)} ${pf(y)} c ${pf(x-r)} ${pf(y-c)} ${pf(x-c)} ${pf(y-r)} ${pf(x)} ${pf(y-r)} c ${pf(x+c)} ${pf(y-r)} ${pf(x+r)} ${pf(y-c)} ${pf(x+r)} ${pf(y)} c`};
-const pMarks=prims=>'0 0 0 rg 0 0 0 RG\n'+prims.map(q=>q.k==='fr'?`${pf(q.x)} ${pf(q.y)} ${pf(q.w)} ${pf(q.h)} re f`:q.k==='fc'?pCircle(q.x,q.y,q.r)+' f':q.k==='sc'?`${pf(q.w)} w `+pCircle(q.x,q.y,q.r)+' S':`${pf(q.w)} w ${pf(q.a[0])} ${pf(q.a[1])} m ${pf(q.b[0])} ${pf(q.b[1])} l S`).join('\n');
-const pDie=P=>Object.entries(LCOL).map(([t,c])=>P[t]&&P[t].length?`${c.join(' ')} RG 0.25 w ${t==='crease'?'[3 1.5] 0 d':t==='perf'?'[1 1] 0 d':'[] 0 d'}\n${pPaths(P[t])}`:'').join('\n');
-const jobInfo=()=>{const{L,M,pick,W,H}=LY;return `Dieline Studio - ${TPL[S.tpl].name} ${dimsText(' x ')} ${S.unit} - ${M.name} - sheet ${fmt(W)} x ${fmt(H)} ${S.unit} - ${pick.n} up (${pick.c} x ${pick.r}${pick.rot?', rotated 90':''}) - lead edge at top`};
-function diePDF(){const{W,H,placed,mk}=LY;return rawPDF(W,H,`0.6 0.6 0.6 RG 0.2 w 0 0 ${pf(W)} ${pf(H)} re S\n${pDie(placed)}\n[] 0 d\n${pMarks(mk.prims)}`,jobInfo()+' - CUT red, CREASE blue dashed, PERF green, EMBOSS magenta, DEBOSS purple')}
-function dieDXF(){const{W,H,placed,mk}=LY,u=S.unit==='in'?1/25.4:1,f=n=>(n*u).toFixed(4),E=[],line=(a,b,ly)=>E.push(`0\nLINE\n8\n${ly}\n10\n${f(a[0])}\n20\n${f(H-a[1])}\n30\n0.0\n11\n${f(b[0])}\n21\n${f(H-b[1])}\n31\n0.0`);
- const LAY={cut:['CUT',1],crease:['CREASE',5],perf:['PERF',3],emboss:['EMBOSS',6],deboss:['DEBOSS',200]};
- for(const t in LAY)for(const p of placed[t])for(let i=1;i<p.length;i++)if(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>1e-6)line(p[i-1],p[i],LAY[t][0]);
- for(const q of mk.prims){if(q.k==='fr'){const a=[q.x,q.y],b=[q.x+q.w,q.y],c=[q.x+q.w,q.y+q.h],d=[q.x,q.y+q.h];line(a,b,'REG_MARKS');line(b,c,'REG_MARKS');line(c,d,'REG_MARKS');line(d,a,'REG_MARKS')}
-  else if(q.k==='fc'||q.k==='sc')E.push(`0\nCIRCLE\n8\nREG_MARKS\n10\n${f(q.x)}\n20\n${f(H-q.y)}\n30\n0.0\n40\n${f(q.r)}`);else line(q.a,q.b,'REG_MARKS')}
- line([0,0],[W,0],'SHEET');line([W,0],[W,H],'SHEET');line([W,H],[0,H],'SHEET');line([0,H],[0,0],'SHEET');
- const lays=[...Object.values(LAY),['REG_MARKS',7],['SHEET',8]];
- return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n${u===1?4:1}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n${lays.length}\n${lays.map(([n,c])=>`0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS`).join('\n')}\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
-async function printPDF(){const{W,H,placed,mk,cells,pick}=LY,proof=S.lay.proof;
- if(!art||!window.PDFLib)return rawPDF(W,H,`${pMarks(mk.prims)}${proof?'\n'+pDie(placed):''}`,jobInfo()+(art?'':' - print PDF without artwork (marks only)'));
- const{PDFDocument,degrees}=PDFLib,k=72/25.4,doc=await PDFDocument.create(),page=doc.addPage([W*k,H*k]),[emb]=await doc.embedPdf(art.bytes,[0]),tx=art.trim.x,ty=art.trim.y;
- for(const c of cells){const X=c.x*k,Ytop=(H-c.y)*k;
-  if(!pick.rot)page.drawPage(emb,{x:X-tx,y:Ytop-pick.h*k-ty});else page.drawPage(emb,{x:X-ty,y:Ytop+tx,rotate:degrees(-90)})}
- const rgb=PDFLib.rgb,toPt=(x,y)=>({x:x*k,y:(H-y)*k});
- for(const q of mk.prims){if(q.k==='fr')page.drawRectangle({x:q.x*k,y:(H-q.y-q.h)*k,width:q.w*k,height:q.h*k,color:rgb(0,0,0)});
-  else if(q.k==='fc')page.drawCircle({...toPt(q.x,q.y),size:q.r*k,color:rgb(0,0,0)});else if(q.k==='sc')page.drawCircle({...toPt(q.x,q.y),size:q.r*k,borderColor:rgb(0,0,0),borderWidth:q.w*k});else page.drawLine({start:toPt(...q.a),end:toPt(...q.b),thickness:q.w*k,color:rgb(0,0,0)})}
- if(proof)for(const[t,c]of Object.entries(LCOL))for(const p of placed[t])for(let i=1;i<p.length;i++)page.drawLine({start:toPt(...p[i-1]),end:toPt(...p[i]),thickness:0.5,color:rgb(...c),opacity:0.9});
+ return s+`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+x.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF\n`}
+function wrapTxt(t,n){const out=[];for(const para of String(t).split('\n')){let line='';for(const w of asc(para).split(' ')){if((line+' '+w).trim().length>n&&line){out.push(line);line=w}else line=(line+' '+w).trim()}out.push(line)}return out}
+
+/* ---------- exports ---------- */
+const lbase=()=>{const L=S.lay,n=LY?LY.lay.cols*LY.lay.rows:0;return((L.job||base()).replace(/[^\w\- .]+/g,'').trim().replace(/\s+/g,'-')||'die-layout')+`-${machine().id}-${n}up`};
+function dieNotesFor(c){const m=machine(),P=[];if(m.dieNotes)P.push(m.dieNotes);if(m.dieColorNote)P.push('Colours: '+m.dieColorNote);
+ if(c.extras.length)P.push('Included: '+c.extras.map(e=>e.label.toLowerCase()).join(', ')+'.');
+ if(c.align2)P.push(`This layout: W2 = ${fmtU(c.align2.W2)} so W1 on the die = ${fmtU(c.align2.W1)}.`);
+ if(c.lay.presses>1)P.push(`Progressive pressing: this die is pressed ${c.lay.presses} times per sheet at ${fmtU(c.lay.interval)} intervals (other presses shown grey for reference only).`);
+ if(c.sepPos)P.push(`Waste separation: add nicks (${c.nick}) per DSM-1000 manual ch.1 sec.11 (nick-free zones 130 mm / 20 mm per item, recommended nicks on the edges along the feed).`);
+ return P.join(' ')}
+function diePDF(){const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,Mc=machine(),sp=Spots(),PW=96,pageW=W+PW,lw=0.5*PT;
+ let k=`${flip(H)}\n`+(Mc.sheetDashed?`0 0 0 1 K ${f3(0.3)} w [2 1] 0 d`:`0.55 G ${f3(0.2)} w [] 0 d`)+` 0 0 ${f3(W)} ${f3(H)} re S [] 0 d\n`;
+ if(lay.presses>1&&c.ghostByType)k+=`0.72 G ${f3(lw)} w\n`+DTYPES.map(t=>pPoly(c.ghostByType[t],t==='emboss'||t==='deboss')).join('\n')+'\n';
+ k+=dieOps(c.dieByType,sp,lw)+'\n'+extrasOps(c.extras,sp,lw)+'\n';
+ if(L.exp.dxfMarks)k+=markColorOps(sp)+'\n'+pPrims(c.markPrims.concat(c.cropPrims))+'\n';
+ if(lay.presses>1)k+=`1 0.53 0 0.28 K ${f3(0.25)} w [3 2] 0 d\n`+lay.pressBlocks.map(b=>`${f3(b[0]-2.5)} ${f3(b[1]-2.5)} ${f3(b[2]-b[0]+5)} ${f3(b[3]-b[1]+5)} re S`).join('\n')+'\n[] 0 d\n';
+ k+='Q\n';
+ // press labels (y up, points)
+ if(lay.presses>1)lay.pressBlocks.forEach((b,i)=>{k+=`BT /F1 7 Tf 1 0.53 0 0.28 k ${f3((b[0]-2.5)/PT)} ${f3((H-b[1]+4)/PT)} Td ${pstr(i?`Press ${i+1} - same die (reference only)`:'Press 1 - THIS IS THE DIE')} Tj ET\n`});
+ // legend panel
+ const lens=c.lens,Lx=(W+6)/PT,top=H/PT-14,rows=[];const B=(t,s=7,b=false,col)=>rows.push({t,s,b,col});
+ B(L.job||TPL[S.tpl].name,11,true);B(`Die layout - ${Mc.name}${hasSep(Mc)?' ('+rules().modeLabel+')':''}`,7.5);B(new Date().toLocaleDateString(),6.5);B('');
+ B(`Sheet ${fmtWH(W,H)} (width across x length in feed)`);B(`Lead edge at the top - feed direction down`);
+ B(`${lay.cols*lay.rows}-up: ${lay.cols} across x ${lay.rows} down${lay.rot?', rotated 90 deg':''}`);
+ if(lay.presses>1)B(`Progressive pressing: ${lay.presses} presses, interval ${fmtU(lay.interval)}. Die = ${lay.cols*lay.rowsPer}-up (${lay.cols} x ${lay.rowsPer}).`,7,true);
+ B(`Item ${fmtWH(lay.cellW,lay.cellH)} - ${TPL[S.tpl].name} ${dimsText(' x ')} ${S.unit}`);B(`Gaps ${fmtU(L.gx)} across, ${fmtU(L.gy)} along feed`);
+ B(`Margins: lead ${fmtU(L.m.lead)}, trail ${fmtU(L.m.trail)}, left ${fmtU(L.m.left)}, right ${fmtU(L.m.right)}`);B('');
+ B(lay.presses>1?'Rule per press (spot / layer - paths - length):':'Rule (spot / layer - paths - length):',7.5,true);
+ for(const t of DTYPES)if(lens[t].n)B(`${L.exp.spot[t]} - ${LTYPES[t].label} - ${lens[t].n} - ${LTYPES[t].rule?mmR(lens[t].len):'outline'}`,7,false,t);
+ B(`Blade total ${mmR(c.ruleLen)}${rules().maxRuleLen>0?' of '+mmR(rules().maxRuleLen)+' max':''}`,7.5,true);
+ if(L.exp.perfSpec)B('Perforation: '+L.exp.perfSpec);B('');
+ const notes=dieNotesFor(c);if(notes){B('Machine / die board',7.5,true);for(const ln of wrapTxt(notes,66))B(ln,6.3)}
+ if(L.exp.notes){B('');B('Notes',7.5,true);for(const ln of wrapTxt(L.exp.notes,66))B(ln,6.5)}
+ const errs=c.msgs.filter(x=>x.type==='err');if(errs.length){B('');B('CHECKS FAILED - review before making this die:',7.5,true,'err');for(const e of errs)for(const ln of wrapTxt(e.text,66))B(ln,6.3,false,'err')}
+ let y=top;const need=rows.reduce((a,r)=>a+r.s*1.35,0),sc=Math.min(1,(H/PT-24)/need);
+ for(const r of rows){const s=r.s*sc;y-=s*1.35;if(!r.t)continue;let pre='';
+  if(r.col&&LTYPES[r.col]){const st=ltStyle(r.col);pre=`${sp.id(L.exp.spot[r.col],st.cmyk)} CS 1 SCN 1 w ${st.dash?'['+st.dash.map(v=>f3(v/PT)).join(' ')+'] 0 d':''} ${f3(Lx)} ${f3(y+s*0.3)} m ${f3(Lx+14)} ${f3(y+s*0.3)} l S [] 0 d\n`}
+  k+=pre+`BT /F1 ${f3(s)} Tf ${r.col==='err'?'0 1 1 0 k':'0 0 0 1 k'} ${f3(Lx+(pre?18:0))} ${f3(y)} Td ${pstr(r.t)} Tj ET\n`}
+ return rawPDF2(pageW/PT,H/PT,k,sp,(L.job||TPL[S.tpl].name)+' - die')}
+function dieDXF(){const c=LY,L=S.lay,H=L.sheetH,W=L.sheetW,u=L.exp.dxfUnits==='in'?1/25.4:1,f=n=>(+(n*u).toFixed(5)).toString(),o=[],P=(a,b)=>{o.push(String(a),String(b))};
+ const line=(a,b,ly)=>{P(0,'LINE');P(8,ly);P(10,f(a[0]));P(20,f(H-a[1]));P(30,0);P(11,f(b[0]));P(21,f(H-b[1]));P(31,0)},circ=(x,y,r,ly)=>{P(0,'CIRCLE');P(8,ly);P(10,f(x));P(20,f(H-y));P(30,0);P(40,f(r))};
+ const dc=machine().dieColors||{},layers=[];
+ for(const t of DTYPES)if(c.dieByType[t].length){const st=ltStyle(t);layers.push({name:L.exp.spot[t]||LTYPES[t].label.toUpperCase(),aci:st.aci,lt:dc[t]&&dc[t].dash!==undefined?(dc[t].dash?'DASHED':'CONTINUOUS'):(t==='perf'||t==='crease')?'DASHED':'CONTINUOUS',type:t})}
+ for(const e of c.extras)if(!layers.some(q=>q.name===e.layer))layers.push({name:e.layer,aci:e.aci,lt:'CONTINUOUS'});
+ if(L.exp.dxfSheet)layers.push({name:'SHEET',aci:machine().sheetDashed?7:8,lt:machine().sheetDashed?'DASHED':'CONTINUOUS'});
+ const mkL=L.exp.spot.marks||'REG_MARKS';if(L.exp.dxfMarks)layers.push({name:mkL,aci:7,lt:'CONTINUOUS'});
+ P(0,'SECTION');P(2,'HEADER');P(9,'$ACADVER');P(1,'AC1009');P(9,'$INSUNITS');P(70,u===1?4:1);P(9,'$MEASUREMENT');P(70,u===1?1:0);P(9,'$EXTMIN');P(10,0);P(20,0);P(30,0);P(9,'$EXTMAX');P(10,f(W));P(20,f(H));P(30,0);P(0,'ENDSEC');
+ P(0,'SECTION');P(2,'TABLES');P(0,'TABLE');P(2,'LTYPE');P(70,2);P(0,'LTYPE');P(2,'CONTINUOUS');P(70,0);P(3,'Solid line');P(72,65);P(73,0);P(40,0);
+ const dl=u===1?6:0.25,gl=u===1?3:0.125;P(0,'LTYPE');P(2,'DASHED');P(70,0);P(3,'Dashed __ __ __');P(72,65);P(73,2);P(40,dl+gl);P(49,dl);P(49,-gl);P(0,'ENDTAB');
+ P(0,'TABLE');P(2,'LAYER');P(70,layers.length+1);P(0,'LAYER');P(2,'0');P(70,0);P(62,7);P(6,'CONTINUOUS');for(const q of layers){P(0,'LAYER');P(2,q.name);P(70,0);P(62,q.aci);P(6,q.lt)}P(0,'ENDTAB');P(0,'ENDSEC');
+ P(0,'SECTION');P(2,'ENTITIES');
+ for(const q of layers.filter(q=>q.type))for(const p of c.dieByType[q.type]){const pts=q.type==='emboss'||q.type==='deboss'?[...p,p[0]]:p;for(let i=1;i<pts.length;i++)if(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])>1e-6)line(pts[i-1],pts[i],q.name)}
+ for(const e of c.extras){for(const[x,y,r]of e.circles)circ(x,y,r,e.layer);for(const p of e.lines)for(let i=1;i<p.length;i++)line(p[i-1],p[i],e.layer)}
+ if(L.exp.dxfSheet){line([0,0],[W,0],'SHEET');line([W,0],[W,H],'SHEET');line([W,H],[0,H],'SHEET');line([0,H],[0,0],'SHEET')}
+ if(L.exp.dxfMarks)for(const q of c.markPrims.concat(c.cropPrims)){if(q.k==='ln')line(q.a,q.b,mkL);else if(q.k==='fc'||q.k==='sc')circ(q.x,q.y,q.r,mkL);else{const a=[q.x,q.y],b=[q.x+q.w,q.y],d=[q.x+q.w,q.y+q.h],e=[q.x,q.y+q.h];line(a,b,mkL);line(b,d,mkL);line(d,e,mkL);line(e,a,mkL)}}
+ P(0,'ENDSEC');P(0,'EOF');return o.join('\r\n')+'\r\n'}
+async function printPDF(){const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,sp=Spots();
+ let k=`${flip(H)}\n`;if(c.markWhite.length)k+='0 0 0 0 k\n'+pPrims(c.markWhite.map(q=>({...q,k:'fr'})))+'\n';
+ k+=markColorOps(sp)+'\n'+pPrims(c.markPrims.concat(c.cropPrims))+'\n';if(L.exp.proof)k+=dieOps(c.byType,sp,0.5*PT)+'\n';k+='Q\n';
+ const slug=c.slugText?`BT /F1 6 Tf ${S.lay.marks.color==='reg'?`${sp.id('All',[1,1,1,1])} cs 1 scn`:'0 0 0 1 k'} ${f3(c.slugPos[0]/PT)} ${f3((H-c.slugPos[1])/PT)} Td ${pstr(c.slugText)} Tj ET\n`:'';
+ if(!art||!window.PDFLib)return rawPDF2(W/PT,H/PT,k+slug,sp,(L.job||TPL[S.tpl].name)+' - print');
+ const{PDFDocument,degrees,PDFName,pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=PDFLib,K=1/PT,doc=await PDFDocument.create(),page=doc.addPage([W*K,H*K]);
+ doc.setTitle((L.job||TPL[S.tpl].name)+' - print');doc.setCreator('Dieline Studio');
+ const src=await PDFDocument.load(art.bytes,{ignoreEncryption:true}),spg=src.getPage(0),mb=art.media,emb=await doc.embedPage(spg,{left:mb.x,bottom:mb.y,right:mb.x+mb.w,top:mb.y+mb.h});
+ const b=artBox(),tx=b.x-mb.x,ty=b.y-mb.y,th=b.h,dx=(+L.artX||0)*K,dy=(+L.artY||0)*K;
+ for(const pl of lay.placements){const r=cellClip(pl,lay,+L.bleed||0,L.gx,L.gy);page.pushOperators(pushGraphicsState(),rectangle(r[0]*K,(H-r[3])*K,(r[2]-r[0])*K,(r[3]-r[1])*K),clip(),endPath());
+  const cx=pl.cell[0]*K,cy=pl.cell[1]*K;
+  if(!lay.rot)page.drawPage(emb,{x:cx-tx+dx,y:H*K-cy-ty-th-dy});else page.drawPage(emb,{x:cx-ty-dy,y:H*K-cy+tx-dx,rotate:degrees(-90)});
+  page.pushOperators(popGraphicsState())}
+ const ctx=doc.context,res=page.node.Resources(),dict=(nm)=>{let d=res.lookup(PDFName.of(nm));if(!d){d=ctx.obj({});res.set(PDFName.of(nm),d)}return d};
+ const csd=dict('ColorSpace');sp.list.forEach((q,i)=>csd.set(PDFName.of('CS'+i),ctx.obj([PDFName.of('Separation'),PDFName.of(asc(q.name)),PDFName.of('DeviceCMYK'),ctx.obj({FunctionType:2,Domain:[0,1],C0:[0,0,0,0],C1:q.cmyk,N:1})])));
+ dict('ExtGState').set(PDFName.of('GSop'),ctx.obj({Type:'ExtGState',OP:true,op:true,OPM:1}));
+ const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);dict('Font').set(PDFName.of('F1'),font.ref);
+ page.node.addContentStream(ctx.register(ctx.stream(k+slug)));
  return await doc.save()}
-function jobSheet(){const{L,M,pick,W,H,rule,totalRule,sheets,run,mk,chk}=LY,u=S.unit,mm=v=>`${fmt(v)} ${u}`;
- return [`DIELINE STUDIO JOB SHEET`,`Design: ${TPL[S.tpl].name} - ${dimsText(' x ')} ${u} (flat ${fmt(geo.w)} x ${fmt(geo.h)} ${u})`,`Machine: ${M.name} - ${(M.modes[L.mode]||M.modes.diecut).lab}`,
-  `Sheet: ${mm(W)} across x ${mm(H)} along feed, lead edge at the top of the drawings`,`Layout: ${pick.n} up, ${pick.c} across x ${pick.r} down${pick.rot?', design rotated 90 degrees':''}`,
-  `Gutters: ${mm(L.gx)} across, ${mm(L.gy)} along feed`,`Margins: lead ${mm(L.m.lead)}, trail ${mm(L.m.trail)}, left ${mm(L.m.left)}, right ${mm(L.m.right)}`,
-  `Rule per sheet: ${Object.entries(rule).filter(([,v])=>v>0).map(([k,v])=>`${k} ${Math.round(v)} mm`).join(', ')} - total ${Math.round(totalRule)} mm`,
-  `Registration: ${mk.desc}`,L.qty?`Quantity: ${L.qty.toLocaleString()} pieces = ${sheets.toLocaleString()} sheets${run?` (about ${run<1?Math.round(run*60)+' min':run.toFixed(1)+' h'} at ${M.speed} sheets/hr)`:''}`:'',
-  `Checks:`,...chk.map(([t,x])=>` - ${({e:'PROBLEM',w:'Warning',o:'OK',i:'Note'})[t]}: ${x}`),`Files: die PDF and DXF (layers CUT, CREASE, PERF, EMBOSS, DEBOSS, REG_MARKS, SHEET), print PDF${art?' with artwork '+art.name:' (marks only)'}.`].filter(Boolean).join('\r\n')+'\r\n'}
+function setupLines(c){const m=machine(),Lr=[],L=S.lay;
+ if(c.align2){Lr.push(`Width alignment: W2 (${m.refSide==='right'?'non-operator':'reference'} paper edge to nearest blade) = ${fmtU(c.align2.W2)}  ->  W1 on the die = ${fmtU(c.align2.W1)} (W2 = W1 + 15 mm)`);
+  Lr.push(`Feed alignment suggestion: L2 = ${fmtU(c.align2.L2)} (trail edge of sheet to the trail-most blade line). Measure L1 on the die at the same blade and enter L1/L2 in the PC CONTROLLER.`);
+  if(c.lay.presses>1){Lr.push(`Progressive pressing: ${c.lay.presses} presses, interval ${fmtU(c.lay.interval)}. Trail edge of sheet to the trail-most blade of each press block:`);c.align2.pressL2.forEach((v,i)=>Lr.push(`  Press block ${i+1} (counting from the lead edge): ${fmtU(v)}`))}}
+ if(c.ud310){Lr.push(`UD-310 registration marks: Y mark 100 x 3 mm centred, 5 mm from the lead edge; X mark 3 x 20 mm, 5 mm from the lead edge (${c.ud310.faces.join('; ')}).`);Lr.push(`First cut is ${fmtU(c.lay.block[1])} from the lead edge (25 mm minimum with marks).`)}
+ if(m.speeds)Lr.push(`Speed: ${(m.speeds[L.speedIdx]||m.speeds[0]).join(' - up to ')} sheets/hr`);
+ if(c.dsm){Lr.push(`Registration marks (REGISTRATION MARK KIT): black strips ${fmtU(L.marks.size)} wide, 12 mm in from the ${m.refSide==='left'?'left':'right (non-operator)'} edge.`);
+  Lr.push(`  Fixed-side width mark (scanner 1): ${c.dsm.fixed[0]}-${c.dsm.fixed[1]} mm from the lead edge`);if(c.dsm.moving)Lr.push(`  Moving-side width mark (scanner 2): ${c.dsm.moving[0]}-${c.dsm.moving[1]} mm from the lead edge (set mark scanner 2 here)`);
+  Lr.push(`  Feed-direction mark: ${c.dsm.conv.fromTrail} mm from the trail edge (${c.dsm.conv.fromLead.toFixed(1)} mm from the lead edge), 16 mm long`)}
+ if(c.dots)Lr.push('Registration: four 3.2 mm dots, 20 mm from the sides and lead edge, 45.4 mm from the trail edge.');
+ if(c.sepPos){Lr.push(`Separation setup (distance from the ${m.refSide==='right'?'non-operator':'reference'} edge of the sheet):`);let k=0;for(const q of c.sepPos)Lr.push(`  ${q.t==='G'?'Margin guide':'Separation unit '+(++k)}: ${fmtU(q.d)}`);Lr.push(`Nick width: ${c.nick}`)}
+ return Lr}
+function jobSheet(){const c=LY,lay=c.lay,L=S.lay,m=machine(),n=lay.cols*lay.rows,q=+L.qty||0,lens=c.lens,sl=setupLines(c);
+ return[`DIELINE STUDIO - JOB SHEET`,'',`Job: ${L.job||TPL[S.tpl].name}`,`Date: ${new Date().toLocaleString()}`,`Design: ${TPL[S.tpl].name} - ${dimsText(' x ')} ${S.unit} (flat ${fmtWH(geo.w,geo.h)})${+S.drot?', design rotated '+S.drot+' deg':''}`,
+  `Machine: ${m.name}`,hasSep(m)?`Mode: ${rules().modeLabel}`:'',L.gsm||L.caliper?`Stock: ${L.gsm?L.gsm+' gsm':''}${L.caliper?' '+L.caliper+' mm':''}`:'',q&&n?`Quantity: ${q} pieces = ${Math.ceil(q/n)} sheets`:'',art?`Artwork: ${art.name}`:'','',
+  `Sheet: ${fmtWH(L.sheetW,L.sheetH)} (width across x length in feed direction)`,`Layout: ${n}-up, ${lay.cols} across x ${lay.rows} down${lay.rot?', rotated 90 deg':''}`,
+  lay.presses>1?`Progressive pressing: ${lay.presses} presses per sheet, interval ${fmtU(lay.interval)}; die = ${lay.cols*lay.rowsPer}-up (${lay.cols} x ${lay.rowsPer})`:'',
+  `Item: ${fmtWH(lay.cellW,lay.cellH)}`,`Gaps: ${fmtU(L.gx)} across, ${fmtU(L.gy)} along feed`,`Margins: lead ${fmtU(L.m.lead)}, trail ${fmtU(L.m.trail)}, left ${fmtU(L.m.left)}, right ${fmtU(L.m.right)}`,`Bleed: ${fmtU(+L.bleed||0)}`,'',
+  lay.presses>1?'Die lines for ONE press (spot / layer name - paths - rule length):':'Die lines (spot / layer name - paths - total rule length):',
+  ...DTYPES.filter(t=>lens[t].n).map(t=>`  ${LTYPES[t].label}: ${L.exp.spot[t]} - ${lens[t].n} - ${LTYPES[t].rule?mmR(lens[t].len):'outline'}`),
+  `Blade length (cut + perf + crease)${lay.presses>1?' per press':''}: ${mmR(c.ruleLen)}${rules().maxRuleLen>0?' (limit '+mmR(rules().maxRuleLen)+')':''}`,
+  L.exp.perfSpec?`Perforation spec: ${L.exp.perfSpec}`:'','',
+  ['dsm','ud310','dots4'].includes(L.marks.shape)?'':`Registration marks: ${L.marks.shape==='none'?'none':`${L.marks.shape}, ${fmtU(L.marks.size)}, ${c.markPts?c.markPts.length:0} marks, relative to ${L.marks.anchor==='block'?'die block':'sheet edges'}, offset ${fmtU(L.marks.dx)} / ${fmtU(L.marks.dy)}`}`,
+  `DXF units: ${L.exp.dxfUnits}`,L.exp.notes?`Notes: ${L.exp.notes}`:'',m.dieNotes?`Machine / die board: ${m.dieNotes}`:'','',
+  ...(sl.length?[`${m.name} SETUP`,...sl,'']:[]),'Checks:',...c.msgs.map(x=>`  [${x.type.toUpperCase()}] ${x.text}`)].filter(x=>x!=='').map(asc).join('\r\n')+'\r\n'}
+async function doExport(kind){const c=LY;if(!c||!(c.lay.cols*c.lay.rows)){toast('Nothing fits on the sheet yet; adjust the sheet or margins.');return}
+ if(c.msgs.some(x=>x.type==='err'))toast('Exporting with problems flagged: check the list above the layout settings.');
+ const b=lbase();try{
+  if(kind==='die')await give(b+'-die.pdf',new Blob([diePDF()],{type:'application/pdf'}),'application/pdf');
+  else if(kind==='dxf')await give(b+'-die-dxf.zip',zipB([{name:b+'-die.dxf',data:dieDXF()}]),'application/zip');
+  else if(kind==='print'){const d=await printPDF();await give(b+'-print.pdf',new Blob([d],{type:'application/pdf'}),'application/pdf')}
+  else{const pr=await printPDF();await give(b+'-die-package.zip',zipB([{name:b+'-die.pdf',data:diePDF()},{name:b+'-die.dxf',data:dieDXF()},{name:b+'-print.pdf',data:typeof pr==='string'?pr:pr},{name:b+'-job-sheet.txt',data:jobSheet()},{name:b+'-settings.json',data:JSON.stringify({design:{...S,lay:undefined},layout:S.lay,machine:machine()},null,2)}]),'application/zip')}
+ }catch(err){console.error(err);toast('Export failed: '+(err.message||err))}}
 function zipB(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
  for(const fl of files){const n=enc.encode(fl.name),d=typeof fl.data==='string'?enc.encode(fl.data):fl.data,c=crc32(d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
@@ -1282,11 +1674,53 @@ function zipB(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
   parts.push(new Uint8Array(h.buffer),n,d);cd.push(new Uint8Array(e.buffer),n);off+=30+n.length+d.length}
  const cl=cd.reduce((s,a)=>s+a.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
  return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:'application/zip'})}
-const blockOnErr=()=>{if(LY&&LY.pick.n===0){toast('Nothing fits on the sheet yet; adjust the sheet or margins.');return true}return false};
-$('#lxDie').onclick=()=>{if(!blockOnErr())give(lbase()+'-die.pdf',diePDF(),'application/pdf')};
-$('#lxDxf').onclick=()=>{if(!blockOnErr())give(lbase()+'-die-dxf.zip',zipB([{name:lbase()+'-die.dxf',data:dieDXF()}]),'application/zip')};
-$('#lxPrint').onclick=async()=>{if(blockOnErr())return;const d=await printPDF();give(lbase()+'-print.pdf',typeof d==='string'?d:new Blob([d],{type:'application/pdf'}),'application/pdf')};
-$('#lxPkg').onclick=async()=>{if(blockOnErr())return;const pr=await printPDF();give(lbase()+'-package.zip',zipB([{name:lbase()+'-die.pdf',data:diePDF()},{name:lbase()+'-die.dxf',data:dieDXF()},{name:lbase()+'-print.pdf',data:pr},{name:lbase()+'-job-sheet.txt',data:jobSheet()}]),'application/zip')};
+
+/* ---------- machine profile editor (import / export JSON) ---------- */
+let editing=null;
+const PF=[['name','Machine name','line'],['_h','Sheet limits'],['minW','Min width','len'],['minH','Min length','len'],['maxW','Max width','len'],['maxH','Max length','len'],['defSheetW','Default width','len'],['defSheetH','Default length','len'],
+ ['maxCutW','Max cutting area width','len'],['maxCutH','Max cutting area length','len'],['maxRuleLen','Max blade length per press','len'],['refSide','Width reference edge','sel:right=Right (non-operator),left=Left,=None'],['defAlignX','Default position across','sel:center=Centred,right=Toward right edge,left=Toward left edge'],
+ ['_h','Stock & speed (0 = no limit)'],['minGsm','Min gsm','num'],['maxGsm','Max gsm','num'],['maxCaliper','Max caliper (mm)','num'],['speed','Speed (sheets/hr)','num'],
+ ['_h','Die-cut only: clearances & gaps'],['minLead','Min lead','len'],['minTrail','Min trail','len'],['minLeft','Min left','len'],['minRight','Min right','len'],['defLead','Default lead','len'],['defTrail','Default trail','len'],['defLeft','Default left','len'],['defRight','Default right','len'],
+ ['minGutterX','Min gap across','len'],['minGutterY','Min gap along feed','len'],['defGutterX','Default gap across','len'],['defGutterY','Default gap along feed','len'],['allowShared','Allow zero gap','chk'],
+ ['_h','Die-cut + waste separation'],['sep.enabled','Machine has separation','chk'],['sep.pending','Specs pending','chk'],['sep.allowShared','Allow zero gap','chk'],['sep.minLead','Min lead','len'],['sep.minTrail','Min trail','len'],['sep.minLeft','Min left','len'],['sep.minRight','Min right','len'],
+ ['sep.minGutterX','Min gap across','len'],['sep.minGutterY','Min gap along feed','len'],['sep.defGutterX','Default gap across','len'],['sep.defGutterY','Default gap along feed','len'],['sep.units','Separation units (std)','num'],['sep.extraUnits','Additional units (option)','num'],
+ ['sep.unitPitch','Min unit-to-unit pitch','len'],['sep.guidePitch','Min guide-to-unit pitch','len'],['sep.guideOffset','Guide outside item edge','len'],['sep.minGsm','Min gsm for separation','num'],['sep.minItemLen','Min item length (feed)','len'],
+ ['_h','Registration marks'],['marks.shape','Shape','sel:'+MARK_SHAPES.map(q=>q.join('=')).join(',')],['marks.anchor','Relative to','sel:sheet=Sheet edges,block=Die block'],['marks.size','Size / strip width','len'],['marks.dx','From side','len'],['marks.dy','From lead/trail','len'],['marks.stroke','Line weight (pt)','num'],
+ ['marks.corners.ul','Lead-L','chk'],['marks.corners.ur','Lead-R','chk'],['marks.corners.ll','Trail-L','chk'],['marks.corners.lr','Trail-R','chk'],['marks.extra.on','Orientation mark','chk'],['marks.extra.corner','Next to','sel:ul=Lead-L,ur=Lead-R,ll=Trail-L,lr=Trail-R'],['marks.extra.shift','Orientation offset','len'],
+ ['marks.color','Mark colour','sel:k=100% K,reg=Registration'],['marks.crop','Crop marks','chk'],['marks.slug','Job info line','chk'],['_h','Notes'],['notes','Notes shown to users','text'],['dieNotes','Die board notes (printed on the die PDF)','text']];
+const getP=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o),setP=(o,p,v)=>{const ks=p.split('.'),last=ks.pop(),t=ks.reduce((x,k)=>x[k]==null?(x[k]={}):x[k],o);t[last]=v};
+function openProfiles(){editing=clone(machine());fillPSel();renderPForm();$('#pModal').hidden=false;$('#pSel').focus()}
+function fillPSel(){$('#pSel').innerHTML=PROFILES.map(p=>`<option value="${esc(p.id)}"${editing&&p.id===editing.id?' selected':''}>${esc(p.name)}${p.builtIn?'':' (custom)'}</option>`).join('')}
+function renderPForm(){let h='';for(const[k,label,ty]of PF){if(k==='_h'){h+=`<h4>${label}</h4>`;continue}const v=getP(editing,k);
+ if(ty==='line')h+=`<label class="pf wide">${label}<span class="in"><input type="text" data-pk="${k}" value="${esc(v||'')}" style="text-align:left"></span></label>`;
+ else if(ty==='text')h+=`<label class="pf wide">${label}<textarea data-pk="${k}" rows="2">${esc(v||'')}</textarea></label>`;
+ else if(ty==='len')h+=`<label class="pf">${label}<span class="in"><input type="number" step="any" data-pk="${k}" data-plen value="${v==null?'':+toU(v).toFixed(S.unit==='in'?4:2)}"><span>${S.unit}</span></span></label>`;
+ else if(ty==='num')h+=`<label class="pf">${label}<span class="in"><input type="number" step="any" data-pk="${k}" value="${v==null?'':v}"></span></label>`;
+ else if(ty==='chk')h+=`<label class="chk pf"><input type="checkbox" data-pk="${k}"${v?' checked':''}> ${label}</label>`;
+ else h+=`<label class="pf">${label}<select data-pk="${k}">${ty.slice(4).split(',').map(o=>{const[a,b]=o.split('=');return `<option value="${a}"${a===(v==null?'':String(v))?' selected':''}>${b}</option>`}).join('')}</select></label>`}
+ $('#pForm').innerHTML=h;$('#pNote').textContent=editing.builtIn?'Built-in profile: saving keeps your changes on this device. Duplicate it to keep the original too.':'Custom profile.'}
+$('#pForm').addEventListener('change',e=>{const el=e.target,k=el.dataset.pk;if(!k)return;let v=el.type==='checkbox'?el.checked:el.value;if(el.hasAttribute('data-plen'))v=fromU(+el.value);else if(el.type==='number')v=+el.value;setP(editing,k,v)});
+$('#pSel').onchange=e=>{editing=clone(PROFILES.find(p=>p.id===e.target.value));renderPForm()};
+$('#pNew').onclick=()=>{editing=clone(DEF_PROFILES.find(p=>p.id==='generic'));editing.id='p'+Date.now();editing.name='New machine';editing.builtIn=false;editing.notes='';PROFILES.push(clone(editing));fillPSel();renderPForm()};
+$('#pDup').onclick=()=>{const cp=clone(editing);cp.id='p'+Date.now();cp.name=editing.name+' (copy)';cp.builtIn=false;PROFILES.push(cp);editing=clone(cp);fillPSel();renderPForm()};
+$('#pDel').onclick=()=>{if(editing.builtIn){const d=DEF_PROFILES.find(p=>p.id===editing.id);const i=PROFILES.findIndex(p=>p.id===editing.id);PROFILES[i]=clone(d);editing=clone(d);saveProfiles();renderPForm();toast('Restored the built-in '+d.name+' profile');return}
+ PROFILES=PROFILES.filter(p=>p.id!==editing.id);editing=clone(PROFILES[0]);if(!PROFILES.some(p=>p.id===S.lay.machine))S.lay.machine=PROFILES[0].id;saveProfiles();fillPSel();renderPForm()};
+$('#pSave').onclick=()=>{const i=PROFILES.findIndex(p=>p.id===editing.id);if(i>=0)PROFILES[i]=clone(editing);else PROFILES.push(clone(editing));saveProfiles();S.lay.machine=editing.id;applyMachine();$('#pModal').hidden=true;renderLayout();update();toast('Profile saved and applied')};
+$('#pExport').onclick=()=>give((editing.name||'machine').replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')+'.dieline-profile.json',new Blob([JSON.stringify({format:'dieline-studio-profile',units:'mm',version:1,profile:editing},null,2)],{type:'application/json'}),'application/json');
+$('#pImport').onclick=()=>$('#pImportIn').click();
+$('#pImportIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),p=j.profile||j;if(!p.name||p.maxW==null)throw new Error('not a machine profile');
+  const ptMM=72/25.4,looksPt=j.format==='dielayout-profile';
+  if(looksPt){const cv=(o,keys)=>{for(const k of keys)if(typeof o[k]==='number')o[k]=o[k]/ptMM};
+   cv(p,['minW','minH','maxW','maxH','defSheetW','defSheetH','maxCutW','maxCutH','maxRuleLen','minLead','minTrail','minLeft','minRight','defLead','defTrail','defLeft','defRight','minGutterX','minGutterY','defGutterX','defGutterY','maxGutterYRec']);
+   if(p.sep)cv(p.sep,['minLead','minTrail','minLeft','minRight','defLead','defTrail','defLeft','defRight','minGutterX','minGutterY','defGutterX','defGutterY','unitPitch','guidePitch','guideOffset','minItemLen']);
+   if(p.marks)cv(p.marks,['size','dx','dy']);if(p.marks&&p.marks.extra)cv(p.marks.extra,['shift']);
+   if(p.prog){for(const q in p.prog.minLen)p.prog.minLen[q]/=ptMM;for(const q in p.prog.interval)p.prog.interval[q]=p.prog.interval[q].map(v=>v/ptMM)}}
+  p.id='p'+Date.now();p.builtIn=false;p.marks=deepMerge(MK({}),p.marks||{});p.sep=p.sep||{enabled:false};PROFILES.push(p);editing=clone(p);saveProfiles();fillPSel();renderPForm();toast('Imported '+p.name)}catch(err){toast('Import failed: '+err.message)}};
+window.__lay={get LY(){return LY},get S(){return S},computeLayout};
+$$('#pModal [data-close]').forEach(b=>b.onclick=()=>{$('#pModal').hidden=true});
+$('#pModal').addEventListener('keydown',e=>{if(e.key==='Escape')$('#pModal').hidden=true});
+
 /* ---------- gallery + routing ---------- */
 const CATS=[['all','All'],['b','Boxes and cartons'],['s','Shaped boxes'],['g','Geometric'],['p','Folders and print']];
 let cat='all',gview='3d';try{gview=localStorage.getItem('dieline-gview')||'3d'}catch(e){}
