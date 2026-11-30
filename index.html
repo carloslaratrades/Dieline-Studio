@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dieline Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise shop-floor tool; calm, exact, nothing decorative
+   IDEA: a die-maker's drafting table: flat board on a real millimetre grid
+   PICTURE: the live dieline itself, large, cut red / crease blue / perf green
+   COLOR+TYPE: steel-grey chrome, white board, cut red as the one accent; Inter Tight + Inter
+   LAYOUT: controls column left, drafting table right, folded preview + yield underneath */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eaee,#111316);--panel:light-dark(#ffffff,#1a1d21);--ink:light-dark(#15171a,#e9ecef);--mute:light-dark(#5b646e,#9aa3ad);--line:light-dark(#d3d9df,#2c3137);
+--board:light-dark(#fbfaf7,#16181b);--grid:light-dark(#e7e3da,#24282d);--cut:light-dark(#e2231a,#ff5a4f);--crease:light-dark(#1f6fd1,#5ba3ff);--perf:light-dark(#178a4a,#3fcf7f);--glue:light-dark(#f3d27a,#7a6320);--win:light-dark(#cfe3f7,#23384d);--emb:light-dark(#b0168f,#ff6ad5);--lbl:light-dark(#9aa0a8,#6d7580);--face:light-dark(#f6f3ec,#2a2e33);--acc:#e2231a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+h1{font-size:22px}h2{font-size:15px;margin-bottom:10px}h3{font-size:13px;color:var(--mute);margin:14px 0 8px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--crease);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:12px max(2.5vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.ex{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.app{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:calc(100vh - 66px)}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px}
+aside>section,#layPanel>section,#desPanel>section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.brand h1 a{color:inherit;text-decoration:none}
+body.home .app,body.home .ex{display:none}body:not(.home) #home{display:none}
+#home{padding:clamp(18px,3vw,40px) max(2.5vw,16px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px;align-items:end;margin-bottom:22px}
+.big{font-size:clamp(30px,4vw,46px);line-height:1.05;margin-bottom:10px}.heroTxt p{margin:0 0 10px;color:var(--mute);max-width:56ch}
+.tools{display:grid;gap:10px}.srch input{text-align:left}
+.cats{display:flex;flex-wrap:wrap;gap:6px}.cats button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;min-height:36px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gcard{display:grid;gap:4px;text-align:left;padding:10px 10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);transition:transform .15s,box-shadow .15s,border-color .15s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px light-dark(#1d23301f,#0008);border-color:var(--acc)}
+.gcard b{font:600 16px "Inter Tight",Inter,sans-serif;margin:6px 4px 0}.gd{font-size:13px;color:var(--mute);margin:0 4px;line-height:1.35}
+.art{display:block;height:170px;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,light-dark(#e9e4da,#24272b),var(--board) 70%);position:relative;overflow:hidden}
+.art,.art *{pointer-events:none}.art svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.art .die path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}.art .die .c{stroke:var(--cut)}.art .die .k{stroke:var(--crease);opacity:.6}
+.gal .die{display:none}.gal.dieview .die{display:block}.gal.dieview .m3{display:none}
+.empty{padding:30px 0}.ghead{font-size:18px;color:var(--ink);margin:6px 0 12px}#gal{margin-top:0}#popWrap .gal{margin-bottom:26px}
+.crumb{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.back{color:var(--crease)!important;padding:0!important;margin-bottom:6px}
+.tname{font-size:22px;margin:0 0 4px}
+.scene svg{width:100%;height:100%}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{height:140px}.gal{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(prefers-reduced-motion:reduce){.gcard{transition:none}}
+.tp{display:grid;gap:4px;justify-items:center;align-content:start;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--board);font-size:12px;line-height:1.2;text-align:center;min-height:96px}
+.tp svg{width:100%;height:54px}.tp svg path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
+.tp .c{stroke:var(--cut)}.tp .k{stroke:var(--crease);opacity:.6}
+.tp[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.row h2{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:34px;min-width:44px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:10px;margin:7px 0}
+.f label{font-size:14px;line-height:1.25}
+.in,select{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--board);min-height:40px}
+select{width:100%;padding:0 8px;font-size:15px}
+.in input{width:100%;border:0;background:none;color:inherit;font:500 16px Inter,sans-serif;padding:8px 4px 8px 10px;min-height:38px;text-align:right;font-variant-numeric:tabular-nums}
+.in span{padding-right:10px;color:var(--mute);font-size:13px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0;min-height:32px}
+.chk input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.srch{margin-bottom:6px}.srch input{text-align:left}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{border:1px solid var(--line);background:none;border-radius:99px;padding:4px 11px;font-size:13px;min-height:32px}
+.presets button:hover{border-color:var(--mute)}
+.win{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--board)}
+.win .row{margin:0}.up{display:inline-flex;align-items:center;cursor:pointer;justify-self:end}.lnk{border:0;background:none;color:var(--cut);font-size:13px;min-height:32px;padding:0 4px}
+.warn{color:var(--cut);font-size:13px;margin:0 0 10px}.warn:empty{display:none}
+.hint{color:var(--mute);font-size:13px;margin:0}
+main{padding:16px;display:grid;gap:16px;align-content:start}
+.stage{position:relative;height:min(68vh,760px);min-height:380px;border-radius:12px;overflow:hidden;background:var(--board);border:1px solid var(--line);touch-action:none;cursor:grab;user-select:none}
+.stage.drag{cursor:grabbing}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gl{fill:none;stroke:var(--grid)}.glue path{fill:var(--glue);fill-opacity:.5}.wfill path{fill:var(--win)}
+.cut path{fill:none;stroke:var(--cut);stroke-linejoin:round;stroke-linecap:round}.crease path{fill:none;stroke:var(--crease)}.perf path{fill:none;stroke:var(--perf)}.hit{fill:transparent;stroke:transparent;cursor:move;pointer-events:all}.hit:hover,.hit.on{stroke:var(--acc);fill:var(--acc);fill-opacity:.08}
+.dtip{position:absolute;right:12px;top:12px;background:var(--ink);color:var(--panel);border-radius:8px;padding:5px 10px;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
+.emb path{fill:var(--emb);fill-opacity:.18;stroke:var(--emb)}
+.lbl text{fill:var(--lbl);font-family:Inter,sans-serif;font-weight:500;text-anchor:middle;dominant-baseline:middle}
+.chips{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.chip b{font-weight:600;font-variant-numeric:tabular-nums}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:calc(100% - 190px)}
+.sw{display:inline-block;width:22px;vertical-align:middle;margin-right:5px}
+.sw.c{border-top:2px solid var(--cut)}.sw.k{border-top:2px dashed var(--crease)}.sw.p{border-top:2px dotted var(--perf)}.sw.g{height:10px;background:var(--glue);opacity:.7;width:14px}.sw.w{height:10px;background:var(--win);width:14px}.sw.e{height:10px;width:14px;border:1.5px solid var(--emb)}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.scene{height:280px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 85%,light-dark(#e9e4da,#24272b),var(--board) 70%);border-radius:8px;padding:10px}
+.cube{position:relative;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;left:0;top:0;background:var(--face);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);backface-visibility:visible}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+td,th{padding:7px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+th{color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(min-width:961px){.app{align-items:start}main{position:sticky;top:0;max-height:100vh;overflow:auto}}
+@media(max-width:960px){.app{grid-template-columns:1fr}main{order:1}aside{order:2;border-right:0;border-top:1px solid var(--line)}.below{grid-template-columns:1fr}}
+@media(max-width:600px){.stage{height:58vh}.legend{display:none}.ex .btn{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.hdr{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.skin button{min-height:36px}
+/* Dark theme: forced */
+:root.skin-dark{color-scheme:dark}
+/* Duplo theme: brand blue #005596, cyan #00A3E0, Open Sans, square corners (matches the Duplo USA Configurator) */
+:root.skin-duplo{color-scheme:light;--bg:#F5F7FA;--panel:#fff;--ink:#222;--mute:#666;--line:#dde3ec;--board:#fff;--grid:#e9eef5;--crease:#0072bc;--lbl:#8a96a6;--face:#f4f6f9;--acc:#005596;--win:#e5f4fb}
+.skin-duplo body{font-family:"Open Sans","Segoe UI",Arial,sans-serif}
+.skin-duplo h1,.skin-duplo h2,.skin-duplo h3,.skin-duplo .gcard b{font-family:"Open Sans","Segoe UI",Arial,sans-serif;font-weight:700}
+.skin-duplo .top{background:#005596;color:#fff;border-bottom:4px solid #00A3E0}
+.skin-duplo .top .brand p{color:#cfe3f2}
+.skin-duplo .top .btn{background:#fff;color:#005596;border-color:#fff;border-radius:4px;font-weight:600}
+.skin-duplo .top .btn.pri{background:#00A3E0;border-color:#00A3E0;color:#fff}
+.skin-duplo .top .seg{border-color:#fff}.skin-duplo .top .seg button{color:#fff}.skin-duplo .top .seg button[aria-pressed=true]{background:#fff;color:#005596}
+.skin-duplo .hero{background:#005596;color:#fff;margin:calc(-1*clamp(18px,3vw,40px)) calc(-1*max(2.5vw,16px)) 26px;padding:clamp(26px,4vw,46px) max(2.5vw,16px)}
+.skin-duplo .heroTxt p,.skin-duplo #galCount{color:#dbeaf5}
+.skin-duplo .hero .in{background:#fff;border-color:#fff;border-radius:4px}
+.skin-duplo .cats button{background:transparent;color:#fff;border-color:#7fb0d6;border-radius:4px;font-weight:600}
+.skin-duplo .cats button[aria-pressed=true]{background:#00A3E0;border-color:#00A3E0;color:#fff}
+.skin-duplo .hero .seg{border-color:#7fb0d6;border-radius:4px}.skin-duplo .hero .seg button{color:#fff}.skin-duplo .hero .seg button[aria-pressed=true]{background:#fff;color:#005596}
+.skin-duplo #resume .btn{background:#fff;color:#005596;border-color:#fff;border-radius:4px;font-weight:600}
+.skin-duplo .gcard,.skin-duplo .card,.skin-duplo .stage,.skin-duplo .art,.skin-duplo .win,.skin-duplo .in,.skin-duplo select,.skin-duplo .btn,.skin-duplo .seg,.skin-duplo .chip,.skin-duplo .legend,.skin-duplo .zoom button,.skin-duplo .scene,.skin-duplo .presets button{border-radius:4px}
+.skin-duplo .gcard:hover,.skin-duplo .gcard:focus-visible{border-color:#00A3E0;box-shadow:0 0 0 2px #00A3E0}
+.skin-duplo .gcard b,.skin-duplo .ghead,.skin-duplo .tname{color:#005596}
+.skin-duplo .art,.skin-duplo .scene{background:linear-gradient(#fff,#eef3f8)}
+.skin-duplo aside h2:not(.tname),.skin-duplo .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#005596}
+.skin-duplo .card{border-top:4px solid #00A3E0}
+.skin-duplo .seg button[aria-pressed=true]{background:#005596;color:#fff}
+.skin-duplo .btn.pri{background:#005596;border-color:#005596}
+.skin-duplo .back{color:#005596!important;font-weight:600}
+
+.vt{display:flex;margin-top:10px}.vt button{flex:1;min-height:38px;font-weight:600}
+body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom .rotb{min-width:64px;font-weight:600}
+.mcard{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.5}.mcard b{color:var(--ink)}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk2{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.chk2 li{font-size:13px;padding:7px 10px;border-radius:8px;line-height:1.35}
+.chk2 .e{background:light-dark(#fdecea,#3a1717);color:light-dark(#b3261e,#ff9c94)}.chk2 .w{background:light-dark(#fff6e6,#3a2c12);color:light-dark(#9a5b00,#ffc76b)}.chk2 .o{background:light-dark(#eaf7ee,#13301d);color:light-dark(#15803d,#6fdc94)}.chk2 .i{background:light-dark(#e8f0fb,#14243a);color:light-dark(#1f4f8f,#8cb8f0)}
+.sheetbg{fill:#fff;stroke:#9aa3ad}.lguide{fill:none;stroke:#00A3E0;stroke-dasharray:4 3}.lcut{fill:none;stroke:#e2231a}.lblock{fill:#00A3E0;fill-opacity:.05;stroke:none}.marks *{fill:#111}.marks .wr{fill:#fff;stroke:#00A3E0}
+</style></head><body>
+<header class="top">
+  <div class="brand"><h1><a href="#gallery" id="homeLink">Dieline Studio</a></h1><p>Parametric packaging, folder, print and geometric templates, 1:1 for die making</p></div>
+  <div class="hdr"><div class="seg skin" role="group" aria-label="Theme"><button data-skin="dark">Dark</button><button data-skin="duplo">Duplo</button></div>
+  <div class="ex">
+    <button class="btn" id="xSvg">SVG</button><button class="btn" id="xPdf">PDF</button><button class="btn" id="xDxf">DXF (zip)</button>
+    <button class="btn" id="xCopy">Copy SVG</button><button class="btn pri" id="xZip">Download all</button>
+  </div></div>
+</header>
+<div id="home">
+  <section class="hero">
+    <div class="heroTxt"><h2 class="big">Choose a design</h2><p>Pick a finished product to customize. Every design opens its own editor and exports a 1:1 die line with cut, crease and perf layers.</p><p id="resume"></p></div>
+    <div class="tools">
+      <div class="in srch"><input id="q" type="search" placeholder="Search designs" aria-label="Search designs" autocomplete="off"></div>
+      <div class="cats" id="cats"></div>
+      <div class="row"><span class="hint" id="galCount"></span><div class="seg" role="group" aria-label="Card view"><button data-v="3d">Finished</button><button data-v="die">Die line</button></div></div>
+    </div>
+  </section>
+  <section class="galWrap"><div id="popWrap"><h3 class="ghead">Most popular</h3><div class="gal" id="galPop"></div><h3 class="ghead">All designs</h3></div><div class="gal" id="gal"></div><p class="hint empty" id="galEmpty" hidden>No designs match that search.</p></section>
+</div>
+<div class="app">
+<aside id="side">
+  <div class="crumb"><button class="lnk back" id="back">← All designs</button><h2 class="tname" id="tname"></h2><p class="hint" id="tdesc"></p>
+    <div class="seg vt" role="group" aria-label="Step"><button data-view="design">1 · Design</button><button data-view="layout">2 · Sheet layout</button></div></div>
+  <div id="layPanel" hidden>
+  <section><h2>Die cutter</h2>
+    <div class="f"><label for="lMach">Machine</label><select id="lMach"></select></div>
+    <div class="f" id="lModeRow"><label for="lMode">Mode</label><select id="lMode"></select></div>
+    <p class="mcard" id="lCard"></p></section>
+  <section><h2>Sheet</h2>
+    <div class="f"><label for="lSheet">Sheet size</label><select id="lSheet"></select></div>
+    <div id="lSheetF"></div><button class="btn sm" id="lSwap">Swap width and length</button></section>
+  <section><h2>Layout</h2><div id="lLayF"></div></section>
+  <section><h2>Artwork (optional)</h2>
+    <p class="hint">Add the print artwork as a PDF the same size as the flat design (bleed outside the trim box is fine). It's stepped into every position on the print PDF.</p>
+    <label class="btn sm up">Choose artwork PDF<input type="file" id="lArt" accept=".pdf,application/pdf" hidden></label> <button class="lnk" id="lArtX" hidden>Remove</button>
+    <p class="hint" id="lArtS"></p>
+    <label class="chk"><input type="checkbox" id="lProof"> Show die lines on the print PDF (proof only)</label></section>
+  <section><h2>Export</h2>
+    <div class="xg"><button class="btn" id="lxDie">Die PDF</button><button class="btn" id="lxDxf">Die DXF (zip)</button><button class="btn" id="lxPrint">Print PDF</button><button class="btn pri" id="lxPkg">Die-maker package</button></div>
+    <p class="hint">Die PDF and DXF hold every position with CUT, CREASE, PERF, EMBOSS, DEBOSS and REG_MARKS on separate layers. The package adds the print PDF and a job sheet.</p></section>
+  <div id="lChecks"></div>
+  </div>
+  <div id="desPanel">
+  <section>
+    <div class="row"><h2>Dimensions</h2><div class="seg" role="group" aria-label="Units"><button data-u="mm">mm</button><button data-u="in">in</button></div></div>
+    <div id="fDims"></div>
+    <div class="presets" id="presets"></div>
+  </section>
+  <section id="consSec"><h2>Construction</h2><div id="fCons"></div></section>
+  <section>
+    <div class="row"><h2>Window knockouts</h2><button class="btn sm" id="addWin">Add window</button></div>
+    <p class="hint" id="winHint">Cut a window into any panel. Position is measured from the panel center.</p>
+    <div id="wins"></div>
+  </section>
+  <section>
+    <div class="row"><h2>Perforations</h2><button class="btn sm" id="addPerf">Add perforation</button></div>
+    <p class="hint" id="perfHint">Add tear-off perforation lines across any panel: hang tags, door hangers, coupons and more.</p>
+    <div id="pfs"></div>
+  </section>
+  <section>
+    <div class="row"><h2>Emboss and deboss</h2><button class="btn sm" id="addEmb">Add emboss</button></div>
+    <p class="hint" id="embHint">Place a raised (emboss) or recessed (deboss) area on any panel: a shape, or your own logo as an SVG file. It exports on its own EMBOSS or DEBOSS layer for the emboss die.</p>
+    <div id="embs"></div>
+  </section>
+  <section><h2>Output</h2><div id="fFold"></div><label class="chk"><input type="checkbox" id="labels"> Show panel labels</label></section>
+  <p class="warn" id="warn"></p>
+  </div>
+  <p class="hint">Scroll or use the buttons to zoom, drag to pan. Drag windows, emboss areas and perforations on the drawing to move them (hold Shift to move straight up/down or across). Exports are 1:1 with CUT, CREASE and PERF on separate layers. Settings are remembered in this browser.</p>
+</aside>
+<main>
+  <div class="stage" id="stage">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-label="Dieline preview"></svg>
+    <div class="chips" id="chips"></div>
+    <div class="legend"><span><i class="sw c"></i>Cut</span><span><i class="sw k"></i>Crease</span><span><i class="sw p"></i>Perf</span><span><i class="sw g"></i>Glue</span><span><i class="sw w"></i>Window</span><span><i class="sw e"></i>Emboss</span></div>
+    <div class="zoom"><button id="rl" class="rotb" title="Rotate design 90° counter-clockwise" aria-label="Rotate design left">⟲ 90°</button><button id="rr" class="rotb" title="Rotate design 90° clockwise" aria-label="Rotate design right">⟳ 90°</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf">Fit</button></div>
+  </div>
+  <div class="below">
+    <section class="card"><h2>Finished product</h2><div class="scene" id="scene"></div><p class="note">Drag to turn it. The model follows your dimensions.</p></section>
+    <section class="card"><h2>Specs and sheet yield</h2>
+      <table id="spec"></table>
+      <table id="yield"></table>
+      <p class="note">Yield is a simple grid of the flat size with 10 mm margins and 3 mm gutters, best of both orientations. Interlocked nesting usually fits more.</p>
+    </section>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],PI=Math.PI;
+const TD=['Length','Width','Height'],TU=['t','inside','glue','tuck','dust',['radius','Tuck corner radius']];
+const TPL={
+ rte:{g:'b',name:'Reverse tuck end',kind:'tube',top:['none','dust','tuck','dust'],bot:['tuck','dust','none','dust'],use:TU,dims:TD,def:{L:60,W:30,H:120,radius:6}},
+ ste:{g:'b',name:'Straight tuck end',kind:'tube',top:['none','dust','tuck','dust'],bot:['none','dust','tuck','dust'],use:TU,dims:TD,def:{L:60,W:30,H:120,radius:6}},
+ seal:{g:'b',name:'Tuck top, seal end',kind:'tube',top:['none','dust','tuck','dust'],bot:['major','dust','major','dust'],use:TU,dims:TD,def:{L:80,W:40,H:140,radius:6}},
+ mailer:{g:'b',name:'Mailer box',kind:'mailer',use:['t','inside',['radius','Tuck corner radius']],dims:TD,def:{L:220,W:160,H:60,t:0.6,radius:8}},
+ tray:{g:'b',name:'Four-corner tray',kind:'tray',use:['t','inside',['glue','Corner tab width']],dims:['Length','Width','Wall height'],def:{L:150,W:100,H:40}},
+ sleeve:{g:'b',name:'Sleeve',kind:'tube',top:['none','none','none','none'],bot:['none','none','none','none'],use:['t','inside','glue'],dims:TD,def:{L:100,W:60,H:30}},
+ pillow:{g:'b',name:'Pillow box',kind:'pillow',use:['t','inside','glue'],dims:['Face width','Bulge depth','Length'],def:{L:90,W:30,H:160}},
+ folder:{g:'p',name:'Pocket folder',kind:'folder',use:['panels','spine','pockets','pocket','pshape','gusset',['glue','Pocket glue tab'],'slits','slitStyle','cardW','cardH','cardRot','cardOff'],dims:['Panel width',null,'Height'],def:{L:228.6,H:304.8,glue:12.7}},
+ env:{g:'p',name:'Envelope',kind:'env',use:[],dims:['Width','Height','Top flap'],def:{L:162,W:114,H:70}},
+ hanger:{g:'p',name:'Door hanger',kind:'hanger',use:['hole','holeY','slitPos',['radius','Corner radius']],dims:['Width',null,'Height'],def:{L:108,H:279.4,hole:63.5,radius:6,holeY:0,slitPos:'top'}},
+ tag:{g:'p',name:'Hang tag',kind:'tag',use:['tshape','corner','htype',['hole','Hole size'],'holeW','holeY','perf'],dims:['Width',null,'Height'],def:{L:50.8,H:88.9,hole:5,perf:0,htype:'round',holeW:20,holeY:0,corner:0,tshape:'chamfer'}},
+ dfolder:{g:'p',name:'Duplo Pocket Folder',kind:'dfolder',use:['spine','pw','gusset','flapD','fgus',['radius','Flap corner radius'],'dlock','dslits','cardW','cardH','cardRot','cardOff'],dims:['Panel width',null,'Panel height'],def:{L:309.99,H:215.72,spine:6.35,pw:103.93,gusset:6.36,flapD:50,fgus:6.35,radius:50,dlock:true,dslits:true,cardW:50.8,cardH:88.9,cardRot:false,cardOff:55.87}},
+ card:{g:'p',name:'Greeting card',kind:'card',use:['cfold','cwin','winW','winH','winY',['radius','Corner radius']],dims:['Folded width',null,'Folded height'],def:{L:127,H:177.8,cfold:'side',cwin:'none',winW:60,winH:80,winY:0,radius:0}},
+ cert:{g:'p',name:'Certificate holder',kind:'cert',use:['spine','certW','certH','cslit','slitR',['radius','Corner radius']],dims:['Panel width',null,'Height'],def:{L:241.3,H:304.8,spine:0,certW:215.9,certH:279.4,cslit:'halfmoon',slitR:14,radius:0}},
+ jewelry:{g:'b',name:'Jewelry box',kind:'prism',shape:'rect',lid:'separate',d3:'closed',use:['t',['glue','Corner tab width'],'lidH'],dims:TD,def:{L:90,W:90,H:35,lidH:25,glue:12,t:0.5}},
+ perfume:{g:'b',name:'Perfume / cosmetic box',kind:'tube',d3:'closed',top:['none','dust','tuck','dust'],bot:['none','dust','tuck','dust'],use:TU,dims:TD,def:{L:55,W:55,H:130,radius:6,tuck:15}},
+ wobbler:{g:'p',name:'Shelf wobbler',kind:'wobbler',use:['wshape'],dims:['Head width','Head height','Arm length'],def:{L:76.2,W:76.2,H:60}},
+ tent:{g:'p',name:'Table tent',kind:'tent',use:[['glue','Glue tab width']],dims:['Width','Base depth','Panel height'],def:{L:152.4,W:38,H:101.6,glue:15}},
+ mat:{g:'p',name:'Passepartout (mat)',kind:'mat',use:['border','bborder',['radius','Opening corner radius']],dims:['Outer width',null,'Outer height'],def:{L:279.4,H:355.6,border:63.5,bborder:76.2,radius:0}},
+ flatmailer:{g:'b',name:'Flat mailer',kind:'flatmailer',use:['overlap','thumb',['radius','Cover corner radius'],'dflap','dangle',['glue','Side glue tab']],dims:['Length','Width','Thickness'],def:{L:160,W:110,H:10,overlap:40,thumb:25,radius:8,dflap:15,dangle:30,glue:12}},
+ giftbox:{g:'b',name:'Gift box (hinged lid)',kind:'prism',shape:'rect',lid:'hinged',d3:'closed',use:[['glue','Corner tab width'],['tuck','Lid flap depth']],dims:TD,def:{L:120,W:80,H:60,glue:15,tuck:20}},
+ boxlid:{g:'b',name:'Box with lid',kind:'prism',shape:'rect',lid:'separate',d3:'closed',use:['t',['glue','Corner tab width'],'lidH'],dims:TD,def:{L:150,W:100,H:60,glue:15,lidH:25}},
+ nest:{g:'b',name:'Nestable tray',kind:'prism',shape:'rect',lid:'none',d3:'open',use:[['glue','Corner tab width'],'flare'],dims:['Base length','Base width','Height'],def:{L:150,W:100,H:40,glue:15,flare:12}},
+ insert:{g:'b',name:'Tray insert',kind:'prism',shape:'rect',lid:'none',holes:true,d3:'open',use:[['glue','Corner tab width'],'rows','cols','hshape',['hole','Hole size']],dims:['Length','Width','Leg height'],def:{L:150,W:100,H:30,glue:15,rows:2,cols:3,hole:35}},
+ display:{g:'b',name:'Counter display',kind:'prism',shape:'rect',lid:'none',display:true,d3:'open',use:['h2',['glue','Corner tab width']],dims:['Length','Depth','Front height'],def:{L:250,W:180,H:60,h2:180,glue:15}},
+ explode:{g:'b',name:'Exploding box',kind:'prism',shape:'square',lid:'separate',tabs:false,d3:'open',use:['t','lidH'],dims:['Side',null,'Height'],def:{L:100,H:100,lidH:30}},
+ match:{g:'b',name:'Match box',kind:'match',d3:'closed',use:['t',['glue','Glue tab width']],dims:['Length','Width','Height'],def:{L:52,W:36,H:15,glue:10,t:0.4}},
+ milk:{g:'b',name:'Milk carton (gable top)',kind:'tube',gable:true,d3:'closed',top:['gableL','gableW','gableL','gableW'],bot:['major','dust','major','dust'],use:['t','inside','glue','fin','dust'],dims:TD,def:{L:70,W:70,H:190,fin:10,glue:15}},
+ bag:{g:'b',name:'Paper bag',kind:'bag',use:[['glue','Glue flap width'],'hem'],dims:['Width','Gusset','Height'],def:{L:200,W:90,H:280,glue:20,hem:30}},
+ polybox:{g:'s',name:'Polygonal box',kind:'prism',shape:'poly',lid:'hinged',use:['sides',['glue','Corner tab width'],['tuck','Lid flap depth']],dims:['Diameter',null,'Height'],def:{L:100,H:60,sides:6,glue:12,tuck:15}},
+ polylid:{g:'s',name:'Polygonal box with lid',kind:'prism',shape:'poly',lid:'separate',use:['sides','t',['glue','Corner tab width'],'lidH'],dims:['Diameter',null,'Height'],def:{L:100,H:60,sides:6,glue:12,lidH:25}},
+ trapezoid:{g:'s',name:'Trapezoid box',kind:'prism',shape:'trap',lid:'hinged',use:['topw',['glue','Corner tab width'],['tuck','Lid flap depth']],dims:['Bottom width','Depth','Height'],def:{L:120,W:70,H:50,topw:70,glue:12,tuck:15}},
+ rhombus:{g:'s',name:'Rhombus box',kind:'prism',shape:'rhombus',lid:'hinged',use:['angle',['glue','Corner tab width'],['tuck','Lid flap depth']],dims:['Side',null,'Height'],def:{L:80,H:40,angle:60,glue:12,tuck:15}},
+ cake:{g:'s',name:'Cake slice box',kind:'prism',shape:'cake',lid:'hinged',use:['angle',['glue','Corner tab width'],['tuck','Lid flap depth']],dims:['Slice length',null,'Height'],def:{L:120,H:60,angle:40,glue:12,tuck:15}},
+ coffin:{g:'s',name:'Coffin box',kind:'prism',shape:'coffin',lid:'hinged',use:[['glue','Corner tab width'],['tuck','Lid flap depth']],dims:['Shoulder width','Length','Height'],def:{L:90,W:180,H:45,glue:12,tuck:15}},
+ round:{g:'s',name:'Round box',kind:'shaped',shape:'circle',use:['slid','lidH','t',['glue','Glue tab width']],dims:['Diameter',null,'Height'],def:{L:100,H:60,slid:'separate',lidH:25,glue:12}},
+ ellipse:{g:'s',name:'Elliptical box',kind:'shaped',shape:'ellipse',use:['slid','lidH','t',['glue','Glue tab width']],dims:['Length','Width','Height'],def:{L:140,W:90,H:60,slid:'separate',lidH:25,glue:12}},
+ heart:{g:'s',name:'Heart shaped box',kind:'shaped',shape:'heart',use:['slid','lidH','t',['glue','Glue tab width']],dims:['Width','Length','Height'],def:{L:120,W:110,H:50,slid:'separate',lidH:25,glue:12}},
+ egg:{g:'s',name:'Egg shaped box',kind:'shaped',shape:'egg',use:['slid','lidH','t',['glue','Glue tab width']],dims:['Length','Width','Height'],def:{L:120,W:90,H:50,slid:'separate',lidH:25,glue:12}},
+ star:{g:'s',name:'Star box',kind:'shaped',shape:'star',use:[['sides','Points'],'slid','lidH','t',['glue','Glue tab width']],dims:['Outer diameter','Inner diameter','Height'],def:{L:140,W:70,H:40,sides:5,slid:'separate',lidH:20,glue:12}},
+ pyrbox:{g:'g',name:'Pyramid box',kind:'hull',solid:'sqpyr',use:[['glue','Glue tab width']],dims:['Base side',null,'Height'],def:{L:80,H:90,glue:8}},
+ pyramid:{g:'g',name:'Polygonal pyramid',kind:'hull',solid:'pyr',use:['sides',['glue','Glue tab width']],dims:['Base diameter',null,'Height'],def:{L:100,H:90,sides:6,glue:8}},
+ platonic:{g:'g',name:'Platonic solids',kind:'hull',solid:'platonic',use:['solid',['glue','Glue tab width']],dims:['Edge length',null,null],def:{L:50,solid:'cube',glue:8}},
+ parallel:{g:'g',name:'Parallelepiped',kind:'hull',solid:'para',use:[['angle','Lean angle'],['glue','Glue tab width']],dims:TD,def:{L:60,W:40,H:80,angle:20,glue:8}},
+ gem:{g:'g',name:'Gem stone box',kind:'hull',solid:'gem',use:['sides',['glue','Glue tab width']],dims:['Diameter','Crown height','Pavilion depth'],def:{L:80,W:15,H:35,sides:8,glue:8}},
+ cone:{g:'g',name:'Cone (truncated)',kind:'cone',zeroW:true,use:[['glue','Glue tab width']],dims:['Bottom diameter','Top diameter (0 = point)','Height'],def:{L:80,W:40,H:100,glue:10}},
+ cyl:{g:'g',name:'Cylinder (mitered)',kind:'cyl',use:[['angle','Miter angle'],['glue','Glue tab width']],dims:['Diameter',null,'Height (short side)'],def:{L:60,H:80,angle:45,glue:10}},
+ sphere:{g:'g',name:'Sphere',kind:'sphere',use:['gores'],dims:['Diameter',null,null],def:{L:120,gores:12}}
+};
+for(const k of['rte','ste','seal'])TPL[k].d3='closed';TPL.mailer.d3='closed';TPL.tray.d3='open';TPL.sleeve.d3='sleeve';
+const PM={t:{ty:'len',l:'Board thickness'},inside:{ty:'bool',l:'Dimensions are inside sizes (adds board thickness)'},glue:{ty:'len',l:'Glue flap width'},tuck:{ty:'len',l:'Tuck depth'},dust:{ty:'pct',l:'Dust flap depth'},radius:{ty:'len',l:'Corner radius'},
+ panels:{ty:'sel',l:'Panels',o:[['2','Bi-fold, 2 panels'],['3','Tri-panel, 3 panels']]},spine:{ty:'len',l:'Spine / capacity (0 = flat fold)'},pockets:{ty:'sel',l:'Pockets',o:[['both','Both sides'],['left','Left only'],['right','Right only'],['none','None']]},
+ pocket:{ty:'len',l:'Pocket height'},pshape:{ty:'sel',l:'Pocket shape',o:[['straight','Straight'],['angled','Angled'],['curved','Curved']]},gusset:{ty:'len',l:'Pocket gusset (expansion)'},
+ slits:{ty:'sel',l:'Card slits',o:[['none','None'],['right','Right pocket'],['left','Left pocket'],['both','Both pockets']]},cardW:{ty:'len',l:'Card width'},cardH:{ty:'len',l:'Card height'},
+ hole:{ty:'len',l:'Hole diameter'},slit:{ty:'bool',l:'Slit from hole to top edge'},tshape:{ty:'sel',l:'Shape',o:[['chamfer','Clipped corners'],['round','Rounded corners'],['arch','Arched top'],['rect','Square corners']]},
+ perf:{ty:'len',l:'Tear-off perf from bottom (0 = none)'},wshape:{ty:'sel',l:'Head shape',o:[['circle','Circle'],['oval','Oval'],['rounded','Rounded rectangle']]},
+ border:{ty:'len',l:'Top and side border'},bborder:{ty:'len',l:'Bottom border'},overlap:{ty:'len',l:'Cover overlap'},thumb:{ty:'len',l:'Thumb notch width (0 = none)'},dflap:{ty:'len',l:'Dust flap size'},dangle:{ty:'deg',l:'Dust flap angle'},
+ lidH:{ty:'len',l:'Lid height'},flare:{ty:'deg',l:'Wall flare angle'},rows:{ty:'num',l:'Hole rows'},cols:{ty:'num',l:'Hole columns'},hshape:{ty:'sel',l:'Hole shape',o:[['circle','Round'],['square','Square']]},
+ h2:{ty:'len',l:'Back header height'},fin:{ty:'len',l:'Top fin height'},hem:{ty:'len',l:'Top hem fold (0 = none)'},sides:{ty:'num',l:'Number of sides'},angle:{ty:'deg',l:'Angle'},topw:{ty:'len',l:'Top width'},
+ slid:{ty:'sel',l:'Lid',o:[['separate','Separate lid'],['none','No lid']]},solid:{ty:'sel',l:'Solid',o:[['tetra','Tetrahedron (4)'],['cube','Cube (6)'],['octa','Octahedron (8)'],['dodeca','Dodecahedron (12)'],['icosa','Icosahedron (20)']]},
+ gores:{ty:'num',l:'Number of gores'},drot:{ty:'sel',l:'Design rotation',o:[['0','0° (as designed)'],['90','90° clockwise'],['180','180°'],['270','270° (90° counter-clockwise)']]},pw:{ty:'len',l:'Pocket width'},flapD:{ty:'len',l:'Top flap depth'},fgus:{ty:'len',l:'Top flap gusset'},dlock:{ty:'bool',l:'Lock tab and slot (glueless)'},dslits:{ty:'bool',l:'Business card slits'},slitStyle:{ty:'sel',l:'Card cut-out style',o:[['corner4','Four corner slits'],['corner2','Two bottom corner slits'],['corner2top','Two top corner slits'],['halfmoon','Half-moon end slits'],['horizontal','Single straight slit']]},
+ cardRot:{ty:'bool',l:'Card portrait (vertical)'},cardOff:{ty:'len',l:'Card offset from pocket top'},holeY:{ty:'len',l:'Hole center from top (0 = auto)'},
+ slitPos:{ty:'sel',l:'Slit direction',o:[['none','No slit'],['top','Straight up'],['topleft','Angled up-left'],['topright','Angled up-right'],['left','To left edge'],['right','To right edge'],['bottom','Straight down']]},
+ htype:{ty:'sel',l:'Hole type',o:[['round','Round'],['slot','Slot'],['euro','Euro (sombrero) slot'],['square','Square'],['none','No hole']]},holeW:{ty:'len',l:'Slot width (slot and euro)'},corner:{ty:'len',l:'Corner size (0 = auto)'},
+ cfold:{ty:'sel',l:'Fold',o:[['side','Side fold (book)'],['top','Top fold (tent)'],['gate','Gatefold'],['flat','Flat card, no fold']]},cwin:{ty:'sel',l:'Front window',o:[['none','No window'],['rect','Rectangle'],['rounded','Rounded rectangle'],['oval','Oval'],['circle','Circle']]},
+ winW:{ty:'len',l:'Window width'},winH:{ty:'len',l:'Window height'},winY:{ty:'len',l:'Window offset down (− = up)'},
+ certW:{ty:'len',l:'Certificate width'},certH:{ty:'len',l:'Certificate height'},cslit:{ty:'sel',l:'Corner slits',o:[['halfmoon','Half-moon'],['corner','Diagonal']]},slitR:{ty:'len',l:'Slit size'},fold:{ty:'sel',l:'Fold lines',o:[['crease','Crease rule'],['perf','Perforated (cut-crease)']]},perfLen:{ty:'len',l:'Perforation cut and gap'}};
+const BOX=[['Lip balm',{L:20,W:20,H:75}],['Cosmetic',{L:50,W:50,H:150}],['Tea carton',{L:70,W:45,H:120}],['Card deck',{L:64,W:22,H:90}]];
+const PRESETS={rte:BOX,ste:BOX,seal:BOX,sleeve:[['Soap sleeve',{L:90,W:60,H:30}],['Food tray sleeve',{L:180,W:120,H:45}]],
+ mailer:[['Small mailer',{L:150,W:100,H:50}],['Shirt mailer',{L:300,W:220,H:60}],['Subscription box',{L:250,W:180,H:80}]],
+ tray:[['Business cards',{L:95,W:60,H:30}],['Gift tray',{L:200,W:150,H:50}]],pillow:[['Gift card',{L:90,W:30,H:160}],['Small',{L:60,W:24,H:110}]],
+ folder:[['9 × 12 standard',{L:228.6,H:304.8,pocket:101.6,spine:0,gusset:0,panels:'2'}],['9 × 12, 1/4 in spine',{L:228.6,H:304.8,pocket:101.6,spine:6.35,gusset:0,panels:'2'}],
+  ['9 × 12, 1/2 in capacity',{L:228.6,H:304.8,pocket:101.6,spine:12.7,gusset:12.7,panels:'2'}],['Legal 9 × 14.5',{L:228.6,H:368.3,pocket:101.6,spine:0,gusset:0,panels:'2'}],
+  ['Tri-panel 9 × 12',{L:228.6,H:304.8,pocket:101.6,spine:0,gusset:0,panels:'3'}],['Document 6 × 9',{L:152.4,H:228.6,pocket:76.2,spine:0,gusset:0,panels:'2'}],
+  ['Hotel key card holder',{L:92.1,H:152.4,pocket:63.5,spine:0,gusset:0,panels:'2',slits:'both',cardW:85.6,cardH:54}]],
+ env:[['C6',{L:162,W:114,H:70}],['A7 invitation',{L:184,W:133,H:80}],['#10 style',{L:241,W:105,H:60}]],
+ hanger:[['4.25 × 11 standard',{L:108,H:279.4,hole:63.5}],['3.5 × 8.5',{L:88.9,H:215.9,hole:57}]],
+ card:[['A2 4.25 × 5.5',{L:108,H:139.7}],['A7 5 × 7',{L:127,H:177.8}],['5 × 5 square',{L:127,H:127}],['A6 4.5 × 6.25',{L:114.3,H:158.75}]],
+ cert:[['8.5 × 11 certificate',{L:241.3,H:304.8,certW:215.9,certH:279.4}],['A4 certificate',{L:225,H:312,certW:210,certH:297}],['Legal 8.5 × 14',{L:241.3,H:381,certW:215.9,certH:355.6}]],
+ jewelry:[['Ring box',{L:50,W:50,H:35,lidH:22}],['Necklace box',{L:90,W:90,H:30,lidH:20}],['Bracelet box',{L:220,W:60,H:30,lidH:20}],['Watch box',{L:100,W:90,H:70,lidH:30}]],
+ perfume:[['30 ml',{L:45,W:45,H:105}],['50 ml',{L:55,W:55,H:130}],['100 ml',{L:65,W:65,H:155}],['Lipstick',{L:25,W:25,H:85}]],
+ tag:[['Retail hang tag (euro slot)',{L:63.5,H:101.6,htype:'euro',hole:6,holeW:32,perf:0}],['2 × 3.5 tag',{L:50.8,H:88.9,perf:0}],['1.5 × 3 swing ticket',{L:38.1,H:76.2,perf:0}],['Coupon tag with tear-off',{L:63.5,H:127,perf:38.1}]],
+ wobbler:[['3 in circle',{L:76.2,W:76.2,H:60,wshape:'circle'}],['4 × 3 rounded',{L:101.6,W:76.2,H:60,wshape:'rounded'}]],
+ tent:[['4 × 6 table tent',{L:152.4,W:38,H:101.6}],['5 × 7 table tent',{L:177.8,W:45,H:127}]],
+ mat:[['8 × 10 photo in 11 × 14',{L:279.4,H:355.6,border:57.15,bborder:57.15}],['5 × 7 photo in 8 × 10',{L:203.2,H:254,border:44.45,bborder:50.8}]],
+ flatmailer:[['Greeting cards',{L:160,W:110,H:10}],['Seed packet',{L:120,W:90,H:6}],['Card stack',{L:95,W:60,H:25}]],
+ giftbox:[['Jewelry',{L:90,W:90,H:40}],['Gift',{L:200,W:150,H:80}]],boxlid:[['Shirt box',{L:350,W:250,H:60,lidH:30}],['Business cards',{L:95,W:58,H:40,lidH:20}]],
+ milk:[['Half pint',{L:65,W:65,H:95}],['Quart',{L:70,W:70,H:190}]],bag:[['Small gift',{L:150,W:70,H:200}],['Retail',{L:250,W:110,H:320}]],
+ platonic:[['Tetrahedron',{solid:'tetra'}],['Cube',{solid:'cube'}],['Octahedron',{solid:'octa'}],['Dodecahedron',{solid:'dodeca'}],['Icosahedron',{solid:'icosa'}]]};
+const DESC={dfolder:'Duplo\'s standard capacity folder: side pocket, glueless lock tab, top flap and card slits.',card:'Folded greeting card or invitation with an optional front window.',cert:'Certificate holder with corner slits to hold the document.',jewelry:'Two-piece jewelry box: ring, necklace, bracelet or watch.',perfume:'Slim tuck-end carton for perfume, cosmetics and lipstick.',rte:'Classic retail carton; tucks close top and bottom on opposite panels.',ste:'Retail carton with both tucks on the same panel for a clean front.',seal:'Tuck top with glued bottom flaps for heavier products.',
+ mailer:'E-commerce shipper with double walls, lock tabs and a front tuck.',tray:'Open tray glued at four corners.',sleeve:'Open-ended wrap that slides over a tray or product.',pillow:'Curved-end gift pack that closes without glue.',
+ flatmailer:'Extra-thick envelope for cards, seeds and flat items; tape closed.',giftbox:'Rigid-look box with a hinged lid and tuck flaps.',boxlid:'Two-piece box: tray base with a separate lid.',nest:'Flared-wall tray that stacks inside itself.',
+ insert:'Platform insert with a grid of holes to hold products.',display:'Counter display tray with a tall printed header.',explode:'Opens flat to reveal its contents; separate lid.',match:'Sliding drawer inside an outer sleeve.',
+ milk:'Gable-top carton with a sealed fin.',bag:'Gusseted paper bag with a folded bottom and top hem.',polybox:'Hexagon, octagon or any regular polygon box with a hinged lid.',polylid:'Polygon box with a separate slip-on lid.',
+ trapezoid:'Tapered box with a hinged lid.',rhombus:'Diamond-shaped box with a hinged lid.',cake:'Wedge box for a single slice.',coffin:'Six-sided coffin box with a hinged lid.',round:'Cylinder box with toothed walls and a slip-on lid.',
+ ellipse:'Oval box with a slip-on lid.',heart:'Heart box with a matching lid.',egg:'Egg-shaped box with a lid.',star:'Star-shaped box with folded walls and a lid.',pyrbox:'Square pyramid.',pyramid:'Pyramid on any polygon base.',
+ platonic:'Tetrahedron, cube, octahedron, dodecahedron or icosahedron.',parallel:'Leaning box with parallelogram sides.',gem:'Faceted gem with crown and pavilion.',cone:'Truncated or pointed cone.',cyl:'Tube cut at an angle, for elbows and models.',
+ sphere:'Paper globe from curved gores.',folder:'Presentation folder with spine, gusset, pockets and card slits.',env:'Wallet envelope with side and bottom flaps.',hanger:'Door hanger with knob hole and slit.',tag:'Hang tag or swing ticket, optional tear-off.',
+ wobbler:'Shelf talker with arm and mounting tab.',tent:'Triangular table tent.',mat:'Picture mat with a cut opening.'};
+const DEF={tpl:'rte',unit:'mm',L:60,W:30,H:120,t:0.4,glue:15,tuck:15,dust:80,radius:6,inside:true,labels:true,spine:0,pockets:'both',pocket:101.6,pshape:'straight',gusset:0,panels:'2',slits:'right',cardW:88.9,cardH:50.8,hole:63.5,slit:true,tshape:'chamfer',perf:0,wshape:'circle',windows:[],
+ border:63.5,bborder:76.2,overlap:40,thumb:25,dflap:15,dangle:30,lidH:25,flare:12,rows:2,cols:3,hshape:'circle',h2:180,fin:10,hem:30,sides:6,angle:40,topw:70,slid:'separate',solid:'cube',gores:12,fold:'crease',perfLen:3,drot:'0',pw:103.93,flapD:50,fgus:6.35,dlock:true,dslits:true,emb:[],perfs:[],slitStyle:'corner4',cardRot:false,cardOff:12.7,holeY:0,slitPos:'top',htype:'round',holeW:20,corner:0,cfold:'side',cwin:'none',winW:60,winH:80,winY:0,certW:215.9,certH:279.4,cslit:'halfmoon',slitR:14};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('dieline-studio')||'{}'))}catch(e){}
+if(!TPL[S.tpl])S.tpl='rte';if(S.unit!=='in')S.unit='mm';if(!Array.isArray(S.windows))S.windows=[];if(!Array.isArray(S.emb))S.emb=[];if(!Array.isArray(S.perfs))S.perfs=[];
+const save=()=>{try{localStorage.setItem('dieline-studio',JSON.stringify(S))}catch(e){}};
+
+/* ---------- geometry (mm, y down) ---------- */
+const G=()=>({sel:[],emb:[],cut:[],crease:[],perf:[],fperf:[],glue:[],win:[],labels:[],panels:[],warn:[]});
+const lab=(o,x,y,t,s,r=0)=>o.labels.push({x,y,t,s,r});
+const sz=(w,h)=>Math.max(2.2,Math.min(9,Math.min(w,h)*0.2));
+const arc=(cx,cy,r,a0,a1,n=10)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+const rrect=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));if(!r)return[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+ const p=[...arc(x+w-r,y+r,r,-PI/2,0),...arc(x+w-r,y+h-r,r,0,PI/2),...arc(x+r,y+h-r,r,PI/2,PI),...arc(x+r,y+r,r,PI,1.5*PI)];p.push(p[0]);return p};
+const ellipse=(cx,cy,a,b,n=72)=>{const p=[];for(let i=0;i<=n;i++){const t=2*PI*i/n;p.push([cx+a*Math.cos(t),cy+b*Math.sin(t)])}return p};
+function sag(a,b,y,bulge){const c=b-a,s=Math.abs(bulge),R=(c*c/4+s*s)/(2*s),sg=Math.sign(bulge),m=(a+b)/2,cy=y+bulge-sg*R,p=[];
+ for(let i=0;i<=36;i++){const x=a+c*i/36;p.push([x,cy+sg*Math.sqrt(Math.max(0,R*R-(x-m)**2))])}return p}
+
+function end(o,a,b,y,s,type,p,Lp,Wp,word){
+ const M=pts=>pts.map(([u,v])=>[u,y+s*v]),mid=(a+b)/2,w=b-a;
+ if(type==='none'){o.cut.push([[a,y],[b,y]]);return}
+ o.crease.push([[a,y],[b,y]]);
+ if(type==='tuck'){
+  const i=Math.min(p.t+0.5,w/4),T=p.tuck,r=Math.max(0,Math.min(p.radius,T*0.9,(w-2*i)/2-0.01));
+  o.cut.push(M([[a,0],[a,Wp],[a+i,Wp]]),M([[b,0],[b,Wp],[b-i,Wp]]));
+  o.crease.push(M([[a+i,Wp],[b-i,Wp]]));
+  const c=r>0?[...arc(a+i+r,Wp+T-r,r,PI,PI/2),...arc(b-i-r,Wp+T-r,r,PI/2,0)]:[[a+i,Wp+T],[b-i,Wp+T]];
+  o.cut.push(M([[a+i,Wp],...c,[b-i,Wp]]));
+  o.panels.push({n:word+' lid',x:a,y:s<0?y-Wp:y,w,h:Wp});
+  lab(o,mid,y+s*Wp/2,word+' lid',sz(w,Wp));lab(o,mid,y+s*(Wp+T/2),'Tuck',sz(w,T));
+ }else if(type==='gableL'||type==='gableW'){
+  const r=Wp/2,f=Math.max(3,p.fin);o.crease.push(M([[a,r],[b,r]]));o.cut.push(M([[a,r+f],[b,r+f]]));
+  if(type==='gableW'){o.crease.push(M([[a,0],[mid,r]]),M([[b,0],[mid,r]]),M([[mid,r],[mid,r+f]]));lab(o,mid,y+s*r*0.75,'Gusset',sz(w/2,r))}
+  else{o.panels.push({n:'Roof '+(o.panels.filter(q=>q.n.startsWith('Roof')).length+1),x:a,y:y-r,w,h:r});lab(o,mid,y+s*r/2,'Roof',sz(w,r))}
+  lab(o,mid,y+s*(r+f/2),'Fin',Math.min(sz(w,f*3),f*0.7));
+ }else if(type==='dust'){
+  const D=Math.max(4,(Lp/2-0.5)*p.dust/100),m=Math.min(D*0.35,w*0.3);
+  o.cut.push(M([[a,0],[a+m,D],[b-m,D],[b,0]]));lab(o,mid,y+s*D/2,'Dust',sz(w-2*m,D));
+ }else{
+  const D=Wp/2-0.5,c=Math.min(3,D*0.25);
+  o.cut.push(M([[a,0],[a,D-c],[a+c,D],[b-c,D],[b,D-c],[b,0]]));lab(o,mid,y+s*D/2,word+' flap',sz(w,D));
+ }}
+function tube(p,T){
+ const o=G(),a=p.inside?p.t:0,Lp=p.L+a,Wp=p.W+a,Hp=p.H+2*a,g=p.glue,X=[g,g+Lp,g+Lp+Wp,g+2*Lp+Wp,g+2*Lp+2*Wp];
+ for(let i=0;i<4;i++)o.crease.push([[X[i],0],[X[i],Hp]]);
+ o.cut.push([[X[4],0],[X[4],Hp]]);
+ const tp=Math.min(g*0.9,Hp*0.2),gl=[[X[0],0],[0,tp],[0,Hp-tp],[X[0],Hp]];
+ o.cut.push(gl);o.glue.push(gl);lab(o,g/2,Hp/2,'Glue',sz(g,Hp),-90);
+ const names=['Front','Side 1','Back','Side 2'];
+ for(let i=0;i<4;i++){const A=X[i],B=X[i+1];o.panels.push({n:names[i],x:A,y:0,w:B-A,h:Hp});lab(o,(A+B)/2,Hp/2,names[i].replace(/ \d/,''),sz(B-A,Hp));
+  end(o,A,B,0,-1,T.top[i],p,Lp,Wp,'Top');end(o,A,B,Hp,1,T.bot[i],p,Lp,Wp,'Bottom')}
+ if(T.gable){const h=-(Wp/2+Math.max(3,p.fin));o.cut.push([[X[0],0],[X[0],h]],[[X[4],0],[X[4],h]])}
+ return o}
+function mailer(p){
+ const o=G(),a=p.inside?p.t:0,L=p.L+2*a,W=p.W+2*a,H=p.H+a,t=Math.max(p.t,0.3),e=Math.min(W*0.45,H-1),eh=Math.max(5,H-2),T=Math.max(5,H-3),i=t+1,
+  tw=Math.min(20,W*0.25),tw2=Math.min(25,L*0.2),td=2*t+2,yl=-H-W-t,ec=Math.min(eh*0.5,W*0.2);
+ o.crease.push([[0,0],[L,0]],[[0,W],[L,W]],[[0,0],[0,W]],[[L,0],[L,W]],[[0,-H],[L,-H]],[[0,yl],[0,0]],[[L,yl],[L,0]]);
+ o.cut.push([[0,-H],[-e,-H+e*0.35],[-e,0]],[[L,-H],[L+e,-H+e*0.35],[L+e,0]]);
+ o.cut.push([[0,-H],[-eh,-H-ec],[-eh,yl+3],[0,yl]],[[L,-H],[L+eh,-H-ec],[L+eh,yl+3],[L,yl]]);
+ o.cut.push([[0,yl],[i,yl]],[[L,yl],[L-i,yl]]);o.crease.push([[i,yl],[L-i,yl]]);
+ const r=Math.max(0,Math.min(p.radius,T*0.9,(L-2*i)/2-0.01));
+ o.cut.push([[i,yl],...arc(i+r,yl-T+r,r,PI,1.5*PI),...arc(L-i-r,yl-T+r,r,1.5*PI,2*PI),[L-i,yl]]);
+ for(const s of[-1,1]){const x0=s<0?0:L,X=x=>x0+s*x,far=2*H-2*t,edge=[[x0,0],[X(far),0]];
+  o.crease.push([[X(H),0],[X(H),W]]);
+  for(const yc of[W*0.25,W*0.75]){edge.push([X(far),yc-tw/2],[X(far+td),yc-tw/2],[X(far+td),yc+tw/2],[X(far),yc+tw/2]);
+   const xa=X(-t),xb=X(-3*t-0.6);o.cut.push([[xa,yc-tw/2-0.5],[xb,yc-tw/2-0.5],[xb,yc+tw/2+0.5],[xa,yc+tw/2+0.5],[xa,yc-tw/2-0.5]])}
+  edge.push([X(far),W],[x0,W]);o.cut.push(edge);
+  o.panels.push({n:s<0?'Left side':'Right side',x:Math.min(x0,X(H)),y:0,w:H,h:W});lab(o,X(H/2),W/2,'Side',sz(H,W),s*90);lab(o,X(1.5*H),W/2,'Inner side',sz(H,W),s*90)}
+ o.crease.push([[0,W],[0,W+H]],[[L,W],[L,W+H]],[[0,W+H],[L,W+H]]);
+ o.cut.push([[-e,W],[-e,W+H-e*0.35],[0,W+H]],[[L+e,W],[L+e,W+H-e*0.35],[L,W+H]]);
+ const fy=W+2*H-2*t,ed=[[0,W+H],[0,fy]];
+ for(const xc of[L*0.25,L*0.75]){ed.push([xc-tw2/2,fy],[xc-tw2/2,fy+td],[xc+tw2/2,fy+td],[xc+tw2/2,fy]);
+  const ya=W-t,yb=W-3*t-0.6;o.cut.push([[xc-tw2/2-0.5,ya],[xc+tw2/2+0.5,ya],[xc+tw2/2+0.5,yb],[xc-tw2/2-0.5,yb],[xc-tw2/2-0.5,ya]])}
+ ed.push([L,fy],[L,W+H]);o.cut.push(ed);
+ o.panels.push({n:'Lid',x:0,y:yl,w:L,h:W+t},{n:'Base',x:0,y:0,w:L,h:W},{n:'Back wall',x:0,y:-H,w:L,h:H},{n:'Front wall',x:0,y:W,w:L,h:H});
+ lab(o,L/2,yl+(W+t)/2,'Lid',sz(L,W));lab(o,L/2,yl-T/2,'Front tuck',sz(L,T));lab(o,L/2,W/2,'Base',sz(L,W));lab(o,L/2,-H/2,'Back wall',sz(L,H));
+ lab(o,L/2,W+H/2,'Front wall',sz(L,H));lab(o,L/2,W+1.5*H,'Inner front',sz(L,H));
+ return o}
+function tray(p){
+ const o=G(),a=p.inside?p.t:0,L=p.L+a,W=p.W+a,H=p.H,gw=Math.max(3,Math.min(p.glue,W/2-1)),tp=Math.min(gw*0.5,H*0.25);
+ const R=[[H,H],[H+L,H],[H+L,H+W],[H,H+W]];
+ o.crease.push([R[0],R[1]],[R[3],R[2]],[R[0],R[3]],[R[1],R[2]]);
+ o.cut.push([[H,0],[H+L,0]],[[H,2*H+W],[H+L,2*H+W]],[[H,H],[0,H],[0,H+W],[H,H+W]],[[H+L,H],[2*H+L,H],[2*H+L,H+W],[H+L,H+W]]);
+ for(const[x,y0,dx,dy]of[[H,0,-1,1],[H+L,0,1,1],[H,2*H+W,-1,-1],[H+L,2*H+W,1,-1]]){
+  const y1=y0+dy*H,t=[[x,y0],[x+dx*gw,y0+dy*tp],[x+dx*gw,y1]];
+  o.crease.push([[x,y0],[x,y1]]);o.cut.push(t);o.glue.push([...t,[x,y1]]);lab(o,x+dx*gw/2,(y0+y1)/2,'Glue',sz(gw,H),-90)}
+ o.panels.push({n:'Base',x:H,y:H,w:L,h:W},{n:'Back wall',x:H,y:0,w:L,h:H},{n:'Front wall',x:H,y:H+W,w:L,h:H},{n:'Left side',x:0,y:H,w:H,h:W},{n:'Right side',x:H+L,y:H,w:H,h:W});
+ lab(o,H+L/2,H+W/2,'Base',sz(L,W));lab(o,H+L/2,H/2,'Back wall',sz(L,H));lab(o,H+L/2,1.5*H+W,'Front wall',sz(L,H));
+ lab(o,H/2,H+W/2,'Side',sz(H,W),-90);lab(o,1.5*H+L,H+W/2,'Side',sz(H,W),90);
+ return o}
+function pillow(p){
+ const o=G(),a=p.inside?p.t:0,fw=p.L+a,len=p.H,s=Math.max(2,Math.min(p.W/2,fw*0.45)),g=p.glue,X=[g,g+fw,g+2*fw];
+ o.crease.push([[X[0],0],[X[0],len]],[[X[1],0],[X[1],len]]);o.cut.push([[X[2],0],[X[2],len]]);
+ const tp=Math.min(len*0.3,s+g*0.5),gl=[[g,0],[0,tp],[0,len-tp],[g,len]];o.cut.push(gl);o.glue.push(gl);lab(o,g/2,len/2,'Glue',sz(g,len),-90);
+ for(let i=0;i<2;i++){const A=X[i],B=X[i+1];o.cut.push(sag(A,B,0,-s),sag(A,B,len,s));o.crease.push(sag(A,B,0,s),sag(A,B,len,-s));
+  o.panels.push({n:i?'Back':'Front',x:A,y:s,w:fw,h:len-2*s});lab(o,(A+B)/2,len/2,i?'Back':'Front',sz(fw,len))}
+ if(p.W/2>fw*0.45)o.warn.push('Bulge is limited to 90% of the face width.');
+ return o}
+function folder(p){
+ const o=G(),W=p.L,H=p.H,Sp=p.spine,n=p.panels==='3'?3:2,g=p.glue,P=Math.min(p.pocket,H*0.85),Gs=p.gusset;
+ if(p.pocket>H*0.85)o.warn.push('Pocket height is limited to 85% of the folder height.');
+ const cov=[{n:'Left inside',a:0,b:W},{n:'Right inside',a:W+Sp,b:2*W+Sp}];
+ if(n===3)cov.push({n:'Fold-in panel',a:2*W+Sp,b:3*W+Sp-3});
+ const R=cov[cov.length-1].b,last=cov.length-1,want={both:[0,last],left:[0],right:[last],none:[]}[p.pockets]||[0,last];
+ o.cut.push([[0,H],[0,0],[R,0],[R,H]]);o.crease.push([[W,0],[W,H]]);
+ if(Sp>0){o.crease.push([[W+Sp,0],[W+Sp,H]]);o.cut.push([[W,H],[W+Sp,H]]);o.panels.push({n:'Spine',x:W,y:0,w:Sp,h:H});if(Sp>=4)lab(o,W+Sp/2,H/2,'Spine',Math.min(sz(Sp*3,H),Sp*0.8),-90)}
+ if(n===3)o.crease.push([[2*W+Sp,0],[2*W+Sp,H]]);
+ const prof=u=>p.pshape==='angled'?1-0.35*u:p.pshape==='curved'?1-0.35*u*u:1;
+ cov.forEach((c,i)=>{o.panels.push({n:c.n,x:c.a,y:0,w:c.b-c.a,h:H});lab(o,(c.a+c.b)/2,H*0.4,c.n,sz(c.b-c.a,H));
+  if(!want.includes(i)){o.cut.push([[c.a,H],[c.b,H]]);return}
+  const left=i===0,A=left?c.a:c.b,B=left?c.b:c.a,d=left?1:-1,xb=B-d*1.5,xi=B-d*4,yg=H+Gs,pn=left?'Left pocket':'Right pocket';
+  o.crease.push([[A,H],[xb,H]]);o.cut.push([[xb,H],[B,H]]);
+  if(Gs>0){o.crease.push([[A,yg],[xb,yg]]);o.cut.push([[A,H],[A,yg]]);if(Gs>=4)lab(o,(A+xb)/2,H+Gs/2,'Gusset',Math.min(sz(W,Gs*3),Gs*0.7))}
+  const tp=Math.min(g*0.8,P*0.25),tab=[[A,yg],[A-d*g,yg+tp],[A-d*g,yg+P-tp],[A,yg+P]];
+  o.crease.push([[A,yg],[A,yg+P]]);o.cut.push(tab);o.glue.push(tab);lab(o,A-d*g/2,yg+P/2,'Glue',sz(g,P),-90);
+  const top=[];for(let k=0;k<=30;k++){const u=k/30;top.push([A+(xi-A)*u,yg+P*prof(u)])}
+  o.cut.push([...top,[xb,yg],[xb,H]]);
+  o.panels.push({n:pn,x:Math.min(A,xb),y:yg,w:Math.abs(xb-A),h:P*prof(0.5)});lab(o,(A+xb)/2,yg+P*0.3,pn,sz(Math.abs(xb-A),P));
+  const sl=p.slits;if(sl==='both'||(sl==='left'&&i===0)||(sl==='right'&&i===last&&i!==0)){
+   const rot=p.cardRot,cw=rot?p.cardH:p.cardW,ch=rot?p.cardW:p.cardH,cx=(A+xb)/2,ph=P*prof(0.5),y2=yg+ph-Math.max(2,p.cardOff),y1=y2-ch,k=8;
+   if(y1<yg+2||cw>Math.abs(xb-A)-10)o.warn.push('The card does not fit the '+pn.toLowerCase()+' at this size and offset.');
+   cardSlits(o,cx,y1,y2,cw,ch,p.slitStyle,k);lab(o,cx,(y1+y2)/2,'Card',Math.min(sz(cw,ch),5))}});
+ return o}
+function cardSlits(o,cx,y1,y2,cw,ch,st,k){const cy=(y1+y2)/2;
+ if(st==='halfmoon'){const r=Math.min(ch*0.42,16),n=24;for(const s of[-1,1]){const X=cx+s*(cw/2-r*0.45),pts=[];for(let i=0;i<=n;i++){const a=(s<0?PI/2:-PI/2)+PI*i/n;pts.push([X+r*Math.cos(a),cy+r*Math.sin(a)])}o.cut.push(pts)}return}
+ if(st==='horizontal'){const w=Math.min(cw*0.7,cw-12);o.cut.push([[cx-w/2,y1-1],[cx+w/2,y1-1]]);return}
+ const cs=st==='corner2'?[[-1,-1],[1,-1]]:st==='corner2top'?[[-1,1],[1,1]]:[[-1,-1],[1,-1],[-1,1],[1,1]];
+ for(const[sx,sy]of cs){const X=cx+sx*cw/2,Y=sy<0?y1:y2,ix=-sx,iy=-sy;o.cut.push([[X+ix*k,Y-iy*2],[X-ix*2,Y+iy*k]])}}
+function env(p){
+ const o=G(),L=p.L,W=p.W,F=Math.max(5,Math.min(p.H,W*0.95)),sd=Math.min(L*0.24,W*0.6),bd=W*0.62,top=[];
+ o.crease.push([[0,0],[L,0]],[[0,W],[L,W]],[[0,0],[0,W]],[[L,0],[L,W]]);
+ o.cut.push([[0,0],[-sd,W*0.12],[-sd,W*0.88],[0,W]],[[L,0],[L+sd,W*0.12],[L+sd,W*0.88],[L,W]],[[0,W],[L*0.1,W+bd],[L*0.9,W+bd],[L,W]]);
+ for(let i=0;i<=48;i++){const x=L*i/48,u=Math.abs(x-L/2)/(L/2);top.push([x,-F*(1-Math.pow(u,2.4))])}o.cut.push(top);
+ const gs=[[L*0.1,W+bd],[L*0.1+3,W+bd-1],[3,W+1],[0,W]];o.glue.push(gs,gs.map(([x,y])=>[L-x,y]));
+ o.panels.push({n:'Face',x:0,y:0,w:L,h:W},{n:'Bottom flap',x:L*0.1,y:W,w:L*0.8,h:bd});
+ lab(o,L/2,W/2,'Face',sz(L,W));lab(o,L/2,-F/2,'Top flap',sz(L*0.6,F));lab(o,L/2,W+bd/2,'Bottom flap',sz(L*0.8,bd));
+ lab(o,-sd/2,W/2,'Side',sz(sd,W),-90);lab(o,L+sd/2,W/2,'Side',sz(sd,W),90);
+ return o}
+function slitRay(cx,cy,r,dir,W,H){const d=vu(dir),sx=cx+d[0]*r,sy=cy+d[1]*r;let t=1e9;
+ if(d[0]<-1e-9)t=Math.min(t,(0-sx)/d[0]);if(d[0]>1e-9)t=Math.min(t,(W-sx)/d[0]);if(d[1]<-1e-9)t=Math.min(t,(0-sy)/d[1]);if(d[1]>1e-9)t=Math.min(t,(H-sy)/d[1]);return[[sx,sy],[sx+d[0]*t,sy+d[1]*t]]}
+const SLITDIR={top:[0,-1],left:[-1,0],right:[1,0],topleft:[-1,-1],topright:[1,-1],bottom:[0,1]};
+function hanger(p){
+ const o=G(),W=p.L,H=p.H,D=Math.min(p.hole,W-12),cx=W/2,cy=p.holeY>0?Math.max(D/2+3,p.holeY):D/2+15,b=cy+D/2+5,sp=p.slit===false?'none':p.slitPos;
+ o.cut.push(rrect(0,0,W,H,Math.min(p.radius,W/2)));if(D>0)o.cut.push(ellipse(cx,cy,D/2,D/2));
+ if(D>0&&SLITDIR[sp])o.cut.push(slitRay(cx,cy,D/2,SLITDIR[sp],W,H));
+ if(p.hole>W-12)o.warn.push('Hole is limited to the hanger width minus 12 mm.');
+ o.panels.push({n:'Hanger face',x:0,y:b,w:W,h:H-b});lab(o,W/2,(b+H)/2,'Hanger face',sz(W,H-b));
+ return o}
+function holeShape(type,cx,cy,d,w,r){if(type==='none'||d<=0)return null;
+ if(type==='square')return rrect(cx-d/2,cy-d/2,d,d,r);
+ if(type==='slot'){const ww=Math.max(w,d),rr=d/2;return[...arc(cx+ww/2-rr,cy,rr,-PI/2,PI/2,14),...arc(cx-ww/2+rr,cy,rr,PI/2,1.5*PI,14),[cx+ww/2-rr,cy-rr]]}
+ if(type==='euro'){const ww=Math.max(w,d*3),rs=d/2,rc=Math.max(rs*1.6,Math.min(d*1.5,ww*0.25)),cyc=cy+rs-rc,dy=(cy-rs)-cyc,dx=Math.sqrt(Math.max(0,rc*rc-dy*dy)),a0=Math.atan2(dy,-dx),a1r=Math.atan2(dy,dx),a1=a1r<a0?a1r+2*PI:a1r,pts=[];
+  pts.push([cx-ww/2+rs,cy-rs],[cx-dx,cy-rs]);for(let i=0;i<=24;i++){const a=a0+(a1-a0)*i/24;pts.push([cx+rc*Math.cos(a),cyc+rc*Math.sin(a)])}
+  pts.push([cx+ww/2-rs,cy-rs],...arc(cx+ww/2-rs,cy,rs,-PI/2,PI/2,12),...arc(cx-ww/2+rs,cy,rs,PI/2,1.5*PI,12));return pts}
+ return ellipse(cx,cy,d/2,d/2)}
+function tag(p){
+ const o=G(),W=p.L,H=p.H,c=p.corner>0?Math.min(p.corner,W*0.45,H*0.45):Math.min(W*0.25,H*0.2,12),ht=p.htype||'round',d=Math.min(p.hole,W*0.5),hw=Math.min(p.holeW,W-8);
+ let body;if(p.tshape==='chamfer')body=[[c,0],[W-c,0],[W,c],[W,H],[0,H],[0,c],[c,0]];
+ else if(p.tshape==='arch'){const r=W/2;body=[[W,r],[W,H],[0,H],[0,r],...arc(r,r,r,PI,2*PI,32)];body.push(body[0])}
+ else body=rrect(0,0,W,H,p.tshape==='round'?c:0);
+ o.cut.push(body);
+ const h0=holeShape(ht,0,0,d,hw,Math.min(3,d/4)),hb=h0?bbox(h0):{y:0,h:0},cy=p.holeY>0?p.holeY:Math.max(5,(p.tshape==='chamfer'?c*0.6:p.tshape==='arch'?W*0.3:4)+2)-hb.y,hs=holeShape(ht,W/2,cy,d,hw,Math.min(3,d/4));if(hs)o.cut.push(hs);
+ const top=cy+hb.y+hb.h+3,pf=p.perf>0&&p.perf<H-top-5?p.perf:0;
+ if(p.perf>0&&!pf)o.warn.push('Tear-off perf is too close to the hole.');
+ if(ht!=='none'&&(ht==='slot'||ht==='euro'?Math.max(hw,d*3):d)>W-6)o.warn.push('The hole is wider than the tag.');
+ if(pf){o.perf.push([[0,H-pf],[W,H-pf]]);o.panels.push({n:'Tear-off',x:0,y:H-pf,w:W,h:pf});lab(o,W/2,H-pf/2,'Tear-off',sz(W,pf))}
+ o.panels.unshift({n:'Tag face',x:0,y:top,w:W,h:H-pf-top});lab(o,W/2,(top+H-pf)/2,'Tag',sz(W,H-pf-top));
+ return o}
+function dfolder(p){const o=G(),L=p.L,H=p.H,Sp=p.spine,g=p.gusset,pw=p.pw,fd=Math.max(15,p.flapD),fg=Math.min(p.fgus,fd-8),R=Math.max(0,Math.min(p.radius,fd,L/3)),Hl=H+1.21,xl=-(g+pw),bez=(a,b,c,d,n=14)=>{const q=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;q.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]])}return q};
+ const yb=H+Sp+Hl,yf=-1-fd;
+ // outer outline: cover, right edge, top flap, pocket
+ const out=[[0,H],[0,yb],[L,yb],[L,-1]];
+ if(R>0.5)out.push(...arc(L-R,-1-fd+R,R,0,-PI/2,16).slice(1));else out.push([L,yf]);
+ out.push([10.99,yf],[1.19,-1],[0.99,0]);
+ const tab=p.dlock;
+ if(tab){out.push([xl+23.29,0],[xl+19.41,3],[xl-7.76,3],...bez([xl-7.76,3],[xl-10.62,3],[xl-12.94,4.79],[xl-12.94,7]).slice(1),[xl-12.94,24],...bez([xl-12.94,24],[xl-12.94,26.21],[xl-10.62,28],[xl-7.76,28]).slice(1),[xl,28])}
+ else out.push([xl,0]);
+ out.push(...bez([xl,H-53.1],[xl,H-35.0],[xl+15.79,H-19.11],[xl+38.44,H-14.45]),[0,H]);
+ o.cut.push(out);
+ // creases
+ o.crease.push([[0,0],[0,H]],[[-g,0],[-g,H-1.02]],[[0,H],[L+0.09,H]],[[0,H+Sp],[L+0.09,H+Sp]],[[1.19,-1],[L,-1]],[[2.44,-1-fg],[L-0.4,-1-fg]]);
+ // lock slit on top flap (mirrors the pocket tab)
+ if(tab){const dx=pw-103.93;o.cut.push(bez([105.62+dx,-37.66],[94.98+dx,-32.42],[88.57+dx,-21.17],[89.49+dx,-9.35]))}
+ // business card corner slits with relief holes
+ if(p.dslits){const rr=13.85,cw=(p.cardRot?p.cardH:p.cardW)+5.85,ch=(p.cardRot?p.cardW:p.cardH)+3.74,cx=xl+pw/2,x1=cx-cw/2,x2=cx+cw/2,y1=p.cardOff,y2=y1+ch,hole=(x,y)=>ellipse(x,y,1.2,1.2,20);
+  o.cut.push(arc(x2,y1,rr,PI,PI/2,14),hole(x2-rr-0.24,y1-1.18),hole(x2+1.18,y1+rr+0.24),arc(x1,y2,rr,0,-PI/2,14),hole(x1+rr+0.23,y2+1.18),hole(x1-1.18,y2-rr-0.23));
+  if(y2>H-30||cw>pw-4)o.warn.push('The card slits run past the pocket at this card size.');lab(o,cx,(y1+y2)/2,'Card',Math.min(5,sz(cw,ch)))}
+ o.glue.push();
+ o.panels.push({n:'Back (inside)',x:0,y:0,w:L,h:H},{n:'Cover',x:0,y:H+Sp,w:L,h:Hl},{n:'Pocket',x:xl,y:30,w:pw,h:H-60},{n:'Top flap',x:12,y:yf,w:L-12-R*0.3,h:fd-fg-1});
+ lab(o,L/2,H/2,'Back (inside)',sz(L,H));lab(o,L/2,H+Sp+Hl/2,'Cover',sz(L,Hl));lab(o,xl+pw/2,H*0.8,'Pocket',sz(pw,H));lab(o,L/2,yf+(fd-fg)/2,'Top flap',sz(L,fd-fg));
+ if(tab)lab(o,xl-6.5,15.5,'Lock',2.6,-90);
+ return o}
+function card(p){const o=G(),W=p.L,H=p.H,f=p.cfold,r=Math.min(p.radius,W/4,H/4);let FW,FH,front,panels;
+ if(f==='top'){FW=W;FH=2*H;o.crease.push([[0,H],[W,H]]);panels=[{n:'Back',x:0,y:0,w:W,h:H},{n:'Front',x:0,y:H,w:W,h:H}]}
+ else if(f==='gate'){FW=2*W;FH=H;o.crease.push([[W/2,0],[W/2,H]],[[1.5*W,0],[1.5*W,H]]);panels=[{n:'Left door',x:0,y:0,w:W/2,h:H},{n:'Inside center',x:W/2,y:0,w:W,h:H},{n:'Right door',x:1.5*W,y:0,w:W/2,h:H}]}
+ else if(f==='flat'){FW=W;FH=H;panels=[{n:'Front',x:0,y:0,w:W,h:H}]}
+ else{FW=2*W;FH=H;o.crease.push([[W,0],[W,H]]);panels=[{n:'Back',x:0,y:0,w:W,h:H},{n:'Front',x:W,y:0,w:W,h:H}]}
+ o.cut.push(rrect(0,0,FW,FH,r));o.panels.push(...panels);panels.forEach(q=>lab(o,q.x+q.w/2,q.y+q.h*0.25,q.n,sz(q.w,q.h)));
+ const fp=panels.find(q=>q.n==='Front')||panels[0];
+ if(p.cwin!=='none'){const ww=Math.min(p.winW,fp.w-10),wh=Math.min(p.winH,fp.h-10),cx=fp.x+fp.w/2,cy=fp.y+fp.h/2+p.winY;
+  const pts=p.cwin==='oval'?ellipse(cx,cy,ww/2,wh/2):p.cwin==='circle'?ellipse(cx,cy,Math.min(ww,wh)/2,Math.min(ww,wh)/2):rrect(cx-ww/2,cy-wh/2,ww,wh,p.cwin==='rounded'?Math.min(6,ww/4,wh/4):0);
+  o.cut.push(pts);o.win.push(pts);o.sel.push({t:'cw',pts,lab:'Front window'});if(p.winW>fp.w-10||p.winH>fp.h-10)o.warn.push('The window is limited to the front panel less 5 mm each side.');
+  if(Math.abs(p.winY)+wh/2>fp.h/2-5)o.warn.push('The window comes within 5 mm of the front panel edge.')}
+ return o}
+function cert(p){const o=G(),W=p.L,H=p.H,Sp=p.spine,R=2*W+Sp,cw=Math.min(p.certW,W-6),ch=Math.min(p.certH,H-6),cx=W+Sp+W/2,cy=H/2,r=Math.max(4,p.slitR);
+ o.cut.push(rrect(0,0,R,H,Math.min(p.radius,W/4)));o.crease.push([[W,0],[W,H]]);if(Sp>0){o.crease.push([[W+Sp,0],[W+Sp,H]]);o.panels.push({n:'Spine',x:W,y:0,w:Sp,h:H})}
+ o.panels.push({n:'Left inside',x:0,y:0,w:W,h:H},{n:'Right inside',x:W+Sp,y:0,w:W,h:H});
+ if(p.certW>W-6||p.certH>H-6)o.warn.push('The certificate is larger than the panel.');
+ for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const X=cx+sx*cw/2,Y=cy+sy*ch/2;
+  if(p.cslit==='corner'){const k=r*1.1;o.cut.push([[X-sx*k,Y+sy*2],[X+sx*2,Y-sy*k]])}
+  else{const out=Math.atan2(sy,sx),c0=[X-sx*r*0.45*Math.SQRT1_2,Y-sy*r*0.45*Math.SQRT1_2],pts=[];for(let i=0;i<=24;i++){const a=out-PI/2+PI*i/24;pts.push([c0[0]+r*Math.cos(a),c0[1]+r*Math.sin(a)])}o.cut.push(pts)}}
+ lab(o,W/2,H/2,'Left inside',sz(W,H));lab(o,cx,cy,`Certificate ${fmt(cw)} × ${fmt(ch)}`,sz(cw,ch)*0.55);if(Sp>=4)lab(o,W+Sp/2,H/2,'Spine',Math.min(sz(Sp*3,H),Sp*0.8),-90);
+ return o}
+function wobbler(p){
+ const o=G(),Wd=p.L,Hh=p.wshape==='circle'?p.L:p.W,A=p.H,hw=Math.min(10,Wd*0.15),tw=Math.max(2*hw+10,30),tl=25,cx=Wd/2;let head,ya;
+ if(p.wshape==='rounded'){const r=Math.min(8,Wd/4,Hh/4),b=Hh;ya=b;
+  head=[[cx-hw,b],[r,b],...arc(r,b-r,r,PI/2,PI),...arc(r,r,r,PI,1.5*PI),...arc(Wd-r,r,r,1.5*PI,2*PI),...arc(Wd-r,b-r,r,0,PI/2),[cx+hw,b]];
+ }else{const a=Wd/2,b=Hh/2,t0=Math.acos(-hw/a),t1=Math.acos(hw/a)+2*PI;head=[];
+  for(let k=0;k<=96;k++){const th=t0+(t1-t0)*k/96;head.push([cx+a*Math.cos(th),b+b*Math.sin(th)])}ya=b+b*Math.sin(t0)}
+ const yA=Hh+A;
+ o.cut.push([...head,[cx+hw,yA],[cx+tw/2,yA],[cx+tw/2,yA+tl],[cx-tw/2,yA+tl],[cx-tw/2,yA],[cx-hw,yA],head[0]]);
+ o.crease.push([[cx-hw,yA],[cx+hw,yA]]);o.glue.push([[cx-tw/2,yA],[cx+tw/2,yA],[cx+tw/2,yA+tl],[cx-tw/2,yA+tl]]);
+ o.panels.push({n:'Head',x:0,y:0,w:Wd,h:Hh});lab(o,cx,Hh/2,'Head',sz(Wd,Hh));lab(o,cx,(ya+yA)/2,'Arm',sz(hw*2,A),-90);lab(o,cx,yA+tl/2,'Mount',sz(tw,tl));
+ return o}
+function tent(p){
+ const o=G(),L=p.L,H=p.H,B=p.W,g=p.glue,tp=Math.min(g*0.9,L*0.1),y3=2*H+B;
+ o.cut.push([[0,y3],[0,0],[L,0],[L,y3]]);o.crease.push([[0,H],[L,H]],[[0,2*H],[L,2*H]],[[0,y3],[L,y3]]);
+ const gt=[[0,y3],[tp,y3+g],[L-tp,y3+g],[L,y3]];o.cut.push(gt);o.glue.push(gt);
+ o.panels.push({n:'Front face',x:0,y:0,w:L,h:H},{n:'Back face',x:0,y:H,w:L,h:H},{n:'Base',x:0,y:2*H,w:L,h:B});
+ lab(o,L/2,H/2,'Front face',sz(L,H));lab(o,L/2,1.5*H,'Back face',sz(L,H));lab(o,L/2,2*H+B/2,'Base',sz(L,B));lab(o,L/2,y3+g/2,'Glue',sz(L,g));
+ return o}
+/* ---------- shared 2D helpers ---------- */
+const va=(p,q)=>[p[0]+q[0],p[1]+q[1]],vs=(p,q)=>[p[0]-q[0],p[1]-q[1]],vm=(p,k)=>[p[0]*k,p[1]*k],vd=(p,q)=>p[0]*q[0]+p[1]*q[1],vl=p=>Math.hypot(p[0],p[1]),vu=p=>{const l=vl(p)||1;return[p[0]/l,p[1]/l]};
+const cen=ps=>[ps.reduce((s,p)=>s+p[0],0)/ps.length,ps.reduce((s,p)=>s+p[1],0)/ps.length];
+const clamp1=x=>Math.max(-1,Math.min(1,x));
+const angAt=(ps,k)=>{const n=ps.length,a=vu(vs(ps[(k-1+n)%n],ps[k])),b=vu(vs(ps[(k+1)%n],ps[k]));return Math.acos(clamp1(vd(a,b)))};
+const area=ps=>ps.reduce((s,p,i)=>{const q=ps[(i+1)%ps.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2;
+const perim=ps=>ps.reduce((s,p,i)=>s+vl(vs(ps[(i+1)%ps.length],p)),0);
+const bbox=ps=>{const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}};
+const outN=(A,B,c)=>{const d=vu(vs(B,A));let n=[-d[1],d[0]];if(vd(n,vs(vm(va(A,B),.5),c))<0)n=[d[1],-d[0]];return n};
+function flapOn(o,A,B,out,w,i0,i1,glue){const d=vu(vs(B,A)),L=vl(vs(B,A));i0=Math.min(Math.max(0,i0),L*0.45);i1=Math.min(Math.max(0,i1),L*0.45);
+ const pts=[A,va(va(A,vm(out,w)),vm(d,i0)),va(va(B,vm(out,w)),vm(d,-i1)),B];o.crease.push([A,B]);o.cut.push(pts);if(glue)o.glue.push(pts);return pts}
+function offsetPoly(ps,dl){const s=area(ps)>0?1:-1,n=ps.length;return ps.map((p,k)=>{const a=ps[(k-1+n)%n],b=ps[(k+1)%n],e1=vu(vs(p,a)),e2=vu(vs(b,p)),n1=vm([e1[1],-e1[0]],s),n2=vm([e2[1],-e2[0]],s),f=Math.min(4,1/Math.max(0.25,1+vd(n1,n2)));return va(p,vm(va(n1,n2),dl*f))})}
+function merge(o,q,dx,dy,prefix){const sh=p=>p.map(([x,y])=>[x+dx,y+dy]);for(const k of['cut','crease','perf','fperf','glue','win'])o[k].push(...q[k].map(sh));
+ q.labels.forEach(l=>o.labels.push({...l,x:l.x+dx,y:l.y+dy}));q.panels.forEach(z=>o.panels.push({...z,n:prefix?prefix+z.n.toLowerCase():z.n,x:z.x+dx,y:z.y+dy}));o.warn.push(...q.warn)}
+function pack(list,dir='x',gap=12,prefixes=[]){const o=G();let off=0;list.forEach((q,i)=>{norm(q);merge(o,q,dir==='x'?off:0,dir==='x'?0:off,prefixes[i]);off+=(dir==='x'?q.w:q.h)+gap});return norm(o)}
+
+/* ---------- prism boxes (convex base + walls + lid) ---------- */
+function prism(p,poly,opt){
+ const o=G(),N=poly.length,c=cen(poly),fl=(opt.flare||0)*PI/180,hv=opt.hv||poly.map(()=>p.H),g=p.glue,W=[],obst=[poly];
+ for(let i=0;i<N;i++){const j=(i+1)%N,P=poly[i],Q=poly[j],d=vu(vs(Q,P)),n=outN(P,Q,c);
+  const eP=fl?hv[i]*Math.tan(fl)/Math.tan(angAt(poly,i)/2):0,eQ=fl?hv[j]*Math.tan(fl)/Math.tan(angAt(poly,j)/2):0;
+  W.push({P,Q,d,n,Pt:va(va(P,vm(n,hv[i]/Math.cos(fl))),vm(d,-eP)),Qt:va(va(Q,vm(n,hv[j]/Math.cos(fl))),vm(d,eQ))})}
+ W.forEach((w,i)=>{const nx=W[(i+1)%N];obst.push([w.P,w.Q,w.Qt,w.Pt]);
+  if(opt.tabs===false)return;
+  const u1=vu(vs(w.Qt,w.Q)),u2=vu(vs(nx.Pt,nx.Q)),phi=Math.acos(clamp1(vd(u1,u2))),len=vl(vs(w.Qt,w.Q)),m=vu(vs(u2,vm(u1,vd(u2,u1))));
+  let tw=Math.min(g,len*0.6),a;if(phi<PI/2-0.01){a=tw/Math.tan(phi)*1.15;if(a>len*0.45){a=len*0.45;tw=a*Math.tan(phi)/1.15}}else a=Math.min(tw*0.4,len*0.2);
+  const tp=Math.min(tw*0.5,len*0.2);w.tab=[w.Q,va(va(w.Q,vm(u1,a)),vm(m,tw)),va(va(w.Qt,vm(u1,-tp)),vm(m,tw)),w.Qt];obst.push(w.tab)});
+ let hinge=-1,lid=null;
+ if(opt.lid==='hinged'){const lidAt=h=>{const w=W[h],A=w.P,dd=w.d;return poly.map(X=>{const r=vs(X,A),pp=vs(r,vm(dd,vd(r,dd)));return va(vs(X,vm(pp,2)),vm(w.n,hv[h]))})};
+  const cand=opt.hinge!=null?[opt.hinge]:[...Array(N).keys()].sort((x,y)=>vl(vs(W[y].Q,W[y].P))-vl(vs(W[x].Q,W[x].P)));
+  for(const h of cand){const L2=lidAt(h);if(!obst.some(q=>polyHit(L2,q))){hinge=h;lid=L2;break}}
+  if(hinge<0){hinge=cand[0];lid=lidAt(hinge);o.warn.push('The lid overlaps the walls at these sizes; cut it as a separate piece.')}}
+ W.forEach((w,i)=>{o.crease.push([w.P,w.Q]);(i===hinge?o.crease:o.cut).push([w.Pt,w.Qt]);o.cut.push([w.P,w.Pt]);
+  if(w.tab){o.crease.push([w.Q,w.Qt]);o.cut.push(w.tab);o.glue.push(w.tab)}else o.cut.push([w.Q,w.Qt]);
+  const q=[w.P,w.Q,w.Qt,w.Pt],b=bbox(q),cc=cen(q);let ang=Math.atan2(w.d[1],w.d[0])*180/PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  o.panels.push({n:'Wall '+(i+1),...b});lab(o,cc[0],cc[1],'Wall '+(i+1),sz(vl(vs(w.Q,w.P)),hv[i]),ang)});
+ o.panels.unshift({n:'Base',...bbox(poly)});lab(o,c[0],c[1],'Base',sz(bbox(poly).w,bbox(poly).h));
+ if(lid){const lc=cen(lid),fd=Math.max(3,Math.min(p.tuck,p.H*0.95));obst.push(lid);let skipped=0;
+  for(let i=0;i<N;i++){if(i===hinge)continue;const A2=lid[i],B2=lid[(i+1)%N],out=outN(A2,B2,lc),d=vu(vs(B2,A2)),L2=vl(vs(B2,A2));
+   const i0=Math.min(fd/Math.tan(angAt(lid,i)/2),L2*0.45),i1=Math.min(fd/Math.tan(angAt(lid,(i+1)%N)/2),L2*0.45);
+   const fp=[A2,va(va(A2,vm(out,fd)),vm(d,i0)),va(va(B2,vm(out,fd)),vm(d,-i1)),B2];
+   if(obst.some(q=>polyHit(fp,q))){o.cut.push([A2,B2]);skipped++;continue}
+   obst.push(fp);o.crease.push([A2,B2]);o.cut.push(fp)}
+  if(skipped)o.warn.push(skipped+' lid flap'+(skipped>1?'s were':' was')+' left off because '+(skipped>1?'they':'it')+' would overlap the walls.');
+  o.panels.push({n:'Lid',...bbox(lid)});lab(o,lc[0],lc[1],'Lid',sz(bbox(lid).w,bbox(lid).h))}
+ return o}
+function polyFor(T,p){const L=p.L,W=p.W,n=Math.round(p.sides),a=p.angle*PI/180;
+ switch(T.shape){
+  case 'square':return[[0,0],[L,0],[L,L],[0,L]];
+  case 'poly':{const R=L/2,ps=[];for(let k=0;k<n;k++){const t=PI/2+PI/n+2*PI*k/n;ps.push([R*Math.cos(t),R*Math.sin(t)])}return ps}
+  case 'trap':return[[-L/2,W],[L/2,W],[p.topw/2,0],[-p.topw/2,0]];
+  case 'rhombus':return[[0,0],[L,0],[L+L*Math.cos(a),L*Math.sin(a)],[L*Math.cos(a),L*Math.sin(a)]];
+  case 'cake':return[[0,0],[L*Math.sin(a/2),L*Math.cos(a/2)],[-L*Math.sin(a/2),L*Math.cos(a/2)]];
+  case 'coffin':return[[-0.3*L,0],[0.3*L,0],[0.5*L,0.28*W],[0.225*L,W],[-0.225*L,W],[-0.5*L,0.28*W]];
+  default:return[[0,0],[L,0],[L,W],[0,W]]}}
+function prismTpl(p,T){const poly=polyFor(T,p),opt={lid:T.lid,tabs:T.tabs,flare:T.kind==='prism'&&T.shape==='rect'&&T.d3==='open'&&!T.holes&&!T.display?p.flare:0};
+ if(T.shape==='cake')opt.hinge=1;if(T.display)opt.hv=[p.h2,p.h2,p.H,p.H];
+ const base=prism(p,poly,opt);
+ if(T.holes){const L=p.L,W=p.W,r=Math.max(1,Math.round(p.rows)),cn=Math.max(1,Math.round(p.cols)),m=8,cw=(L-2*m)/cn,ch=(W-2*m)/r,d=Math.min(p.hole,cw-4,ch-4);
+  if(p.hole>d+0.01)base.warn.push('Holes are limited to fit the grid.');
+  if(d>2)for(let i=0;i<r;i++)for(let j=0;j<cn;j++){const cx=m+cw*(j+.5),cy=m+ch*(i+.5);base.cut.push(p.hshape==='square'?rrect(cx-d/2,cy-d/2,d,d,2):ellipse(cx,cy,d/2,d/2))}}
+ if(T.lid!=='separate')return base;
+ const lp=prism({...p,H:Math.max(5,p.lidH)},offsetPoly(poly,p.t+0.5),{lid:'none',tabs:true});
+ return pack([base,lp],'x',12,['','Lid '])}
+
+/* ---------- round, elliptical, heart, egg and star boxes ---------- */
+function outline(T,p){const pts=[],L=p.L;
+ if(T.shape==='star'){const k=Math.max(3,Math.round(p.sides)),R=L/2,r=Math.min(p.W/2,R*0.95);for(let i=0;i<2*k;i++){const a=-PI/2+i*PI/k,rr=i%2?r:R;pts.push([rr*Math.cos(a),rr*Math.sin(a)])}return pts}
+ for(let i=0;i<160;i++){const t=2*PI*i/160;let x,y;
+  if(T.shape==='heart'){x=16*Math.sin(t)**3;y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))}
+  else if(T.shape==='egg'){x=Math.cos(t);y=Math.sin(t)*(1+0.18*Math.cos(t))}else{x=Math.cos(t);y=Math.sin(t)}pts.push([x,y])}
+ const b=bbox(pts),Wd=T.shape==='circle'?L:p.W;return pts.map(([x,y])=>[(x-b.x-b.w/2)*L/b.w,(y-b.y-b.h/2)*Wd/b.h])}
+function strip(len,H,g,corners,label){const o=G(),td=Math.min(10,H*0.4),tp=Math.min(g*0.6,H*0.25);
+ o.cut.push([[0,H],[0,0],[len,0]]);const tab=[[len,0],[len+g,tp],[len+g,H-tp],[len,H]];o.crease.push([[len,0],[len,H]],[[0,H],[len,H]]);o.cut.push(tab);o.glue.push(tab);
+ const marks=[0,...corners.filter(x=>x>0.5&&x<len-0.5),len],zz=[[0,H]];
+ for(let s=0;s<marks.length-1;s++){const s0=marks[s],s1=marks[s+1],m=Math.max(1,Math.round((s1-s0)/12)),st=(s1-s0)/m;
+  for(let k=0;k<m;k++){const a=s0+k*st;zz.push([a+st*0.18,H+td],[a+st*0.82,H+td],[a+st,H])}}
+ o.cut.push(zz);corners.forEach(x=>{if(x>0.5&&x<len-0.5)o.crease.push([[x,0],[x,H]])});
+ o.panels.push({n:label,x:0,y:0,w:len,h:H});lab(o,len/2,H/2,label,sz(len,H));return o}
+function disc(ol,label){const o=G();o.cut.push([...ol,ol[0]]);const b=bbox(ol),c=cen(ol);o.panels.push({n:label,...b});lab(o,c[0],c[1],label,sz(b.w,b.h));return o}
+function shaped(p,T){const ol=outline(T,p),star=T.shape==='star',cum=ps=>{let s=0;return ps.map((q,i)=>{const v=s;s+=vl(vs(ps[(i+1)%ps.length],q));return v})};
+ const s1=strip(perim(ol),p.H,p.glue,star?cum(ol):[],'Wall'),d1=disc(ol,'Base');
+ if(p.slid!=='separate')return pack([pack([s1],'y'),d1],'x');
+ const ol2=offsetPoly(ol,p.t+0.5),s2=strip(perim(ol2),Math.max(5,p.lidH),p.glue,star?cum(ol2):[],'Lid wall'),d2=disc(ol2,'Lid');
+ return pack([pack([s1,s2],'y'),pack([d1,d2],'y')],'x')}
+
+/* ---------- polyhedra: convex hull + unfolding ---------- */
+const V3s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],V3d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V3x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],V3l=a=>Math.hypot(a[0],a[1],a[2]);
+function hull(P){const n=P.length,sc=Math.max(...P.map(V3l)),eps=1e-6*sc,F=[],seen=new Set();
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){let nm=V3x(V3s(P[j],P[i]),V3s(P[k],P[i]));const l=V3l(nm);if(l<1e-9*sc*sc)continue;nm=nm.map(v=>v/l);let d=V3d(nm,P[i]),pos=0,neg=0;
+  for(const q of P){const s=V3d(nm,q)-d;if(s>eps)pos++;else if(s<-eps)neg++}
+  if(pos&&neg)continue;if(pos){nm=nm.map(v=>-v);d=-d}
+  const on=[];P.forEach((q,m)=>{if(Math.abs(V3d(nm,q)-d)<=eps)on.push(m)});const key=on.join(',');if(seen.has(key))continue;seen.add(key);
+  const c=[0,1,2].map(a=>on.reduce((s,m)=>s+P[m][a],0)/on.length),u0=V3s(P[on[0]],c),ul=V3l(u0),u=u0.map(v=>v/ul),v=V3x(nm,u),ang=m=>{const r=V3s(P[m],c);return Math.atan2(V3d(r,v),V3d(r,u))};
+  on.sort((a,b)=>ang(a)-ang(b));F.push({v:on,n:nm,c})}
+ return F}
+const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const segX=(a,b,c,d)=>{const e=1e-9,o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return((o1>e&&o2<-e)||(o1<-e&&o2>e))&&((o3>e&&o4<-e)||(o3<-e&&o4>e))};
+const inPoly=(pt,ps)=>{let r=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
+const shrink=(ps,f=0.985)=>{const c=cen(ps);return ps.map(p=>va(c,vm(vs(p,c),f)))};
+function polyHit(A,B){const a=shrink(A),b=shrink(B);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)if(segX(a[i],a[(i+1)%a.length],b[j],b[(j+1)%b.length]))return true;return inPoly(cen(a),b)||inPoly(cen(b),a)}
+function unfold(P,F){const ek=(a,b)=>a<b?a+'_'+b:b+'_'+a,nb=F.map(()=>[]),E=new Map();
+ F.forEach((f,fi)=>f.v.forEach((a,k)=>{const key=ek(a,f.v[(k+1)%f.v.length]);(E.get(key)||E.set(key,[]).get(key)).push(fi)}));
+ for(const[key,fs]of E)if(fs.length===2){const[a,b]=key.split('_').map(Number);nb[fs[0]].push({f:fs[1],a,b});nb[fs[1]].push({f:fs[0],a,b})}
+ const child=(pf,e,pos)=>{const A2=pos[pf].get(e.a),B2=pos[pf].get(e.b),f=F[e.f],e3=(()=>{const d=V3s(P[e.b],P[e.a]),l=V3l(d);return d.map(v=>v/l)})();
+  let w3=V3x(f.n,e3);if(V3d(V3s(f.c,P[e.a]),w3)<0)w3=w3.map(v=>-v);
+  const e2=vu(vs(B2,A2));let w2=[-e2[1],e2[0]];const pc=cen(F[pf].v.map(i=>pos[pf].get(i)));if(vd(vs(pc,A2),w2)>0)w2=vm(w2,-1);
+  return new Map(f.v.map(q=>{const r=V3s(P[q],P[e.a]);return[q,va(va(A2,vm(e2,V3d(r,e3))),vm(w2,V3d(r,w3)))]}))};
+ let fallback=null;
+ for(let r=0;r<F.length;r++){const pos=F.map(()=>null),tree=new Set(),order=[r],f=F[r],P0=P[f.v[0]],u0=V3s(P[f.v[1]],P0),ul=V3l(u0),u=u0.map(v=>v/ul),w=V3x(f.n,u);
+  pos[r]=new Map(f.v.map(i=>[i,[V3d(V3s(P[i],P0),u),V3d(V3s(P[i],P0),w)]]));
+  const polys=()=>order.map(fi=>F[fi].v.map(i=>pos[fi].get(i)));
+  for(let qi=0;qi<order.length;qi++){const pf=order[qi];for(const e of nb[pf]){if(pos[e.f])continue;const m=child(pf,e,pos),np=F[e.f].v.map(i=>m.get(i));
+    if(polys().some(q=>polyHit(np,q)))continue;pos[e.f]=m;order.push(e.f);tree.add(ek(e.a,e.b))}}
+  if(order.length===F.length)return{pos,tree,ok:true};
+  if(!fallback||order.length>fallback.n)fallback={r,n:order.length}}
+ // fallback: plain BFS, overlaps allowed
+ const r=fallback?fallback.r:0,pos=F.map(()=>null),tree=new Set(),order=[r],f=F[r],P0=P[f.v[0]],u0=V3s(P[f.v[1]],P0),ul=V3l(u0),u=u0.map(v=>v/ul),w=V3x(f.n,u);
+ pos[r]=new Map(f.v.map(i=>[i,[V3d(V3s(P[i],P0),u),V3d(V3s(P[i],P0),w)]]));
+ for(let qi=0;qi<order.length;qi++){const pf=order[qi];for(const e of nb[pf]){if(pos[e.f])continue;pos[e.f]=child(pf,e,pos);order.push(e.f);tree.add(ek(e.a,e.b))}}
+ return{pos,tree,ok:false}}
+const PHI=(1+Math.sqrt(5))/2;
+const signs=pat=>pat.reduce((acc,v)=>acc.flatMap(o=>v?[[...o,v],[...o,-v]]:[[...o,v]]),[[]]);
+const cyc=pt=>[pt,[pt[1],pt[2],pt[0]],[pt[2],pt[0],pt[1]]];
+function solidPts(T,p){const n=Math.max(3,Math.round(p.sides));
+ if(T.solid==='platonic'){const s=p.solid;
+  if(s==='tetra')return[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+  if(s==='octa')return[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  if(s==='icosa')return cyc([0,1,PHI]).flatMap(c=>signs(c));
+  if(s==='dodeca')return[...signs([1,1,1]),...cyc([0,1/PHI,PHI]).flatMap(c=>signs(c))];
+  return signs([1,1,1])}
+ if(T.solid==='sqpyr'||T.solid==='pyr'){const k=T.solid==='sqpyr'?4:n,R=T.solid==='sqpyr'?p.L/Math.SQRT2:p.L/2,ps=[];for(let i=0;i<k;i++){const a=2*PI*i/k+PI/k;ps.push([R*Math.cos(a),R*Math.sin(a),0])}ps.push([0,0,p.H]);return ps}
+ if(T.solid==='para'){const t=Math.tan(Math.min(70,p.angle)*PI/180)*p.H,ps=[];for(const x of[0,p.L])for(const y of[0,p.W])for(const z of[0,1])ps.push([x+z*t,y,z*p.H]);return ps}
+ if(T.solid==='gem'){const R=p.L/2,ps=[];for(let i=0;i<n;i++){const a=2*PI*i/n;ps.push([R*Math.cos(a),R*Math.sin(a),0],[0.55*R*Math.cos(a),0.55*R*Math.sin(a),p.W])}ps.push([0,0,-p.H]);return ps}
+ return signs([1,1,1])}
+function hullTpl(p,T){let P=solidPts(T,p);const F=hull(P);
+ if(T.solid==='platonic'){const f=F[0],e=V3l(V3s(P[f.v[1]],P[f.v[0]])),k=p.L/e;P=P.map(q=>q.map(v=>v*k));F.forEach(f=>f.c=f.c.map(v=>v*k))}
+ const U=unfold(P,F),o=G(),ek=(a,b)=>a<b?a+'_'+b:b+'_'+a,polys=F.map((f,fi)=>f.v.map(i=>U.pos[fi].get(i))),obst=[...polys],occ=new Map();
+ if(!U.ok)o.warn.push('This net overlaps itself at these settings; try a different size or angle.');
+ F.forEach((f,fi)=>f.v.forEach((a,k)=>{const b=f.v[(k+1)%f.v.length],key=ek(a,b);(occ.get(key)||occ.set(key,[]).get(key)).push({fi,A:U.pos[fi].get(a),B:U.pos[fi].get(b)})}));
+ let miss=0;for(const[key,list]of occ){if(U.tree.has(key)){o.crease.push([list[0].A,list[0].B]);continue}
+  let done=false;for(const[sc,fi]of[[1,0.9],[1,2.2],[0.6,2.5],[0.35,3],[0.2,4]]){if(done)break;for(const e of list){if(done)break;const L=vl(vs(e.B,e.A)),w=Math.min(p.glue,L*0.3)*sc,ins=Math.min(w*fi,L*0.45),out=outN(e.A,e.B,cen(polys[e.fi])),d=vu(vs(e.B,e.A)),tab=[e.A,va(va(e.A,vm(out,w)),vm(d,ins)),va(va(e.B,vm(out,w)),vm(d,-ins)),e.B];if(!obst.some(q=>polyHit(tab,q))){o.crease.push([e.A,e.B]);o.cut.push(tab);o.glue.push(tab);obst.push(tab);done=true;e.tab=true}}}
+  for(const e of list)if(!e.tab)o.cut.push([e.A,e.B]);if(!done)miss++;}
+ if(miss)o.warn.push(miss+' edge'+(miss>1?'s have':' has')+' no glue tab because a tab would overlap the net; tape those edges or use a smaller glue tab.');
+ polys.forEach((q,i)=>{const b=bbox(q),c=cen(q);o.panels.push({n:'Face '+(i+1),...b});lab(o,c[0],c[1],String(i+1),sz(b.w,b.h)*0.8)});
+ return o}
+
+/* ---------- cone, cylinder, sphere ---------- */
+function cone(p){const o=G(),r1=p.L/2,r2=Math.min(p.W,p.L)/2,H=p.H,g=p.glue;
+ if(r1-r2<0.05){const C=2*PI*r1;o.cut.push([[0,0],[C,0]],[[0,H],[C,H]],[[0,0],[0,H]]);flapOn(o,[C,0],[C,H],[1,0],g,g*0.5,g*0.5,true);o.panels.push({n:'Cylinder',x:0,y:0,w:C,h:H});lab(o,C/2,H/2,'Cylinder wall',sz(C,H));return o}
+ const s=Math.hypot(H,r1-r2),R1=s*r1/(r1-r2),R2=R1-s,th=Math.min(2*PI*r1/R1,2*PI-0.05),a0=-PI/2-th/2,a1=-PI/2+th/2,n=Math.max(24,Math.ceil(th*40));
+ const arcR=R=>{const q=[];for(let i=0;i<=n;i++){const a=a0+th*i/n;q.push([R*Math.cos(a),R*Math.sin(a)])}return q},pt=(R,a)=>[R*Math.cos(a),R*Math.sin(a)];
+ o.cut.push(arcR(R1));if(R2>0.01)o.cut.push(arcR(R2));o.cut.push([pt(R2,a0),pt(R1,a0)]);
+ flapOn(o,pt(R2,a1),pt(R1,a1),[-Math.sin(a1),Math.cos(a1)],g,g*0.6,g*0.6,true);
+ if(th>1.85*PI)o.warn.push('The cone is nearly flat; the glue tab may overlap the other edge.');
+ const b=bbox(arcR(R1).concat(R2>0?arcR(R2):[[0,0]]));o.panels.push({n:'Cone',...b});lab(o,(R1+R2)/2*Math.cos(-PI/2),(R1+R2)/2*Math.sin(-PI/2),'Cone wall',sz(s*2,s));return o}
+function cyl(p){const o=G(),r=p.L/2,C=2*PI*r,H=p.H,ta=Math.tan(Math.min(75,Math.max(0,p.angle))*PI/180),top=[];
+ for(let i=0;i<=120;i++){const x=C*i/120;top.push([x,-(H+r*ta*(1-Math.cos(2*PI*x/C)))])}
+ o.cut.push(top,[[0,-H],[0,0],[C,0]]);flapOn(o,[C,0],[C,-H],[1,0],p.glue,p.glue*0.5,p.glue*0.5,true);
+ o.panels.push({n:'Cylinder',x:0,y:-H,w:C,h:H});lab(o,C/2,-H/2,'Cylinder wall',sz(C,H));return o}
+function sphere(p){const o=G(),R=p.L/2,n=Math.max(4,Math.round(p.gores)),W0=2*PI*R/n,Hh=PI*R/2,N=48;
+ for(let k=0;k<n;k++){const cx=k*W0+W0/2,right=[],outer=[],left=[];
+  for(let i=0;i<=N;i++){const s=-Hh+2*Hh*i/N,w=W0/2*Math.cos(s/R),gap=W0*(1-Math.cos(s/R)),tw=Math.min(5,0.45*gap)*Math.min(1,(Hh-Math.abs(s))/(Hh*0.12));
+   right.push([cx+w,s]);outer.push([cx+w+Math.max(0,tw),s]);left.push([cx-w,s])}
+  o.cut.push([...outer,...left.reverse(),outer[0]]);o.crease.push(right);o.glue.push([...right,...outer.slice().reverse()]);
+  o.panels.push({n:'Gore '+(k+1),x:cx-W0/2,y:-Hh,w:W0,h:2*Hh});lab(o,cx,0,String(k+1),sz(W0,Hh))}
+ return o}
+
+/* ---------- flat mailer, bag, match box, mat ---------- */
+function flatmailer(p){const o=G(),L=p.L,W=p.W,H=p.H,ov=Math.min(p.overlap,W),g=p.glue,ds=p.dflap,dh=Math.min(H*0.45,ds*Math.tan(Math.min(80,p.dangle)*PI/180)),r=Math.max(0,Math.min(p.radius,ov*0.9,L/2)),yb=2*W+H,th=Math.min(p.thumb,L*0.6);
+ o.crease.push([[0,0],[L,0]],[[0,-H],[L,-H]],[[0,W],[L,W]],[[0,W+H],[L,W+H]],[[0,-H],[0,0]],[[L,-H],[L,0]],[[0,W],[0,W+H]],[[L,W],[L,W+H]],[[0,W+H],[0,yb]],[[L,W+H],[L,yb]]);
+ o.cut.push([[0,0],[0,W]],[[L,0],[L,W]]);
+ o.cut.push([[0,-H],...arc(r,-H-ov+r,r,PI,1.5*PI),...arc(L-r,-H-ov+r,r,1.5*PI,2*PI),[L,-H]]);
+ for(const s of[-1,1]){const x0=s<0?0:L,X=x=>x0+s*x;
+  o.cut.push([[x0,0],[X(ds),-dh],[X(ds),-H],[x0,-H]]);
+  o.cut.push([[x0,W],[X(ds),W+dh],[X(ds),W+H],...(ds>H?[[X(H),W+H]]:[])]);
+  o.cut.push([[x0,W+H],[X(H),W+H]],[[X(H),yb],[x0,yb]]);
+  flapOn(o,[X(H),W+H],[X(H),yb],[s,0],g,Math.min(g*0.8,W*0.2),Math.min(g*0.8,W*0.2),true);
+  lab(o,X(H/2),W+H+W/2,'Side',sz(H*3,W)*0.6,90*s);lab(o,X(H+g/2),W+H+W/2,'Glue',sz(g,W),90*s)}
+ const fe=[[0,yb]];if(th>2){const rr=th/2,dp=Math.min(rr,W*0.3);fe.push([L/2-rr,yb]);for(let i=0;i<=24;i++){const a=PI+PI*i/24;fe.push([L/2+rr*Math.cos(a),yb+dp*Math.sin(a)])}}fe.push([L,yb]);o.cut.push(fe);
+ o.panels.push({n:'Back',x:0,y:0,w:L,h:W},{n:'Front',x:0,y:W+H,w:L,h:W},{n:'Cover',x:0,y:-H-ov,w:L,h:ov});
+ lab(o,L/2,W/2,'Back',sz(L,W));lab(o,L/2,W+H+W/2,'Front',sz(L,W));lab(o,L/2,-H-ov/2,'Cover',sz(L,ov));
+ if(p.overlap>W)o.warn.push('Cover overlap is limited to the mailer width.');return o}
+function bag(p){const o=G(),L=p.L,W=p.W,H=p.H,g=p.glue,hm=p.hem,X=[g,g+L,g+L+W,g+2*L+W,g+2*L+2*W],b1=W/2,b2=W/2+Math.min(20,W*0.3),top=hm>0?-hm:0,tg=Math.min(g,10);
+ if(hm>0){o.crease.push([[X[0],0],[X[4],0]]);lab(o,X[2],-hm/2,'Hem fold',Math.min(sz(L,hm*3),hm*0.6))}
+ o.cut.push([[X[0],top],[X[4],top],[X[4],H+b1]]);const gl=[[X[0],top],[0,top+tg],[0,H+b1-tg],[X[0],H+b1]];o.cut.push(gl);o.glue.push(gl);
+ for(let i=0;i<4;i++)o.crease.push([[X[i],top],[X[i],H+b1]]);o.crease.push([[X[0],H],[X[4],H]]);
+ const nm=['Front','Gusset 1','Back','Gusset 2'];
+ for(let i=0;i<4;i++){const a=X[i],b=X[i+1],m=(a+b)/2;
+  if(i%2){o.crease.push([[m,top],[m,H+b1]],[[m,H],[a,H+b1]],[[m,H],[b,H+b1]]);o.cut.push([[a,H+b1],[b,H+b1]])}
+  else{o.cut.push([[a,H+b1],[a,H+b2],[b,H+b2],[b,H+b1]]);lab(o,m,H+b2/2,'Bottom',sz(L,b2))}
+  o.panels.push({n:nm[i],x:a,y:0,w:b-a,h:H});lab(o,m,H/2,nm[i].replace(/ \d/,''),sz(b-a,H),i%2?-90:0)}
+ lab(o,g/2,H/2,'Glue',sz(g,H),-90);return o}
+function match(p){const t=p.t,dr=prism({...p,tuck:10},[[0,0],[p.L,0],[p.L,p.W],[0,p.W]],{lid:'none'});
+ const sv=tube({...p,L:p.W+2*t+1,W:p.H+2*t+1,H:p.L,inside:false},{top:['none','none','none','none'],bot:['none','none','none','none']});
+ return pack([dr,sv],'x',12,['Drawer ','Sleeve '])}
+function mat(p){const o=G(),L=p.L,H=p.H,b=Math.min(p.border,L/2-5),bb=Math.min(p.bborder,H-b-10);
+ o.cut.push(rrect(0,0,L,H,0),rrect(b,b,L-2*b,H-b-bb,p.radius));o.win.push(rrect(b,b,L-2*b,H-b-bb,p.radius));
+ o.panels.push({n:'Mat border',x:0,y:0,w:L,h:b});lab(o,L/2,b+(H-b-bb)/2,`Opening ${fmt(L-2*b)} × ${fmt(H-b-bb)}`,sz(L-2*b,H-b-bb)*0.6);return o}
+const KIND={dfolder,card,cert,tube,mailer,tray,pillow,folder,env,hanger,tag,wobbler,tent,mat,flatmailer,prism:prismTpl,shaped,hull:hullTpl,cone,cyl,sphere,bag,match};
+function norm(o){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const p of[...o.cut,...o.crease,...o.perf,...o.fperf])for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const sh=p=>p.map(([x,y])=>[x-x0,y-y0]);
+ for(const k of['cut','crease','perf','fperf','glue','win'])o[k]=o[k].map(sh);
+ o.labels.forEach(l=>{l.x-=x0;l.y-=y0});o.panels.forEach(q=>{q.x-=x0;q.y-=y0});o.sel.forEach(q=>{q.pts=sh(q.pts)});o.w=x1-x0;o.h=y1-y0;return o}
+function emboss(o,list){list.forEach((e,i)=>{let q=o.panels.find(z=>z.n===e.panel);if(!q){q=o.panels[0];if(!q)return;e.panel=q.n}
+ const w=Math.max(1,+e.w||1),h=Math.max(1,+e.h||1),cx=q.x+q.w/2+(+e.dx||0),cy=q.y+q.h/2+(+e.dy||0);let ps;
+ if(e.shape==='logo'&&e.logo&&e.logo.length){const ar=e.ar||1,fw=Math.min(w,h*ar),fh=fw/ar;ps=e.logo.map(pl=>pl.map(([u,v])=>[cx-fw/2+u*fw,cy-fh/2+v*fh]))}
+ else if(e.shape==='oval')ps=[ellipse(cx,cy,w/2,h/2)];else if(e.shape==='circle')ps=[ellipse(cx,cy,Math.min(w,h)/2,Math.min(w,h)/2)];
+ else ps=[rrect(cx-w/2,cy-h/2,w,h,e.shape==='rounded'?Math.min(6,w/4,h/4):0)];
+ ps.forEach(pl=>{pl.kind=e.kind});o.emb.push(...ps);{const b=bbox(ps.flat());o.sel.push({t:'e',i,pts:rrect(b.x-1,b.y-1,b.w+2,b.h+2,0),lab:(e.kind==='deboss'?'Deboss ':'Emboss ')+(i+1)})}
+ if(cx-w/2<q.x+3||cx+w/2>q.x+q.w-3||cy-h/2<q.y+3||cy+h/2>q.y+q.h-3)o.warn.push(`${e.kind==='deboss'?'Deboss':'Emboss'} ${i+1} comes within 3 mm of the ${q.n.toLowerCase()} edge.`)})}
+async function parseSVG(text){const doc=new DOMParser().parseFromString(text,'image/svg+xml'),root=doc.documentElement;if(!root||root.nodeName.toLowerCase()!=='svg'||doc.querySelector('parsererror'))throw new Error('Not an SVG file');
+ const imp=document.importNode(root,true);[imp,...imp.querySelectorAll('*')].forEach(el=>{if(/^(script|foreignObject|image|iframe|a)$/i.test(el.nodeName)){el.remove();return}for(const a of[...el.attributes])if(/^on/i.test(a.name)||/^(href|xlink:href)$/i.test(a.name))el.removeAttribute(a.name)});
+ const hold=document.createElement('div');hold.style.cssText='position:absolute;left:-10000px;top:0;width:600px;height:600px;overflow:hidden;visibility:hidden';
+ imp.setAttribute('width','600');imp.setAttribute('height','600');hold.appendChild(imp);document.body.appendChild(hold);
+ const out=[];let total=0;
+ try{const els=imp.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line'),pt=imp.createSVGPoint();
+  for(const el of els){if(!el.getTotalLength)continue;const L=el.getTotalLength();if(!(L>0))continue;const m=el.getCTM(),n=Math.max(12,Math.min(2500,Math.ceil(L/1.2))),st=L/n;let cur=[],prev=null;
+   for(let i=0;i<=n;i++){const q=el.getPointAtLength(Math.min(L,i*st));pt.x=q.x;pt.y=q.y;const r=m?pt.matrixTransform(m):pt,xy=[r.x,r.y];
+    if(prev&&Math.hypot(xy[0]-prev[0],xy[1]-prev[1])>st*(m?Math.hypot(m.a,m.b):1)*4){if(cur.length>1)out.push(cur);cur=[]}cur.push(xy);prev=xy}
+   if(cur.length>1)out.push(cur);total+=n;if(total>40000)break}}
+ finally{hold.remove()}
+ if(!out.length)throw new Error('No outlines found in that SVG');
+ const b=bbox(out.flat()),s=Math.max(b.w,b.h)||1;
+ return{ar:(b.w||1)/(b.h||1),logo:out.map(pl=>pl.map(([x,y])=>[+((x-b.x)/(b.w||s)).toFixed(4),+((y-b.y)/(b.h||s)).toFixed(4)]))}}
+function perfs(o,list){list.forEach((f,i)=>{let q=o.panels.find(z=>z.n===f.panel);if(!q){q=o.panels[0];if(!q)return;f.panel=q.n}
+ const v=f.dir==='v',pos=+f.pos||0;
+ if(v){const x=Math.min(q.x+q.w,Math.max(q.x,q.x+q.w/2+pos));o.perf.push([[x,q.y],[x,q.y+q.h]]);o.sel.push({t:'p',i,pts:rrect(x-2.5,q.y,5,q.h,0),lab:'Perforation '+(i+1)})}
+ else{const y=Math.min(q.y+q.h,Math.max(q.y,q.y+q.h/2+pos));o.perf.push([[q.x,y],[q.x+q.w,y]]);o.sel.push({t:'p',i,pts:rrect(q.x,y-2.5,q.w,5,0),lab:'Perforation '+(i+1)})}
+ if(Math.abs(pos)>(v?q.w:q.h)/2)o.warn.push(`Perforation ${i+1} is outside the ${q.n.toLowerCase()} and has been clamped to its edge.`)})}
+function windows(o,list){list.forEach((w,i)=>{let q=o.panels.find(z=>z.n===w.panel);if(!q){q=o.panels[0];if(!q)return;w.panel=q.n}
+ const ww=Math.max(1,+w.w||1),hh=Math.max(1,+w.h||1),cx=q.x+q.w/2+(+w.dx||0),cy=q.y+q.h/2+(+w.dy||0);
+ const pts=w.shape==='oval'?ellipse(cx,cy,ww/2,hh/2):rrect(cx-ww/2,cy-hh/2,ww,hh,w.shape==='rounded'?(+w.r||0):0);
+ o.cut.push(pts);o.win.push(pts);o.sel.push({t:'w',i,pts,lab:'Window '+(i+1)});
+ if(cx-ww/2<q.x+3||cx+ww/2>q.x+q.w-3||cy-hh/2<q.y+3||cy+hh/2>q.y+q.h-3)o.warn.push(`Window ${i+1} comes within 3 mm of the ${q.n.toLowerCase()} edge.`)})}
+function san(src){const p={...src},n=(v,d)=>{v=+v;return isFinite(v)&&v>0?v:d},z=v=>Math.max(0,+v||0);
+ p.L=Math.max(5,n(p.L,5));p.W=Math.max(5,n(p.W,5));p.H=Math.max(5,n(p.H,5));p.t=Math.min(3,z(p.t));
+ p.glue=Math.max(3,n(p.glue,15));p.tuck=Math.max(3,n(p.tuck,15));p.dust=Math.min(100,Math.max(10,n(p.dust,80)));p.radius=z(p.radius);
+ p.spine=z(p.spine);p.gusset=z(p.gusset);p.pocket=Math.max(10,n(p.pocket,100));p.cardW=Math.max(10,n(p.cardW,88.9));p.cardH=Math.max(10,n(p.cardH,50.8));p.hole=z(p.hole);p.perf=z(p.perf);
+ const T=TPL[p.tpl],ci=(v,a,b,d)=>Math.min(b,Math.max(a,Math.round(+v||d)));
+ if(T.zeroW)p.W=Math.max(0,+src.W||0);
+ p.sides=ci(p.sides,3,24,6);p.rows=ci(p.rows,1,12,2);p.cols=ci(p.cols,1,12,3);p.gores=ci(p.gores,4,48,12);
+ p.angle=Math.min(170,Math.max(1,+p.angle||30));p.flare=Math.min(40,Math.max(0,+p.flare||0));p.dangle=Math.min(80,Math.max(0,+p.dangle||0));
+ for(const k of['border','bborder','overlap','thumb','dflap','hem','cardOff','holeY','holeW','corner'])p[k]=z(p[k]);for(const k of['pw','flapD','fgus'])p[k]=Math.max(3,n(p[k],20));for(const k of['winW','winH','certW','certH','slitR'])p[k]=Math.max(5,n(p[k],20));p.winY=+p.winY||0;for(const k of['lidH','h2','fin','topw'])p[k]=Math.max(3,n(p[k],20));
+ return p}
+function gen(src){const p=san(src),T=TPL[p.tpl];
+ const o=norm(KIND[T.kind](p,T));windows(o,p.windows||[]);emboss(o,p.emb||[]);perfs(o,p.perfs||[]);
+ {const rot=((+p.drot||0)%360+360)%360;if(rot)rotateGeo(o,rot)}
+ if(p.fold==='perf'){o.fperf.push(...dash(o.crease,Math.max(0.5,+p.perfLen||3)));o.crease=[]}
+ return o}
+function rotateGeo(o,rot){const w=o.w,h=o.h,f=rot===90?([x,y])=>[h-y,x]:rot===180?([x,y])=>[w-x,h-y]:([x,y])=>[y,w-x],mp=ps=>ps.map(pl=>{const q=pl.map(f);if(pl.kind)q.kind=pl.kind;return q});
+ for(const k of['cut','crease','perf','fperf','glue','win','emb'])o[k]=mp(o[k]);
+ o.labels.forEach(l=>{[l.x,l.y]=f([l.x,l.y]);let r=(l.r||0)+rot;while(r>90)r-=180;while(r<=-90)r+=180;l.r=r});
+ o.panels.forEach(q=>{const c=[[q.x,q.y],[q.x+q.w,q.y],[q.x+q.w,q.y+q.h],[q.x,q.y+q.h]].map(f),b=bbox(c);Object.assign(q,b)});
+ o.sel.forEach(q=>{q.pts=q.pts.map(f)});if(rot!==180){o.w=h;o.h=w}o.rot=rot}
+const unrot=(vx,vy)=>{const r=((+S.drot||0)%360+360)%360;return r===90?[vy,-vx]:r===180?[-vx,-vy]:r===270?[-vy,vx]:[vx,vy]};
+function dash(ps,c){const out=[];for(const p of ps){let on=true,rem=c,cur=[p[0]];
+ for(let i=1;i<p.length;i++){let a=p[i-1];const b=p[i],dir=vu(vs(b,a));let L=vl(vs(b,a));
+  while(L>1e-9){const st=Math.min(rem,L),q=va(a,vm(dir,st));if(on)cur.push(q);L-=st;rem-=st;a=q;if(rem<=1e-9){if(on&&cur.length>1)out.push(cur);on=!on;rem=c;cur=[q]}}}
+ if(on&&cur.length>1)out.push(cur)}return out}
+const plen=ps=>ps.reduce((s,p)=>{for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s},0);
+const D=p=>'M'+p.map(([x,y])=>x.toFixed(3)+' '+y.toFixed(3)).join('L');
+
+/* ---------- units ---------- */
+const toU=mm=>S.unit==='in'?mm/25.4:mm,fromU=v=>S.unit==='in'?v*25.4:v;
+const fmt=mm=>{const v=toU(mm);return (S.unit==='in'?v.toFixed(3):v.toFixed(1)).replace(/\.?0+$/,'')||'0'};
+const fmtRule=mm=>S.unit==='in'?(mm/25.4).toFixed(1)+' in':(mm/1000).toFixed(2)+' m';
+const dimKeys=()=>['L','W','H'].filter((k,i)=>TPL[S.tpl].dims[i]);
+const dimsText=sep=>dimKeys().map(k=>fmt(S[k])).join(sep);
+
+/* ---------- controls ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function field(k,l,ty){const v=S[k];
+ if(ty==='bool')return `<label class="chk"><input type="checkbox" data-k="${k}"${v?' checked':''}> ${l}</label>`;
+ if(ty==='sel')return `<div class="f"><label for="f-${k}">${l}</label><select id="f-${k}" data-k="${k}">${PM[k].o.map(([o,t])=>`<option value="${o}"${String(v)===o?' selected':''}>${t}</option>`).join('')}</select></div>`;
+ return `<div class="f"><label for="f-${k}">${l}</label><div class="in"><input id="f-${k}" data-k="${k}" data-ty="${ty}" type="number" inputmode="decimal" step="any"${k==='winY'?'':' min="0"'} value="${ty==='len'?fmt(v):+(+v).toFixed(2)}"><span>${ty==='pct'?'%':ty==='deg'?'°':ty==='num'?'':S.unit}</span></div></div>`}
+function renderControls(){const T=TPL[S.tpl];
+ $('#tname').textContent=TPL[S.tpl].name;$('#tdesc').textContent=DESC[S.tpl]||'';
+ $$('.seg button[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===S.unit));
+ let dh=['L','W','H'].map((k,i)=>T.dims[i]?field(k,T.dims[i],'len'):'').join(''),ch='';
+ for(const u of T.use){const[k,l]=Array.isArray(u)?u:[u,PM[u].l];const h=field(k,l,PM[k].ty);if(k==='t'||k==='inside')dh+=h;else ch+=h}
+ $('#fDims').innerHTML=dh;$('#fCons').innerHTML=ch;$('#consSec').hidden=!ch;
+ $('#presets').innerHTML=(PRESETS[S.tpl]||[]).map(([nm,v],i)=>{const d=/\d/.test(nm)?'':' · '+['L','W','H'].filter(k=>v[k]!=null).map(k=>fmt(v[k])).join('×');return `<button data-p="${i}">${nm}${d}</button>`}).join('');
+ $('#labels').checked=S.labels;renderEmbs();renderPerfs();$('#fFold').innerHTML=field('drot',PM.drot.l,'sel')+field('fold',PM.fold.l,'sel')+(S.fold==='perf'?field('perfLen',PM.perfLen.l,'len'):'');renderWins()}
+function renderPerfs(){const names=geo?geo.panels.map(q=>q.n):[];
+ $('#pfs').innerHTML=S.perfs.map((f,i)=>`<div class="win"><div class="row"><b>Perforation ${i+1}</b><button class="lnk" data-pdel="${i}">Remove</button></div>
+  <div class="f"><label for="p${i}p">Panel</label><select id="p${i}p" data-pf="${i}" data-f="panel">${names.map(n=>`<option${n===f.panel?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div class="f"><label for="p${i}d">Direction</label><select id="p${i}d" data-pf="${i}" data-f="dir"><option value="h"${f.dir!=='v'?' selected':''}>Horizontal (across)</option><option value="v"${f.dir==='v'?' selected':''}>Vertical (down)</option></select></div>
+  <div class="f"><label for="p${i}pos">${f.dir==='v'?'Offset right of center':'Offset below center'}</label><div class="in"><input id="p${i}pos" data-pf="${i}" data-f="pos" type="number" inputmode="decimal" step="any" value="${fmt(+f.pos||0)}"><span>${S.unit}</span></div></div></div>`).join('');
+ $('#perfHint').hidden=S.perfs.length>0}
+function renderEmbs(){const names=geo?geo.panels.map(q=>q.n):[];
+ const num=(i,f,l)=>`<div class="f"><label for="e${i}${f}">${l}</label><div class="in"><input id="e${i}${f}" data-e="${i}" data-f="${f}" type="number" inputmode="decimal" step="any" value="${fmt(+S.emb[i][f]||0)}"><span>${S.unit}</span></div></div>`;
+ $('#embs').innerHTML=S.emb.map((e,i)=>`<div class="win"><div class="row"><b>${e.kind==='deboss'?'Deboss':'Emboss'} ${i+1}</b><button class="lnk" data-edel="${i}">Remove</button></div>
+  <div class="f"><label for="e${i}k">Type</label><select id="e${i}k" data-e="${i}" data-f="kind"><option value="emboss"${e.kind!=='deboss'?' selected':''}>Emboss (raised)</option><option value="deboss"${e.kind==='deboss'?' selected':''}>Deboss (recessed)</option></select></div>
+  <div class="f"><label for="e${i}p">Panel</label><select id="e${i}p" data-e="${i}" data-f="panel">${names.map(n=>`<option${n===e.panel?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div class="f"><label for="e${i}s">Design</label><select id="e${i}s" data-e="${i}" data-f="shape">${[['logo','Logo (SVG upload)'],['rect','Rectangle'],['rounded','Rounded rectangle'],['oval','Oval'],['circle','Circle']].map(([v,t])=>`<option value="${v}"${e.shape===v?' selected':''}>${t}</option>`).join('')}</select></div>
+  ${e.shape==='logo'?`<div class="f"><label for="e${i}f">Logo file</label><label class="btn sm up">${e.logo?'Replace SVG':'Choose SVG'}<input id="e${i}f" type="file" accept=".svg,image/svg+xml" data-efile="${i}" hidden></label></div><p class="hint">${e.logo?esc(e.fname||'Logo loaded')+' · '+e.logo.length+' outlines':'Upload a vector logo (.svg). Outlined text works best.'}</p>`:''}
+  ${num(i,'w',e.shape==='logo'?'Max width':'Width')}${num(i,'h',e.shape==='logo'?'Max height':'Height')}${num(i,'dx','Offset right')}${num(i,'dy','Offset down')}</div>`).join('');
+ $('#embHint').hidden=S.emb.length>0}
+function renderWins(){const names=geo?geo.panels.map(q=>q.n):[];
+ const num=(i,f,l)=>`<div class="f"><label for="w${i}${f}">${l}</label><div class="in"><input id="w${i}${f}" data-w="${i}" data-f="${f}" type="number" inputmode="decimal" step="any" value="${fmt(+S.windows[i][f]||0)}"><span>${S.unit}</span></div></div>`;
+ $('#wins').innerHTML=S.windows.map((w,i)=>`<div class="win"><div class="row"><b>Window ${i+1}</b><button class="lnk" data-del="${i}">Remove</button></div>
+  <div class="f"><label for="w${i}p">Panel</label><select id="w${i}p" data-w="${i}" data-f="panel">${names.map(n=>`<option${n===w.panel?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div class="f"><label for="w${i}s">Shape</label><select id="w${i}s" data-w="${i}" data-f="shape">${[['rect','Rectangle'],['rounded','Rounded rectangle'],['oval','Oval / circle']].map(([v,t])=>`<option value="${v}"${w.shape===v?' selected':''}>${t}</option>`).join('')}</select></div>
+  ${num(i,'w','Width')}${num(i,'h','Height')}${num(i,'dx','Offset right')}${num(i,'dy','Offset down')}${w.shape==='rounded'?num(i,'r','Corner radius'):''}</div>`).join('');
+ $('#winHint').hidden=S.windows.length>0}
+
+/* ---------- stage ---------- */
+const stage=$('#stage'),svg=$('#svg');let geo=null,vb={x:0,y:0,w:100,h:100};
+function labelsSVG(o){return o.labels.map(l=>`<text x="${l.x.toFixed(2)}" y="${l.y.toFixed(2)}" font-size="${l.s.toFixed(2)}"${l.r?` transform="rotate(${l.r} ${l.x.toFixed(2)} ${l.y.toFixed(2)})"`:''}>${esc(l.t)}</text>`).join('')}
+const paths=(ps,z='')=>ps.map(p=>`<path d="${D(p)}${z}"/>`).join('');
+function draw(){if(view==='layout'){drawLayout();return}
+ svg.innerHTML=`<defs><pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><path class="gl" d="M10 0H0V10"/></pattern></defs>
+ <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>
+ <g class="glue">${paths(geo.glue,'Z')}</g><g class="wfill">${paths(geo.win,'Z')}</g>
+ <g class="lbl">${S.labels?labelsSVG(geo):''}</g>
+ <g class="crease" id="gC">${paths(geo.crease)}</g><g class="perf" id="gP">${paths(geo.perf)}</g><g class="perf" id="gF">${paths(geo.fperf)}</g><g class="cut" id="gK">${paths(geo.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${geo.emb.map(D).join('')}"/></g><g id="hits">${geo.sel.map((q,k)=>`<path class="hit${drag&&drag.k===k?' on':''}" data-sel="${k}" d="${D(q.pts)}Z"><title>${esc(q.lab)} · drag to move</title></path>`).join('')}</g>`;
+ setVB()}
+function setVB(){const r=stage.getBoundingClientRect();if(!r.width)return;const k=r.width/vb.w;
+ svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+ const gK=$('#gK'),gC=$('#gC'),gP=$('#gP'),gl=svg.querySelector('.gl');
+ if(gK)gK.setAttribute('stroke-width',1.6/k);if(gC){gC.setAttribute('stroke-width',1.4/k);gC.setAttribute('stroke-dasharray',`${6/k} ${4/k}`)}
+ if(gP){gP.setAttribute('stroke-width',1.8/k);gP.setAttribute('stroke-dasharray',`${2/k} ${3/k}`)}const gF=$('#gF');if(gF)gF.setAttribute('stroke-width',1.6/k);const gE=$('#gE');if(gE)gE.setAttribute('stroke-width',1.2/k);const gH=$('#hits');if(gH){gH.setAttribute('stroke-width',2/k);gH.setAttribute('stroke-dasharray',`${5/k} ${3/k}`)}if(gl)gl.setAttribute('stroke-width',1/k)}
+function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+20,y0:-14}:{w:geo.w,h:geo.h,y0:0};
+ let w=E.w*1.1,h=E.h*1.1+0.0001;const ar=r.width/r.height;if(w/h<ar)w=h*ar;else h=w/ar;
+ vb={x:E.w/2-w/2,y:E.y0+E.h/2-h/2,w,h};setVB()}
+function zoomAt(ux,uy,f){vb.x=ux-(ux-vb.x)*f;vb.y=uy-(uy-vb.y)*f;vb.w*=f;vb.h*=f;setVB()}
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
+ zoomAt(vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h,Math.exp(e.deltaY*0.0015))},{passive:false});
+let pan=null,drag=null,view='design';
+const r5=v=>Math.round(v*2)/2;
+function selTarget(q){return q.t==='w'?S.windows[q.i]:q.t==='e'?S.emb[q.i]:q.t==='p'?S.perfs[q.i]:S}
+function syncDragInputs(q){const set=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el)el.value=fmt(v)};
+ if(q.t==='w'){set(`#w${q.i}dx`,S.windows[q.i].dx);set(`#w${q.i}dy`,S.windows[q.i].dy)}
+ else if(q.t==='e'){set(`#e${q.i}dx`,S.emb[q.i].dx);set(`#e${q.i}dy`,S.emb[q.i].dy)}
+ else if(q.t==='p')set(`#p${q.i}pos`,S.perfs[q.i].pos);else set('#f-winY',S.winY)}
+function tipText(q){const t=selTarget(q);if(q.t==='p')return `${q.lab} · ${fmt(t.pos)} ${S.unit} from center`;if(q.t==='cw')return `Front window · ${fmt(t.winY)} ${S.unit} down`;return `${q.lab} · ${fmt(t.dx)} right, ${fmt(t.dy)} down (${S.unit})`}
+stage.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-sel]');if(h&&geo.sel[+h.dataset.sel]){const k=+h.dataset.sel,q=geo.sel[k],t=selTarget(q);
+  drag={k,q,x0:e.clientX,y0:e.clientY,b:q.t==='p'?{pos:+t.pos||0}:q.t==='cw'?{winY:+t.winY||0}:{dx:+t.dx||0,dy:+t.dy||0}};stage.setPointerCapture(e.pointerId);e.preventDefault();
+  let tip=$('#dtip');if(!tip){tip=document.createElement('div');tip.id='dtip';tip.className='dtip';stage.appendChild(tip)}tip.textContent=tipText(q);return}
+ if(e.target.closest('button'))return;pan={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{if(drag){const r=stage.getBoundingClientRect();let mx=(e.clientX-drag.x0)*vb.w/r.width,my=(e.clientY-drag.y0)*vb.h/r.height;
+  if(e.shiftKey){if(Math.abs(mx)>Math.abs(my))my=0;else mx=0}[mx,my]=unrot(mx,my);const q=drag.q,t=selTarget(q);
+  if(q.t==='p'){const pf=S.perfs[q.i];pf.pos=r5(drag.b.pos+(pf.dir==='v'?mx:my))}else if(q.t==='cw')S.winY=r5(drag.b.winY+my);else{t.dx=r5(drag.b.dx+mx);t.dy=r5(drag.b.dy+my)}
+  geo=gen(S);draw();syncDragInputs(q);const tip=$('#dtip');if(tip)tip.textContent=tipText(q);return}
+ if(!pan)return;const r=stage.getBoundingClientRect();vb.x-=(e.clientX-pan.x)*vb.w/r.width;vb.y-=(e.clientY-pan.y)*vb.h/r.height;pan={x:e.clientX,y:e.clientY};setVB()});
+const endPan=()=>{if(drag){drag=null;const tip=$('#dtip');if(tip)tip.remove();update(false);return}pan=null;stage.classList.remove('drag')};stage.addEventListener('pointerup',endPan);stage.addEventListener('pointercancel',endPan);
+const rotBy=d=>{S.drot=String(((+S.drot||0)+d+360)%360);const el=$('#f-drot');if(el)el.value=S.drot;update();toast(S.drot==='0'?'Design back to 0°':'Design rotated '+S.drot+'°')};
+$('#rl').onclick=()=>rotBy(-90);$('#rr').onclick=()=>rotBy(90);
+$('#zi').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.8);$('#zo').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.25);$('#zf').onclick=fit;
+const ro=new ResizeObserver(fit);ro.observe(stage);
+
+
+/* ---------- sheet layout (ported from DieLayout: machine rules, imposition, marks, exports) ---------- */
+const MACH={
+ dsm1000:{name:'Duplo DSM-1000 platen die cutter',minW:279,minH:279,maxW:530,maxH:750,defW:508,defH:711.2,cutW:494,cutH:710,rule:5000,speed:3100,marks:'dsm',alignX:'right',
+  modes:{diecut:{lab:'Die-cut only',min:{lead:10,trail:10,left:10,right:23,gx:0,gy:0},def:{lead:10,trail:10,left:10,right:33,gx:3,gy:3}},
+   sep:{lab:'Die-cut + waste separation',min:{lead:50,trail:50,left:35,right:35,gx:20,gy:50},def:{lead:50,trail:50,left:35,right:35,gx:20,gy:50}}},
+  note:'Rules from the DSM-1000 spec sheet and instruction manual (Rev.2609). Strip marks sit 12 mm in from the non-operator (right) edge; total blade length 5000 mm or less.'},
+ ud310:{name:'Duplo UD-310 rotary die cutter',minW:210,minH:297,maxW:389.9,maxH:519.9,defW:330.2,defH:482.6,cutW:355.6,cutH:508,speed:4000,marks:'ud310',alignX:'center',
+  modes:{diecut:{lab:'Die-cut',min:{lead:10,trail:10,left:10,right:10,gx:10,gy:6},def:{lead:25,trail:10,left:10,right:10,gx:10,gy:10}}},
+  note:'Rules from the UD-310 prepress and die line guide. With the X/Y marks the first cut must be at least 25 mm from the lead edge; max die plate 14 × 20 in.'},
+ dpc600:{name:'Duplo DPC-600 PKG digital die cutter',pending:true,defW:508,defH:711.2,marks:'dots4',alignX:'center',
+  modes:{diecut:{lab:'Digital cut',min:{lead:0,trail:0,left:0,right:0,gx:0,gy:0},def:{lead:25,trail:50,left:25,right:25,gx:6,gy:6}}},
+  note:'Registration: four 3.2 mm dots, 20 mm in from the sides, 20 mm from the lead edge and 45.4 mm from the trail edge (from the Duplo Pocket Folder sample). Sheet limits, margins and speed still to come.'},
+ generic:{name:'Generic die cutter',marks:'target',alignX:'center',defW:330.2,defH:482.6,
+  modes:{diecut:{lab:'Die-cut',min:{lead:0,trail:0,left:0,right:0,gx:0,gy:0},def:{lead:15,trail:10,left:8,right:8,gx:6,gy:6}}},note:'Target marks 5 mm in from each corner. Use for machines without a profile yet.'}};
+const LSHEETS=[['20 × 28 in',508,711.2],['20 × 26 in',508,660.4],['19 × 25 in',482.6,635],['B2 500 × 707 mm',500,707],['530 × 750 mm (DSM-1000 max)',530,750],['A2 420 × 594 mm',420,594],['14.33 × 20.5 in',364,520.7],['13 × 20 in',330.2,508],['13 × 19 in',330.2,482.6],['12 × 18 in',304.8,457.2],['SRA3 320 × 450 mm',320,450],['11 × 17 in',279.4,431.8]];
+const LDEF=()=>{const M=MACH.dsm1000,d=M.modes.diecut.def;return{machine:'dsm1000',mode:'diecut',sheetW:M.defW,sheetH:M.defH,rot:'auto',cols:0,rows:0,gx:d.gx,gy:d.gy,m:{lead:d.lead,trail:d.trail,left:d.left,right:d.right},alignX:M.alignX,alignY:'center',qty:0,proof:false}};
+if(!S.lay||!MACH[S.lay.machine])S.lay=LDEF();
+let art=null;
+function applyMachine(id,mode){const M=MACH[id],L=S.lay;L.machine=id;L.mode=M.modes[mode]?mode:'diecut';const d=M.modes[L.mode].def;L.gx=d.gx;L.gy=d.gy;L.m={lead:d.lead,trail:d.trail,left:d.left,right:d.right};L.alignX=M.alignX;if(mode===undefined){L.sheetW=M.defW;L.sheetH=M.defH}L.cols=0;L.rows=0}
+function dsmMarks(W,H,t){const P=[],pb=[],inset=12,X0=W-inset-t,rect=(x,y,w,h)=>P.push({k:'fr',x,y,w,h});
+ rect(X0,12,t,20);const cf1=H-10,cf0=cf1-t;if(H-10-t<198)pb.push('Sheet is too short for the DSM-1000 feed-direction mark (needs 198 mm from the lead edge).');rect(W-inset-16,cf0,16,t);
+ const zones=[[231,251],[363,383],[439,459],[470,490],[647,667]],len=30,maxEnd=cf0-30-2,ok=v=>v>=195&&v+len<=maxEnd&&!zones.some(([a,b])=>v<b&&v+len>a);let s0=null;for(let c=Math.floor(maxEnd-len);c>=195;c--)if(ok(c)){s0=c;break}
+ if(s0==null)pb.push('No valid position for the DSM-1000 moving-side mark on this sheet length.');else rect(X0,s0,t,len);
+ return{prims:P,problems:pb,desc:`DSM-1000 strip marks ${t} mm wide, 12 mm in from the right (non-operator) edge: fixed mark 12–32 mm from lead${s0!=null?`, moving mark ${s0}–${s0+len} mm`:''}, feed mark 10 mm from trail.`}}
+function markPrims(M,W,H){if(M.marks==='dsm')return dsmMarks(W,H,3);
+ if(M.marks==='ud310'){const P=[{k:'fr',x:W/2-50,y:5,w:100,h:3},{k:'fr',x:W/2-100-1.5,y:5,w:3,h:20}];return{prims:P,problems:[],desc:'UD-310 X/Y marks: 100 × 3 mm Y bar centered 5 mm from lead, 3 × 20 mm X mark 100 mm left of center (face up).'}}
+ if(M.marks==='dots4'){const r=1.6;return{prims:[[20,20],[W-20,20],[20,H-45.4],[W-20,H-45.4]].map(([x,y])=>({k:'fc',x,y,r})),problems:[],desc:'Four 3.2 mm registration dots: 20 mm from the sides, 20 mm from the lead edge and 45.4 mm from the trail edge.'}}
+ const P=[];for(const[x,y]of[[7.5,7.5],[W-7.5,7.5],[7.5,H-7.5],[W-7.5,H-7.5]])P.push({k:'sc',x,y,r:1.55,w:0.18},{k:'ln',a:[x-2.5,y],b:[x+2.5,y],w:0.18},{k:'ln',a:[x,y-2.5],b:[x,y+2.5],w:0.18});
+ return{prims:P,problems:[],desc:'Target marks 5 mm in from each sheet corner.'}}
+function computeLayout(){const L=S.lay,M=MACH[L.machine],md=M.modes[L.mode]||M.modes.diecut,W=L.sheetW,H=L.sheetH,m=L.m,iw=geo.w,ih=geo.h;
+ const aw=W-m.left-m.right,ah=H-m.lead-m.trail,limW=M.cutW?Math.min(aw,M.cutW):aw,limH=M.cutH?Math.min(ah,M.cutH):ah;
+ const fitN=(a,s,g)=>s>0?Math.max(0,Math.floor((a+g+1e-6)/(s+g))):0;
+ const tryR=rot=>{const w=rot?ih:iw,h=rot?iw:ih,fc=fitN(limW,w,L.gx),fr=fitN(limH,h,L.gy),c=L.cols>0?L.cols:fc,r=L.rows>0?L.rows:fr;return{rot,w,h,c,r,fc,fr,n:c*r}};
+ const pick=L.rot==='auto'?[tryR(0),tryR(90)].reduce((a,b)=>b.n>a.n?b:a):tryR(+L.rot);
+ const bw=pick.c*pick.w+Math.max(0,pick.c-1)*L.gx,bh=pick.r*pick.h+Math.max(0,pick.r-1)*L.gy;
+ const bx=L.alignX==='left'?m.left:L.alignX==='right'?W-m.right-bw:m.left+(aw-bw)/2,by=L.alignY==='lead'?m.lead:L.alignY==='trail'?H-m.trail-bh:m.lead+(ah-bh)/2;
+ const cells=[];for(let r=0;r<pick.r;r++)for(let c=0;c<pick.c;c++)cells.push({x:bx+c*(pick.w+L.gx),y:by+r*(pick.h+L.gy)});
+ const tf=(cell)=>pick.rot?([x,y])=>[cell.x+(ih-y),cell.y+x]:([x,y])=>[cell.x+x,cell.y+y];
+ const T={cut:geo.cut,crease:geo.crease,perf:[...geo.perf,...geo.fperf],emboss:geo.emb.filter(q=>q.kind!=='deboss'),deboss:geo.emb.filter(q=>q.kind==='deboss')},placed={};
+ for(const k in T)placed[k]=cells.flatMap(cell=>{const f=tf(cell);return T[k].map(p=>p.map(f))});
+ const mk=markPrims(M,W,H),rule={};for(const k in placed)rule[k]=plen(placed[k]);const totalRule=Object.values(rule).reduce((a,b)=>a+b,0);
+ const chk=[];const e=t=>chk.push(['e',t]),w=t=>chk.push(['w',t]),ok=t=>chk.push(['o',t]),info=t=>chk.push(['i',t]);
+ if(M.pending)info('DPC-600 PKG profile is a placeholder: registration dots from your sample file; sheet limits and margins to come.');
+ if(pick.n===0)e('The design does not fit on this sheet inside the margins'+(M.cutW?' and cutting area':'')+'.');
+ if(M.minW&&(W<M.minW-0.5||H<M.minH-0.5))e(`Sheet is smaller than the ${M.name.split(' ').slice(0,2).join(' ')} minimum (${fmt(M.minW)} × ${fmt(M.minH)} ${S.unit}).`);
+ if(M.maxW&&(W>M.maxW+0.5||H>M.maxH+0.5))e(`Sheet is larger than the machine maximum (${fmt(M.maxW)} × ${fmt(M.maxH)} ${S.unit}).`);
+ for(const[k,lab]of[['lead','Lead'],['trail','Trail'],['left','Left'],['right','Right']])if(m[k]<md.min[k]-0.01)e(`${lab} margin is below the ${fmt(md.min[k])} ${S.unit} minimum for this machine.`);
+ if(L.gx<md.min.gx-0.01||L.gy<md.min.gy-0.01)e(`Gutters must be at least ${fmt(md.min.gx)} across and ${fmt(md.min.gy)} ${S.unit} along the feed.`);
+ if(L.cols>pick.fc||L.rows>pick.fr)e('The across/down count you set does not fit; positions run past the margins.');
+ if(M.cutW&&(bw>M.cutW+0.5||bh>M.cutH+0.5))e(`Layout block exceeds the max cutting area (${fmt(M.cutW)} × ${fmt(M.cutH)} ${S.unit}).`);
+ if(M.rule&&totalRule>M.rule)e(`Total blade length ${Math.round(totalRule)} mm is over the ${M.rule} mm limit for this die. Use fewer positions.`);
+ if(M.marks==='ud310'&&m.lead<25)w('With UD-310 X/Y marks the first cut must be at least 25 mm from the lead edge.');
+ if(M.marks==='dpc600'||M.marks==='dots4'){if(by<25||by+bh>H-50||bx<24||bx+bw>W-24)w('Die lines come close to the registration dots; keep about 4 mm clear around each dot.')}
+ mk.problems.forEach(e);
+ if(!chk.some(c=>c[0]==='e')&&pick.n>0)ok(`${pick.n} up fits the ${M.name.replace(/ (platen|rotary|digital) die cutter/,'')} rules${M.rule?` · blade length ${Math.round(totalRule)} of ${M.rule} mm`:''}.`);
+ const sheets=L.qty>0&&pick.n?Math.ceil(L.qty/pick.n):0;
+ return{L,M,W,H,pick,cells,placed,mk,rule,totalRule,chk,block:[bx,by,bw,bh],sheets,run:sheets&&M.speed?sheets/M.speed:0,aw,ah}}
+let LY=null;
+function drawLayout(){LY=computeLayout();const{W,H,L,M,block,placed,mk}=LY,m=L.m;
+ const cutA=M.cutW?`<rect class="lguide" x="${(block[0]+block[2]/2-M.cutW/2).toFixed(2)}" y="${(L.m.lead).toFixed(2)}" width="${M.cutW}" height="${Math.min(M.cutH,H-m.lead)}" opacity=".5"/>`:'';
+ const mp=mk.prims.map(q=>q.k==='fr'?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`:q.k==='fc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}"/>`:q.k==='sc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`:`<path d="M${q.a}L${q.b}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`).join('');
+ svg.innerHTML=`<defs><pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><path class="gl" d="M10 0H0V10"/></pattern></defs>
+ <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>
+ <rect class="sheetbg" x="0" y="0" width="${W}" height="${H}" vector-effect="non-scaling-stroke"/>
+ <rect class="lguide" id="gG" x="${m.left}" y="${m.lead}" width="${Math.max(0,W-m.left-m.right)}" height="${Math.max(0,H-m.lead-m.trail)}" vector-effect="non-scaling-stroke"/>
+ <rect class="lblock" x="${block[0]}" y="${block[1]}" width="${block[2]}" height="${block[3]}"/>
+ <g class="crease" id="gC">${paths(placed.crease)}</g><g class="perf" id="gP">${paths(placed.perf)}</g><g class="cut" id="gK">${paths(placed.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${[...placed.emboss,...placed.deboss].map(D).join('')}"/></g>
+ <g class="marks">${mp}</g>
+ <text x="${W/2}" y="-6" font-size="${Math.max(6,W/60)}" text-anchor="middle" fill="currentColor" style="fill:var(--mute)">Lead edge (feed ↓)</text>`;
+ setVB();layChips();layChecks()}
+function layChips(){const{pick,W,H,L,sheets,run,totalRule}=LY;
+ $('#chips').innerHTML=`<span class="chip">Up <b>${pick.n}</b></span><span class="chip">Layout <b>${pick.c} × ${pick.r}${pick.rot?' · 90°':''}</b></span><span class="chip">Sheet <b>${fmt(W)} × ${fmt(H)} ${S.unit}</b></span><span class="chip">Rule / sheet <b>${fmtRule(totalRule)}</b></span>${sheets?`<span class="chip">Sheets <b>${sheets.toLocaleString()}</b></span>`:''}${run?`<span class="chip">Run <b>${run<1?Math.round(run*60)+' min':run.toFixed(1)+' h'}</b></span>`:''}`}
+function layChecks(){$('#lChecks').innerHTML=`<ul class="chk2">${LY.chk.map(([t,x])=>`<li class="${t}">${esc(x)}</li>`).join('')}</ul>`}
+/* ---------- 3D finished-product renderer ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prj=(p,ya,pi)=>{const ca=Math.cos(ya),sa=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi),x1=p[0]*ca-p[1]*sa,y1=p[0]*sa+p[1]*ca;return[x1,-(p[2]*cp+y1*sp),y1*cp-p[2]*sp]};
+const nrm3=ps=>{let x=0,y=0,z=0;for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];x+=(a[1]-b[1])*(a[2]+b[2]);y+=(a[2]-b[2])*(a[0]+b[0]);z+=(a[0]-b[0])*(a[1]+b[1])}const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
+const LIGHT=(()=>{const v=[-0.45,-0.6,0.75],l=Math.hypot(...v);return v.map(a=>a/l)})();
+let GID=0;
+const grp=F=>{const id=++GID,ps=F.flatMap(f=>f.pts),c=[0,1,2].map(k=>ps.reduce((s,q)=>s+q[k],0)/(ps.length||1));F.forEach(f=>{f.g=id;f.c=c});return F};
+function render3(F,ya,pi){if(!F.length)return'';const G={};
+ for(const f of F){const g=f.g||0,pr=f.pts.map(q=>prj(q,ya,pi)),d=pr.reduce((s,q)=>s+q[2],0)/pr.length;let n=nrm3(f.pts);
+  const fc=[0,1,2].map(k=>f.pts.reduce((s,q)=>s+q[k],0)/f.pts.length),oc=f.c||fc;if(V3d(n,V3s(fc,oc))<0)n=n.map(v=>-v);
+  const nd=prj(n,ya,pi)[2],back=nd>1e-6,li=Math.abs(V3d(n,LIGHT)),hole=f.tone==='hole',tone=(typeof f.tone==='number'?f.tone:0)+(back?-0.45:0),l=hole?28:Math.max(30,Math.min(96,58+34*li+tone*14));
+  const fill=hole?`hsl(30 8% ${l}%)`:`hsl(36 ${back?22:28}% ${l}%)`;(G[g]||(G[g]={d:0,n:0,it:[],c:oc})).it.push({pr,d,fill,soft:f.soft,back});}
+ const groups=Object.values(G);groups.forEach(g=>{g.d=prj(g.c,ya,pi)[2]});groups.sort((a,b)=>b.d-a.d);
+ const it=groups.flatMap(g=>[...g.it.filter(q=>q.back).sort((a,b)=>b.d-a.d),...g.it.filter(q=>!q.back).sort((a,b)=>b.d-a.d)]);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of it)for(const[x,y]of q.pr){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const pad=Math.max(x1-x0,y1-y0)*0.08;
+ return `<svg viewBox="${(x0-pad).toFixed(1)} ${(y0-pad).toFixed(1)} ${(x1-x0+2*pad).toFixed(1)} ${(y1-y0+2*pad).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${it.map(q=>`<polygon points="${q.pr.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ')}" fill="${q.fill}" stroke="${q.soft?q.fill:'hsl(30 18% 38%)'}" stroke-width="${q.soft?0.6:0.9}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`}
+function boxM(L,W,H,o={}){const z0=o.z0||0,x=L/2,y=W/2,z1=z0+H,dx=o.dx||0,v=[[-x,-y,z0],[x,-y,z0],[x,y,z0],[-x,y,z0],[-x,-y,z1],[x,-y,z1],[x,y,z1],[-x,y,z1]].map(q=>[q[0]+dx,q[1],q[2]]),F=[];
+ if(!o.noBottom)F.push({pts:[v[0],v[1],v[2],v[3]]});if(!o.open)F.push({pts:[v[4],v[5],v[6],v[7]],tone:o.topTone||0});
+ if(!o.noEnds)F.push({pts:[v[0],v[3],v[7],v[4]]},{pts:[v[1],v[2],v[6],v[5]]});F.push({pts:[v[0],v[1],v[5],v[4]]},{pts:[v[3],v[2],v[6],v[7]]});const id=++GID,c=[dx,0,z0+H/2];F.forEach(f=>{f.g=id;f.c=c});return F}
+function extM(poly,z0,H,o={}){const c=cen(poly),P=poly.map(q=>vs(q,c)),tp=(o.top||poly).map(q=>vs(q,c)),hv=o.hv||P.map(()=>H),n=P.length,F=[];
+ if(!o.noBottom)F.push({pts:P.map(([x,y])=>[x,y,z0])});if(!o.open)F.push({pts:tp.map(([x,y],i)=>[x,y,z0+hv[i]]),tone:o.topTone||0});
+ for(let i=0;i<n;i++){const j=(i+1)%n;F.push({pts:[[P[i][0],P[i][1],z0],[P[j][0],P[j][1],z0],[tp[j][0],tp[j][1],z0+hv[j]],[tp[i][0],tp[i][1],z0+hv[i]]],soft:o.soft})}const id=++GID,oc=[0,0,z0+(o.hv?Math.max(...hv):H)/2];F.forEach(f=>{f.g=id;f.c=oc});return F}
+const circ=(r,n=48)=>[...Array(n).keys()].map(i=>[r*Math.cos(2*PI*i/n),r*Math.sin(2*PI*i/n)]);
+function flatM(o,z=0){const cl=o.cut.filter(p=>p.length>3&&vl(vs(p[0],p[p.length-1]))<0.5);if(!cl.length)return[];
+ const ar=p=>Math.abs(area(p)),main=cl.reduce((a,b)=>ar(b)>ar(a)?b:a),F=[{pts:main.map(([x,y])=>[x-o.w/2,0,o.h-y])}];
+ cl.filter(p=>p!==main).forEach(p=>F.push({pts:p.map(([x,y])=>[x-o.w/2,-0.4,o.h-y]),tone:'hole'}));return F}
+function model(src){const F=model0(src);const loose=F.filter(f=>!f.g);if(loose.length)grp(loose);return F}
+function model0(src){const p=san(src),T=TPL[p.tpl],K=T.kind,L=p.L,W=T.dims[1]?p.W:p.L,H=p.H;
+ switch(K){
+  case 'tube':{if(T.d3==='sleeve')return boxM(L,W,H,{open:true,noBottom:true});const F=boxM(L,W,H);
+   if(T.gable){const x=L/2,y=W/2,r=W/2,f=p.fin;F.push({pts:[[-x,-y,H],[x,-y,H],[x,0,H+r],[-x,0,H+r]]},{pts:[[-x,y,H],[x,y,H],[x,0,H+r],[-x,0,H+r]]},{pts:[[-x,-y,H],[-x,y,H],[-x,0,H+r]]},{pts:[[x,-y,H],[x,y,H],[x,0,H+r]]},{pts:[[-x,0,H+r],[x,0,H+r],[x,0,H+r+f],[-x,0,H+r+f]],tone:-0.3})}return F}
+  case 'mailer':case 'flatmailer':return boxM(L,W,H);
+  case 'tray':case 'bag':return boxM(L,W,H,{open:true});
+  case 'match':{const t=p.t+1;return[...boxM(L,W,H,{open:true,dx:L*0.42}),...boxM(L,W+t*2,H+t*2,{noEnds:true,z0:-t})]}
+  case 'pillow':{const len=p.H,fw=p.L,s=Math.max(2,Math.min(p.W/2,fw*0.45)),F=[],nx=22,ny=12,pt=(i,j,sg)=>{const x=-len/2+len*i/nx,y=-fw/2+fw*j/ny,b=s*Math.sqrt(Math.max(0,1-(2*x/len)**2));return[x,y,sg*b*(1-(2*y/fw)**2)+s]};
+   for(const sg of[1,-1])for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)F.push({pts:[pt(i,j,sg),pt(i+1,j,sg),pt(i+1,j+1,sg),pt(i,j+1,sg)],soft:true});return F}
+  case 'prism':{const poly=polyFor(T,p),open=T.d3==='open'||T.lid==='separate';
+   if(T.holes){const F=boxM(L,W,H);const r=p.rows,cn=p.cols,m=8,cw=(L-16)/cn,ch=(W-16)/r,d=Math.min(p.hole,cw-4,ch-4);
+    if(d>2)for(let i=0;i<r;i++)for(let j=0;j<cn;j++){const cx=-L/2+m+cw*(j+.5),cy=-W/2+m+ch*(i+.5),sh=p.hshape==='square'?[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[a*d/2,b*d/2]):circ(d/2,28);F.push({pts:sh.map(([a,b])=>[cx+a,cy+b,H+0.3]),tone:'hole'})}return F}
+   if(T.display){const R=[[-L/2,-W/2],[L/2,-W/2],[L/2,W/2],[-L/2,W/2]];return extM(R,0,H,{open:true,hv:[H,H,p.h2,p.h2]})}
+   if(T===TPL.nest){const e=H*Math.tan(p.flare*PI/180);return extM(poly,0,H,{open:true,top:offsetPoly(poly,e)})}
+   const F=extM(poly,0,H,{open});if(T.lid==='separate'){const lh=T===TPL.explode?p.lidH:p.lidH;F.push(...extM(offsetPoly(poly,p.t+1),H+Math.max(lh,H*0.35),lh,{noBottom:true,topTone:0.2}))}return F}
+  case 'shaped':{const ol=outline(T,p),F=extM(ol,0,H,{open:p.slid==='separate',soft:T.shape!=='star'});
+   if(p.slid==='separate'){const lh=Math.min(p.lidH,H);F.splice(0,F.length,...extM(ol,0,H-lh*0.8,{open:true,soft:T.shape!=='star'}),...extM(offsetPoly(ol,p.t+1),H-lh*0.8,lh*0.8+1,{noBottom:true,soft:T.shape!=='star',topTone:0.2}))}return F}
+  case 'hull':{let P=solidPts(T,p);const Fh=hull(P);if(T.solid==='platonic'){const f=Fh[0],e=V3l(V3s(P[f.v[1]],P[f.v[0]])),k=p.L/e;P=P.map(q=>q.map(v=>v*k))}
+   const z0=Math.min(...P.map(q=>q[2]));return Fh.map(f=>({pts:f.v.map(i=>[P[i][0],P[i][1],P[i][2]-z0])}))}
+  case 'cone':{const r1=p.L/2,r2=Math.min(p.W,p.L)/2,a=circ(r1),b=circ(r2),F=[{pts:a.map(([x,y])=>[x,y,0])}];if(r2>0.1)F.push({pts:b.map(([x,y])=>[x,y,H]),topTone:0});
+   for(let i=0;i<a.length;i++){const j=(i+1)%a.length;F.push({pts:[[a[i][0],a[i][1],0],[a[j][0],a[j][1],0],[b[j][0],b[j][1],H],[b[i][0],b[i][1],H]],soft:true})}return F}
+  case 'cyl':{const r=p.L/2,ta=Math.tan(Math.min(75,p.angle)*PI/180),a=circ(r),h=([x])=>H+r*ta*(1-x/r)/1,F=[{pts:a.map(([x,y])=>[x,y,0])},{pts:a.map(q=>[q[0],q[1],h(q)])}];
+   for(let i=0;i<a.length;i++){const j=(i+1)%a.length;F.push({pts:[[a[i][0],a[i][1],0],[a[j][0],a[j][1],0],[a[j][0],a[j][1],h(a[j])],[a[i][0],a[i][1],h(a[i])]],soft:true})}return F}
+  case 'sphere':{const R=p.L/2,F=[],nu=Math.max(8,p.gores*2),nv=14,pt=(u,v)=>{const th=2*PI*u/nu,ph=-PI/2+PI*v/nv;return[R*Math.cos(ph)*Math.cos(th),R*Math.cos(ph)*Math.sin(th),R+R*Math.sin(ph)]};
+   for(let u=0;u<nu;u++)for(let v=0;v<nv;v++)F.push({pts:[pt(u,v),pt(u+1,v),pt(u+1,v+1),pt(u,v+1)],soft:u%2===1});return F}
+  case 'tent':{const B=Math.min(p.W,H*1.9),h=Math.sqrt(Math.max(1,H*H-B*B/4)),x=L/2,y=B/2;return[{pts:[[-x,-y,0],[x,-y,0],[x,y,0],[-x,y,0]]},{pts:[[-x,-y,0],[x,-y,0],[x,0,h],[-x,0,h]],tone:0.2},{pts:[[-x,y,0],[x,y,0],[x,0,h],[-x,0,h]]},{pts:[[-x,-y,0],[-x,y,0],[-x,0,h]]},{pts:[[x,-y,0],[x,y,0],[x,0,h]]}]}
+  case 'dfolder':{const Lw=p.L,H=p.H,Hl=H+1.21,a=1.2,F=[],ty=H*Math.cos(a),tz=H*Math.sin(a),x=Lw/2;
+   F.push({pts:[[-x,0,0],[x,0,0],[x,-Hl,0],[-x,-Hl,0]],tone:0.1},{pts:[[-x,0,0],[x,0,0],[x,ty,tz],[-x,ty,tz]]});
+   const fd=p.flapD,b=0.5;F.push({pts:[[-x,ty,tz],[x,ty,tz],[x,ty+fd*Math.cos(b),tz-fd*Math.sin(b)],[-x+10,ty+fd*Math.cos(b),tz-fd*Math.sin(b)]],tone:-0.1});
+   const pw=p.pw,k=0.8,n=[0,-Math.sin(a),Math.cos(a)].map(v=>v*k);F.push({pts:[[-x+0.5,n[1],n[2]],[-x+pw,n[1],n[2]],[-x+pw,ty+n[1],tz+n[2]],[-x+0.5,ty+n[1],tz+n[2]]].map(q=>[q[0],q[1]-0.6*Math.sin(a),q[2]+0.6*Math.cos(a)]),tone:0.3});
+   return grp(F)}
+  case 'card':case 'cert':{const Wp=p.L,Hp=p.H,F=[];
+   if(K==='card'&&p.cfold==='flat')return flatM(gen({...src,windows:[],fold:'crease'}));
+   if(K==='card'&&p.cfold==='top'){const b=0.38,h=Hp*Math.cos(b),dy=Hp*Math.sin(b),x=Wp/2;F.push({pts:[[-x,0,h],[x,0,h],[x,-dy,0],[-x,-dy,0]]},{pts:[[-x,0,h],[x,0,h],[x,dy,0],[-x,dy,0]]});
+    if(p.cwin!=='none'){const o=gen({...src,windows:[],fold:'crease'}),w=o.win[0];if(w)F.push({pts:w.map(([X,Y])=>{const t=Math.min(1,Math.max(0,(Y-Hp)/Hp));return[X-x,-dy*t-0.6,h*(1-t)+0.2]}),tone:'hole'})}return grp(F)}
+   if(K==='card'&&p.cfold==='gate'){const x=Wp/2,th=0.9,dx=(Wp/2)*Math.cos(th),dy=-(Wp/2)*Math.sin(th);F.push({pts:[[-x,0,0],[x,0,0],[x,0,Hp],[-x,0,Hp]]},{pts:[[-x,0,0],[-x-dx,dy,0],[-x-dx,dy,Hp],[-x,0,Hp]]},{pts:[[x,0,0],[x+dx,dy,0],[x+dx,dy,Hp],[x,0,Hp]]});return grp(F)}
+   const a=K==='cert'?1.15:1.0,sx=Wp*Math.sin(a),sy=(K==='cert'?-1:1)*Wp*Math.cos(a);F.push({pts:[[0,0,0],[-sx,sy,0],[-sx,sy,Hp],[0,0,Hp]]},{pts:[[0,0,0],[sx,sy,0],[sx,sy,Hp],[0,0,Hp]]});
+   const d=[sx/Wp,sy/Wp],nn=K==='cert'?[-d[1],d[0]]:[d[1],-d[0]],nrm=nn[1]>0?[-nn[0],-nn[1]]:nn,map=(u,v,off)=>[d[0]*u+nrm[0]*off,d[1]*u+nrm[1]*off,v];
+   if(K==='cert'){const cw=Math.min(p.certW,Wp-6),ch=Math.min(p.certH,Hp-6),u0=(Wp-cw)/2,v0=(Hp-ch)/2;F.push({pts:[map(u0,v0,0.8),map(u0+cw,v0,0.8),map(u0+cw,v0+ch,0.8),map(u0,v0+ch,0.8)],tone:0.6})}
+   else if(p.cwin!=='none'){const o=gen({...src,windows:[],fold:'crease'}),w=o.win[0];if(w)F.push({pts:w.map(([X,Y])=>map(X-Wp,Hp-Y,0.6)),tone:'hole'})}
+   return grp(F)}
+  case 'folder':{const Wp=p.L,Hp=p.H,P=Math.min(p.pocket,Hp*0.85),a=1.15,sx=Wp*Math.sin(a),sy=-Wp*Math.cos(a),F=[],n=p.panels==='3'?3:2;
+   const pan=(x0,y0,x1,y1)=>F.push({pts:[[x0,y0,0],[x1,y1,0],[x1,y1,Hp],[x0,y0,Hp]]});pan(0,0,-sx,sy);pan(0,0,sx,sy);
+   const k=0.985,pk=(x1,y1)=>F.push({pts:[[x1*0.03,y1*0.03-1,0],[x1*k,y1*k-1,0],[x1*k,y1*k-1,P],[x1*0.03,y1*0.03-1,P*(p.pshape==='straight'?1:0.65)]],tone:0.25});
+   if(p.pockets!=='right'&&p.pockets!=='none')pk(-sx,sy);if(p.pockets!=='left'&&p.pockets!=='none')pk(sx,sy);return F}
+  case 'env':{const x=L/2,y=W/2,F=boxM(L,W,1.5),Fd=Math.min(p.H,W*0.95),fl=[];for(let i=0;i<=24;i++){const u=i/24,xx=-x+L*u,t=Math.abs(xx)/x;fl.push([xx,y-Fd*(1-Math.pow(t,2.4)),1.8])}F.push({pts:fl,tone:0.25});return F}
+  default:{const o=gen({...src,windows:[],fold:'crease'});return flatM(o)}}}
+let yaw3=-0.6,pit3=0.45,spin3=!RM,drag3=null,F3=null;
+const scene=$('#scene');
+function cube(){F3=model(S);draw3()}
+function draw3(){scene.innerHTML=render3(F3,yaw3,pit3)}
+scene.addEventListener('pointerdown',e=>{drag3={x:e.clientX,y:e.clientY};spin3=false;scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',e=>{if(!drag3)return;yaw3-=(e.clientX-drag3.x)*0.01;pit3=Math.max(-0.2,Math.min(1.45,pit3+(e.clientY-drag3.y)*0.01));drag3={x:e.clientX,y:e.clientY};draw3()});
+scene.addEventListener('pointerup',()=>drag3=null);scene.addEventListener('pointercancel',()=>drag3=null);
+const loop3=()=>{if(spin3&&!document.hidden&&!document.body.classList.contains('home')&&F3){yaw3+=0.006;draw3()}requestAnimationFrame(loop3)};requestAnimationFrame(loop3);
+
+/* ---------- specs ---------- */
+const SHEETS=[['12 × 18 in',304.8,457.2],['13 × 19 in',330.2,482.6],['SRA3 · 320 × 450 mm',320,450],['B2 · 500 × 707 mm',500,707],['20 × 28 in',508,711.2],['23 × 29 in',584.2,736.6],['B1 · 707 × 1000 mm',707,1000]];
+const ups=(w,h,SW,SH,m=10,g=3)=>{const f=(a,b)=>Math.max(0,Math.floor((SW-2*m+g)/(a+g)))*Math.max(0,Math.floor((SH-2*m+g)/(b+g)));return Math.max(f(w,h),f(h,w))};
+function specs(){const c=plen(geo.cut),k=plen(geo.crease),pf=plen(geo.perf)+plen(geo.fperf);
+ $('#chips').innerHTML=`<span class="chip">Flat <b>${fmt(geo.w)} × ${fmt(geo.h)} ${S.unit}</b></span><span class="chip">Cut <b>${fmtRule(c)}</b></span>${k?`<span class="chip">Crease <b>${fmtRule(k)}</b></span>`:''}${pf?`<span class="chip">Perf <b>${fmtRule(pf)}</b></span>`:''}${S.windows.length?`<span class="chip">Windows <b>${S.windows.length}</b></span>`:''}${S.emb.length?`<span class="chip">Emboss <b>${S.emb.length}</b></span>`:''}${+S.drot?`<span class="chip">Rotated <b>${S.drot}°</b></span>`:''}`;
+ const film=S.windows.map((w,i)=>`<tr><th>Window ${i+1} film patch</th><td class="n">${fmt((+w.w||0)+12)} × ${fmt((+w.h||0)+12)} ${S.unit}</td></tr>`).join('');
+ $('#spec').innerHTML=`<tr><th>Style</th><td class="n">${TPL[S.tpl].name}</td></tr><tr><th>Flat size</th><td class="n">${fmt(geo.w)} × ${fmt(geo.h)} ${S.unit}</td></tr><tr><th>Cut rule</th><td class="n">${fmtRule(c)}</td></tr><tr><th>Crease rule</th><td class="n">${fmtRule(k)}</td></tr>${pf?`<tr><th>Perf rule</th><td class="n">${fmtRule(pf)}</td></tr>`:''}<tr><th>Total rule</th><td class="n">${fmtRule(c+k+pf)}</td></tr>${film}`;
+ $('#yield').innerHTML=`<tr><th>Sheet</th><th class="n">Up per sheet</th></tr>`+SHEETS.map(([n,a,b])=>`<tr><td>${n}</td><td class="n">${ups(geo.w,geo.h,a,b)}</td></tr>`).join('')}
+function warn(){const T=TPL[S.tpl],w=[...geo.warn];
+ if(T.kind==='tube'&&T.use.includes('tuck')&&S.tuck>S.H*0.6)w.push('Tuck depth is more than 60% of the box height.');
+ if(T.kind==='tube'&&S.glue>S.W)w.push('Glue flap is wider than the side panel.');
+ if(T.kind==='tray'&&S.glue>S.W/2-1)w.push('Corner tabs are clipped to half the width.');
+ $('#warn').textContent=[...new Set(w)].join(' ')}
+
+function update(refit=true){geo=gen(S);draw();if(refit)fit();if(view!=='layout')specs();cube();warn();save()}
+
+/* ---------- events ---------- */
+function openTpl(k){if(!TPL[k])return;const fam=['rte','ste','seal'];if(k!==S.tpl){S.windows=[];S.emb=[];S.perfs=[];S.drot='0';if(!(fam.includes(k)&&fam.includes(S.tpl)))Object.assign(S,TPL[k].def)}S.tpl=k;
+ document.body.classList.remove('home');fitWins();renderControls();view='design';document.body.classList.remove('lay');$('#layPanel').hidden=true;$('#desPanel').hidden=false;$$('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==='design'));update();spin3=!RM;yaw3=-0.6;pit3=0.45;window.scrollTo(0,0)}
+function fitWins(){geo=gen(S);for(const w of S.windows){const q=geo.panels.find(z=>z.n===w.panel);if(!q)continue;
+ if(w.w>q.w-6||w.h>q.h-6||Math.abs(w.dx)>q.w/2||Math.abs(w.dy)>q.h/2){w.w=Math.round(q.w*0.5);w.h=Math.round(q.h*0.5);w.dx=0;w.dy=0}}
+ for(const f of S.perfs){const q=geo.panels.find(z=>z.n===f.panel);if(q&&Math.abs(f.pos)>(f.dir==='v'?q.w:q.h)/2)f.pos=0}
+ for(const w of S.emb){const q=geo.panels.find(z=>z.n===w.panel);if(!q)continue;if(w.w>q.w-6||w.h>q.h-6||Math.abs(w.dx)>q.w/2||Math.abs(w.dy)>q.h/2){w.w=Math.round(q.w*0.5);w.h=Math.round(q.h*0.3);w.dx=0;w.dy=0}}geo=gen(S)}
+const side=$('#side');
+side.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.pf!=null){const pf=S.perfs[+el.dataset.pf],f=el.dataset.f;if(!pf)return;
+  if(el.tagName==='SELECT'){pf[f]=el.value;update(false);if(f==='dir')renderPerfs();return}
+  const v=parseFloat(el.value);if(!isFinite(v))return;pf[f]=fromU(v);update(false);return}
+ if(el.dataset.e!=null){const em=S.emb[+el.dataset.e],f=el.dataset.f;if(!em)return;
+  if(el.tagName==='SELECT'){em[f]=el.value;update(false);if(f==='shape'||f==='kind')renderEmbs();return}
+  const v=parseFloat(el.value);if(!isFinite(v))return;if((f==='w'||f==='h')&&v<=0)return;em[f]=fromU(v);update(false);return}
+ if(el.dataset.w!=null){const w=S.windows[+el.dataset.w],f=el.dataset.f;if(!w)return;
+  if(el.tagName==='SELECT'){w[f]=el.value;update(false);if(f==='shape')renderWins();return}
+  const v=parseFloat(el.value);if(!isFinite(v))return;if((f==='w'||f==='h'||f==='r')&&v<0)return;w[f]=fromU(v);update(false);return}
+ const k=el.dataset.k;if(!k)return;
+ if(el.type==='checkbox'){S[k]=el.checked;update(k!=='labels');return}
+ if(el.tagName==='SELECT'){S[k]=el.value;update();if(k==='fold')renderControls();return}
+ const v=parseFloat(el.value);if(!isFinite(v)||(v<0&&k!=='winY'))return;S[k]=el.dataset.ty==='len'?fromU(v):v;update()});
+side.addEventListener('change',async e=>{const el=e.target;if(el.dataset.efile==null)return;const em=S.emb[+el.dataset.efile],f=el.files&&el.files[0];if(!em||!f)return;
+ try{if(f.size>3e6)throw new Error('That file is over 3 MB');const r=await parseSVG(await f.text());em.logo=r.logo;em.ar=r.ar;em.fname=f.name;em.shape='logo';update(false);renderEmbs();toast('Logo loaded')}
+ catch(err){toast(err.message||'Could not read that SVG')}});
+side.addEventListener('click',e=>{const pd=e.target.closest('[data-pdel]');if(pd){S.perfs.splice(+pd.dataset.pdel,1);update(false);renderPerfs();return}const ed=e.target.closest('[data-edel]');if(ed){S.emb.splice(+ed.dataset.edel,1);update(false);renderEmbs();return}const d=e.target.closest('[data-del]');if(d){S.windows.splice(+d.dataset.del,1);update(false);renderWins();return}
+ const p=e.target.closest('[data-p]');if(p){Object.assign(S,PRESETS[S.tpl][+p.dataset.p][1]);fitWins();renderControls();update()}});
+$('#labels').onchange=e=>{S.labels=e.target.checked;update(false)};
+$$('.seg button[data-u]').forEach(b=>b.onclick=()=>{S.unit=b.dataset.u;renderControls();if(view==='layout'){renderLayout();draw()}else specs();save()});
+$('#addPerf').onclick=()=>{const q=[...geo.panels].sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(!q)return;S.perfs.push({panel:q.n,dir:'h',pos:Math.round(q.h*0.3)});update(false);renderPerfs()};
+$('#addEmb').onclick=()=>{const q=[...geo.panels].sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(!q)return;const s=Math.min(q.w,q.h);
+ S.emb.push({panel:q.n,kind:'emboss',shape:'logo',w:Math.round(s*0.5),h:Math.round(s*0.3),dx:0,dy:0});update(false);renderEmbs()};
+$('#addWin').onclick=()=>{const q=[...geo.panels].sort((a,b)=>b.w*b.h-a.w*a.h)[0];if(!q)return;
+ const s=Math.min(q.w,q.h);S.windows.push({panel:q.n,shape:'rounded',w:Math.round(s*0.5),h:Math.round(Math.min(q.h*0.4,s*0.6)),dx:0,dy:0,r:3});update(false);renderWins()};
+
+/* ---------- exports ---------- */
+const base=()=>`${S.tpl}-${dimsText('x')}${S.unit}${+S.drot?'-rot'+S.drot:''}`;
+const info=()=>`Dieline Studio - ${TPL[S.tpl].name} - ${dimsText(' x ')} ${S.unit} - flat ${fmt(geo.w)} x ${fmt(geo.h)} ${S.unit} - CUT red, CREASE blue dashed, PERF green, EMBOSS magenta - scale 1:1`;
+function svgOut(o){const m=5,W=o.w+2*m,H=o.h+2*m;
+ return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(3)}mm" height="${H.toFixed(3)}mm" viewBox="${-m} ${-m} ${W.toFixed(3)} ${H.toFixed(3)}">
+<desc>${esc(info())}</desc>
+<g id="GLUE" fill="#F3D27A" fill-opacity="0.45" stroke="none">${paths(o.glue,'Z')}</g>
+${S.labels?`<g id="LABELS" font-family="Helvetica, Arial, sans-serif" fill="#8A8F98" text-anchor="middle" dominant-baseline="middle">${labelsSVG(o)}</g>`:''}
+<g id="CREASE" fill="none" stroke="#1F6FD1" stroke-width="0.25" stroke-dasharray="3 1.5">${paths(o.crease)}</g>
+${o.perf.length?`<g id="PERF" fill="none" stroke="#178A4A" stroke-width="0.25" stroke-dasharray="1 1">${paths(o.perf)}</g>`:''}
+${o.fperf.length?`<g id="FOLD_PERF" fill="none" stroke="#178A4A" stroke-width="0.25">${paths(o.fperf)}</g>`:''}
+<g id="CUT" fill="none" stroke="#E2231A" stroke-width="0.25" stroke-linejoin="round">${paths(o.cut)}</g>
+${o.emb.some(q=>q.kind!=='deboss')?`<g id="EMBOSS" fill="none" stroke="#B0168F" stroke-width="0.25">${paths(o.emb.filter(q=>q.kind!=='deboss'))}</g>`:''}${o.emb.some(q=>q.kind==='deboss')?`<g id="DEBOSS" fill="none" stroke="#6A1BB0" stroke-width="0.25">${paths(o.emb.filter(q=>q.kind==='deboss'))}</g>`:''}
+</svg>`}
+function dxfOut(o){const u=S.unit==='in'?1/25.4:1,f=n=>(n*u).toFixed(4),E=[];
+ const seg=(ps,ly)=>{for(const p of ps)for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i];if(Math.hypot(c-a,d-b)<1e-6)continue;E.push(`0\nLINE\n8\n${ly}\n10\n${f(a)}\n20\n${f(o.h-b)}\n30\n0.0\n11\n${f(c)}\n21\n${f(o.h-d)}\n31\n0.0`)}};
+ seg(o.cut,'CUT');seg(o.crease,'CREASE');seg(o.perf,'PERF');seg(o.fperf,'PERF');seg(o.emb.filter(q=>q.kind!=='deboss'),'EMBOSS');seg(o.emb.filter(q=>q.kind==='deboss'),'DEBOSS');
+ return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n${u===1?4:1}\n0\nENDSEC
+0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB
+0\nTABLE\n2\nLAYER\n70\n5\n0\nLAYER\n2\nEMBOSS\n70\n0\n62\n6\n6\nCONTINUOUS\n0\nLAYER\n2\nDEBOSS\n70\n0\n62\n200\n6\nCONTINUOUS\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n5\n6\nCONTINUOUS\n0\nLAYER\n2\nPERF\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC
+0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
+function pdfOut(o){const k=72/25.4,m=10,pw=(o.w+2*m)*k,ph=(o.h+2*m)*k,f=n=>n.toFixed(3);
+ const P=ps=>ps.map(p=>p.map(([x,y],i)=>`${f(x)} ${f(y)} ${i?'l':'m'}`).join('\n')+'\nS').join('\n');
+ const cs=`BT /F1 7 Tf ${f(m*k)} ${f(m*k*0.35)} Td (${info().replace(/[\\()]/g,'\\$&')}) Tj ET
+q ${f(k)} 0 0 ${f(-k)} ${f(m*k)} ${f(ph-m*k)} cm 0.25 w 1 J 1 j
+0.122 0.435 0.82 RG [3 1.5] 0 d
+${P(o.crease)}
+0.09 0.541 0.29 RG [1 1] 0 d
+${P(o.perf)}
+[] 0 d
+${P(o.fperf)}
+0.886 0.137 0.102 RG [] 0 d
+${P(o.cut)}
+0.69 0.086 0.56 RG
+${P(o.emb)}
+Q`;
+ const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>`,
+  `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ let s='%PDF-1.4\n';const x=[];ob.forEach((b,i)=>{x.push(s.length);s+=`${i+1} 0 obj\n${b}\nendobj\n`});
+ const xr=s.length;s+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+x.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;return s}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const fl of files){const n=enc.encode(fl.name),d=enc.encode(fl.data),c=crc32(d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,33,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  parts.push(new Uint8Array(h.buffer),n,d);cd.push(new Uint8Array(e.buffer),n);off+=30+n.length+d.length}
+ const cl=cd.reduce((s,a)=>s+a.length,0),z=new DataView(new ArrayBuffer(22));
+ z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:'application/zip'})}
+
+let skin='dark';try{skin=localStorage.getItem('dieline-skin')||'dark'}catch(e){}
+function setSkin(v){skin=v==='duplo'?'duplo':'dark';const r=document.documentElement;r.classList.toggle('skin-duplo',skin==='duplo');r.classList.toggle('skin-dark',skin==='dark');
+ $$('.skin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===skin));try{localStorage.setItem('dieline-skin',skin)}catch(e){}if(geo)draw()}
+$$('.skin button').forEach(b=>b.onclick=()=>setSkin(b.dataset.skin));setSkin(skin);
+let DL=null;
+(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)};
+async function give(filename,data,type){
+ if(DL){try{await DL.save({filename,data});toast('Saved '+filename);return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('One moment, then try again');return}}}
+ try{const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}catch(e){toast('Download is not available in this view')}}
+$('#xSvg').onclick=()=>give(base()+'.svg',svgOut(geo),'image/svg+xml');
+$('#xPdf').onclick=()=>give(base()+'.pdf',pdfOut(geo),'application/pdf');
+$('#xDxf').onclick=()=>give(base()+'-dxf.zip',zip([{name:base()+'.dxf',data:dxfOut(geo)}]),'application/zip');
+$('#xZip').onclick=()=>give(base()+'.zip',zip([{name:base()+'.svg',data:svgOut(geo)},{name:base()+'.pdf',data:pdfOut(geo)},{name:base()+'.dxf',data:dxfOut(geo)}]),'application/zip');
+$('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(svgOut(geo));toast('SVG copied')}catch(e){toast('Copy was blocked here')}};
+
+
+/* ---------- sheet layout: controls, view switch, exports ---------- */
+const lfield=(path,label,ty='len',opts)=>{const v=path.split('.').reduce((o,k)=>o[k],S.lay);
+ if(ty==='sel')return `<div class="f"><label for="l-${path}">${label}</label><select id="l-${path}" data-l="${path}">${opts.map(([o,t])=>`<option value="${o}"${String(v)===String(o)?' selected':''}>${t}</option>`).join('')}</select></div>`;
+ return `<div class="f"><label for="l-${path}">${label}</label><div class="in"><input id="l-${path}" data-l="${path}" data-ty="${ty}" type="number" inputmode="decimal" step="any" min="0" value="${ty==='len'?fmt(v):v}"><span>${ty==='len'?S.unit:''}</span></div></div>`};
+function renderLayout(){const L=S.lay,M=MACH[L.machine];
+ $('#lMach').innerHTML=Object.entries(MACH).map(([k,m])=>`<option value="${k}"${k===L.machine?' selected':''}>${m.name}${m.pending?' (specs pending)':''}</option>`).join('');
+ const modes=Object.entries(M.modes);$('#lModeRow').hidden=modes.length<2;$('#lMode').innerHTML=modes.map(([k,v])=>`<option value="${k}"${k===L.mode?' selected':''}>${v.lab}</option>`).join('');
+ const md=M.modes[L.mode]||M.modes.diecut,mn=md.min;
+ $('#lCard').innerHTML=[M.maxW?`Sheet <b>${fmt(M.minW)} × ${fmt(M.minH)}</b> to <b>${fmt(M.maxW)} × ${fmt(M.maxH)} ${S.unit}</b>`:'',M.cutW?`Max cutting area <b>${fmt(M.cutW)} × ${fmt(M.cutH)} ${S.unit}</b>${M.rule?` · blade length ≤ ${M.rule} mm`:''}`:'',
+  (mn.lead||mn.left)?`Min to first cut: lead ${fmt(mn.lead)}, trail ${fmt(mn.trail)}, left ${fmt(mn.left)}, right ${fmt(mn.right)} ${S.unit}`:'',M.speed?`Up to ${M.speed.toLocaleString()} sheets/hr`:'',esc(M.note)].filter(Boolean).join('<br>');
+ const i=LSHEETS.findIndex(q=>Math.abs(q[1]-L.sheetW)<0.6&&Math.abs(q[2]-L.sheetH)<0.6);
+ $('#lSheet').innerHTML=LSHEETS.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${q[0]}</option>`).join('')+`<option value="c"${i<0?' selected':''}>Custom size</option>`;
+ $('#lSheetF').innerHTML=lfield('sheetW','Width (across)')+lfield('sheetH','Length (feed direction)');
+ $('#lLayF').innerHTML=lfield('rot','Orientation','sel',[['auto','Best fit (auto)'],['0','As designed'],['90','Rotated 90°']])+lfield('cols','Across (0 = auto)','num')+lfield('rows','Down (0 = auto)','num')
+  +lfield('gx','Gutter across')+lfield('gy','Gutter along feed')+lfield('m.lead','Lead margin')+lfield('m.trail','Trail margin')+lfield('m.left','Left margin')+lfield('m.right','Right margin')
+  +lfield('alignX','Position across','sel',[['center','Centered'],['left','Toward left'],['right','Toward right (non-operator)']])+lfield('alignY','Position along feed','sel',[['center','Centered'],['lead','Toward lead edge'],['trail','Toward trail edge']])+lfield('qty','Quantity (finished pieces)','num');
+ $('#lProof').checked=!!L.proof;artStatus()}
+function setStep(v){view=v==='layout'?'layout':'design';S.view=view;document.body.classList.toggle('lay',view==='layout');$('#layPanel').hidden=view!=='layout';$('#desPanel').hidden=view==='layout';
+ $$('.vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='layout')renderLayout();update();}
+$$('.vt button').forEach(b=>b.onclick=()=>setStep(b.dataset.view));
+side.addEventListener('input',e=>{const el=e.target,p=el.dataset.l;if(!p)return;let v;
+ if(el.tagName==='SELECT')v=el.value;else{v=parseFloat(el.value);if(!isFinite(v)||v<0)return;if(el.dataset.ty==='len')v=fromU(v);else v=Math.round(v)}
+ const ks=p.split('.'),last=ks.pop(),t=ks.reduce((o,k)=>o[k],S.lay);t[last]=v;if(p==='sheetW'||p==='sheetH'){const i=LSHEETS.findIndex(q=>Math.abs(q[1]-S.lay.sheetW)<0.6&&Math.abs(q[2]-S.lay.sheetH)<0.6);$('#lSheet').value=i<0?'c':String(i)}
+ if(p==='rot'){S.lay.cols=0;S.lay.rows=0;renderLayout()}update(p==='sheetW'||p==='sheetH')});
+$('#lMach').onchange=e=>{applyMachine(e.target.value);renderLayout();update();toast('Applied '+MACH[S.lay.machine].name+' defaults')};
+$('#lMode').onchange=e=>{const sw=S.lay.sheetW,sh=S.lay.sheetH;applyMachine(S.lay.machine,e.target.value);S.lay.sheetW=sw;S.lay.sheetH=sh;renderLayout();update(false);toast(MACH[S.lay.machine].modes[S.lay.mode].lab+': margins and gutters reset')};
+$('#lSheet').onchange=e=>{const q=LSHEETS[+e.target.value];if(q){S.lay.sheetW=q[1];S.lay.sheetH=q[2];renderLayout();update()}};
+$('#lSwap').onclick=()=>{const L=S.lay;[L.sheetW,L.sheetH]=[L.sheetH,L.sheetW];renderLayout();update()};
+$('#lProof').onchange=e=>{S.lay.proof=e.target.checked;save()};
+function artStatus(){const el=$('#lArtS');$('#lArtX').hidden=!art;if(!art){el.textContent='No artwork: the print PDF will carry the registration marks only.';return}
+ const tw=art.trim.w*25.4/72,th=art.trim.h*25.4/72,okS=Math.abs(tw-geo.w)<1.5&&Math.abs(th-geo.h)<1.5;
+ el.textContent=`${art.name} · trim ${fmt(tw)} × ${fmt(th)} ${S.unit}`+(okS?' · matches the flat design':` · flat design is ${fmt(geo.w)} × ${fmt(geo.h)} ${S.unit}, so the artwork will not line up`)}
+$('#lArt').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!window.PDFLib){toast('The PDF library did not load; reload the page and try again.');return}
+ try{const bytes=new Uint8Array(await f.arrayBuffer()),doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true}),pg=doc.getPage(0),tb=pg.getTrimBox?pg.getTrimBox():pg.getMediaBox();
+  art={name:f.name,bytes,trim:{x:tb.x,y:tb.y,w:tb.width,h:tb.height}};artStatus();toast('Artwork loaded')}catch(err){toast('Could not read that PDF')}e.target.value=''};
+$('#lArtX').onclick=()=>{art=null;artStatus()};
+const lbase=()=>`${base()}-${S.lay.machine}-${LY?LY.pick.n:0}up`;
+const LCOL={cut:[0.886,0.137,0.102],crease:[0.122,0.435,0.82],perf:[0.09,0.541,0.29],emboss:[0.69,0.086,0.56],deboss:[0.42,0.11,0.69]};
+function rawPDF(Wmm,Hmm,body,info){const k=72/25.4,pw=Wmm*k,ph=Hmm*k,f=n=>(+n).toFixed(3);
+ const cs=`${info?`BT /F1 6 Tf 8 4 Td (${info.replace(/[\\()]/g,'\\$&').replace(/[^\x20-\x7e]/g,'-')}) Tj ET\n`:''}q ${f(k)} 0 0 ${f(-k)} 0 ${f(ph)} cm 1 J 1 j\n${body}\nQ`;
+ const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>`,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ let s='%PDF-1.4\n';const x=[];ob.forEach((b,i)=>{x.push(s.length);s+=`${i+1} 0 obj\n${b}\nendobj\n`});const xr=s.length;
+ return s+`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+x.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`}
+const pf=n=>(+n).toFixed(3);
+const pPaths=ps=>ps.map(p=>p.map(([x,y],i)=>`${pf(x)} ${pf(y)} ${i?'l':'m'}`).join('\n')+'\nS').join('\n');
+const pCircle=(x,y,r)=>{const c=r*0.5523;return `${pf(x+r)} ${pf(y)} m ${pf(x+r)} ${pf(y+c)} ${pf(x+c)} ${pf(y+r)} ${pf(x)} ${pf(y+r)} c ${pf(x-c)} ${pf(y+r)} ${pf(x-r)} ${pf(y+c)} ${pf(x-r)} ${pf(y)} c ${pf(x-r)} ${pf(y-c)} ${pf(x-c)} ${pf(y-r)} ${pf(x)} ${pf(y-r)} c ${pf(x+c)} ${pf(y-r)} ${pf(x+r)} ${pf(y-c)} ${pf(x+r)} ${pf(y)} c`};
+const pMarks=prims=>'0 0 0 rg 0 0 0 RG\n'+prims.map(q=>q.k==='fr'?`${pf(q.x)} ${pf(q.y)} ${pf(q.w)} ${pf(q.h)} re f`:q.k==='fc'?pCircle(q.x,q.y,q.r)+' f':q.k==='sc'?`${pf(q.w)} w `+pCircle(q.x,q.y,q.r)+' S':`${pf(q.w)} w ${pf(q.a[0])} ${pf(q.a[1])} m ${pf(q.b[0])} ${pf(q.b[1])} l S`).join('\n');
+const pDie=P=>Object.entries(LCOL).map(([t,c])=>P[t]&&P[t].length?`${c.join(' ')} RG 0.25 w ${t==='crease'?'[3 1.5] 0 d':t==='perf'?'[1 1] 0 d':'[] 0 d'}\n${pPaths(P[t])}`:'').join('\n');
+const jobInfo=()=>{const{L,M,pick,W,H}=LY;return `Dieline Studio - ${TPL[S.tpl].name} ${dimsText(' x ')} ${S.unit} - ${M.name} - sheet ${fmt(W)} x ${fmt(H)} ${S.unit} - ${pick.n} up (${pick.c} x ${pick.r}${pick.rot?', rotated 90':''}) - lead edge at top`};
+function diePDF(){const{W,H,placed,mk}=LY;return rawPDF(W,H,`0.6 0.6 0.6 RG 0.2 w 0 0 ${pf(W)} ${pf(H)} re S\n${pDie(placed)}\n[] 0 d\n${pMarks(mk.prims)}`,jobInfo()+' - CUT red, CREASE blue dashed, PERF green, EMBOSS magenta, DEBOSS purple')}
+function dieDXF(){const{W,H,placed,mk}=LY,u=S.unit==='in'?1/25.4:1,f=n=>(n*u).toFixed(4),E=[],line=(a,b,ly)=>E.push(`0\nLINE\n8\n${ly}\n10\n${f(a[0])}\n20\n${f(H-a[1])}\n30\n0.0\n11\n${f(b[0])}\n21\n${f(H-b[1])}\n31\n0.0`);
+ const LAY={cut:['CUT',1],crease:['CREASE',5],perf:['PERF',3],emboss:['EMBOSS',6],deboss:['DEBOSS',200]};
+ for(const t in LAY)for(const p of placed[t])for(let i=1;i<p.length;i++)if(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>1e-6)line(p[i-1],p[i],LAY[t][0]);
+ for(const q of mk.prims){if(q.k==='fr'){const a=[q.x,q.y],b=[q.x+q.w,q.y],c=[q.x+q.w,q.y+q.h],d=[q.x,q.y+q.h];line(a,b,'REG_MARKS');line(b,c,'REG_MARKS');line(c,d,'REG_MARKS');line(d,a,'REG_MARKS')}
+  else if(q.k==='fc'||q.k==='sc')E.push(`0\nCIRCLE\n8\nREG_MARKS\n10\n${f(q.x)}\n20\n${f(H-q.y)}\n30\n0.0\n40\n${f(q.r)}`);else line(q.a,q.b,'REG_MARKS')}
+ line([0,0],[W,0],'SHEET');line([W,0],[W,H],'SHEET');line([W,H],[0,H],'SHEET');line([0,H],[0,0],'SHEET');
+ const lays=[...Object.values(LAY),['REG_MARKS',7],['SHEET',8]];
+ return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n${u===1?4:1}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n${lays.length}\n${lays.map(([n,c])=>`0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS`).join('\n')}\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
+async function printPDF(){const{W,H,placed,mk,cells,pick}=LY,proof=S.lay.proof;
+ if(!art||!window.PDFLib)return rawPDF(W,H,`${pMarks(mk.prims)}${proof?'\n'+pDie(placed):''}`,jobInfo()+(art?'':' - print PDF without artwork (marks only)'));
+ const{PDFDocument,degrees}=PDFLib,k=72/25.4,doc=await PDFDocument.create(),page=doc.addPage([W*k,H*k]),[emb]=await doc.embedPdf(art.bytes,[0]),tx=art.trim.x,ty=art.trim.y;
+ for(const c of cells){const X=c.x*k,Ytop=(H-c.y)*k;
+  if(!pick.rot)page.drawPage(emb,{x:X-tx,y:Ytop-pick.h*k-ty});else page.drawPage(emb,{x:X-ty,y:Ytop+tx,rotate:degrees(-90)})}
+ const rgb=PDFLib.rgb,toPt=(x,y)=>({x:x*k,y:(H-y)*k});
+ for(const q of mk.prims){if(q.k==='fr')page.drawRectangle({x:q.x*k,y:(H-q.y-q.h)*k,width:q.w*k,height:q.h*k,color:rgb(0,0,0)});
+  else if(q.k==='fc')page.drawCircle({...toPt(q.x,q.y),size:q.r*k,color:rgb(0,0,0)});else if(q.k==='sc')page.drawCircle({...toPt(q.x,q.y),size:q.r*k,borderColor:rgb(0,0,0),borderWidth:q.w*k});else page.drawLine({start:toPt(...q.a),end:toPt(...q.b),thickness:q.w*k,color:rgb(0,0,0)})}
+ if(proof)for(const[t,c]of Object.entries(LCOL))for(const p of placed[t])for(let i=1;i<p.length;i++)page.drawLine({start:toPt(...p[i-1]),end:toPt(...p[i]),thickness:0.5,color:rgb(...c),opacity:0.9});
+ return await doc.save()}
+function jobSheet(){const{L,M,pick,W,H,rule,totalRule,sheets,run,mk,chk}=LY,u=S.unit,mm=v=>`${fmt(v)} ${u}`;
+ return [`DIELINE STUDIO JOB SHEET`,`Design: ${TPL[S.tpl].name} - ${dimsText(' x ')} ${u} (flat ${fmt(geo.w)} x ${fmt(geo.h)} ${u})`,`Machine: ${M.name} - ${(M.modes[L.mode]||M.modes.diecut).lab}`,
+  `Sheet: ${mm(W)} across x ${mm(H)} along feed, lead edge at the top of the drawings`,`Layout: ${pick.n} up, ${pick.c} across x ${pick.r} down${pick.rot?', design rotated 90 degrees':''}`,
+  `Gutters: ${mm(L.gx)} across, ${mm(L.gy)} along feed`,`Margins: lead ${mm(L.m.lead)}, trail ${mm(L.m.trail)}, left ${mm(L.m.left)}, right ${mm(L.m.right)}`,
+  `Rule per sheet: ${Object.entries(rule).filter(([,v])=>v>0).map(([k,v])=>`${k} ${Math.round(v)} mm`).join(', ')} - total ${Math.round(totalRule)} mm`,
+  `Registration: ${mk.desc}`,L.qty?`Quantity: ${L.qty.toLocaleString()} pieces = ${sheets.toLocaleString()} sheets${run?` (about ${run<1?Math.round(run*60)+' min':run.toFixed(1)+' h'} at ${M.speed} sheets/hr)`:''}`:'',
+  `Checks:`,...chk.map(([t,x])=>` - ${({e:'PROBLEM',w:'Warning',o:'OK',i:'Note'})[t]}: ${x}`),`Files: die PDF and DXF (layers CUT, CREASE, PERF, EMBOSS, DEBOSS, REG_MARKS, SHEET), print PDF${art?' with artwork '+art.name:' (marks only)'}.`].filter(Boolean).join('\r\n')+'\r\n'}
+function zipB(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const fl of files){const n=enc.encode(fl.name),d=typeof fl.data==='string'?enc.encode(fl.data):fl.data,c=crc32(d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,33,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  parts.push(new Uint8Array(h.buffer),n,d);cd.push(new Uint8Array(e.buffer),n);off+=30+n.length+d.length}
+ const cl=cd.reduce((s,a)=>s+a.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cl,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:'application/zip'})}
+const blockOnErr=()=>{if(LY&&LY.pick.n===0){toast('Nothing fits on the sheet yet; adjust the sheet or margins.');return true}return false};
+$('#lxDie').onclick=()=>{if(!blockOnErr())give(lbase()+'-die.pdf',diePDF(),'application/pdf')};
+$('#lxDxf').onclick=()=>{if(!blockOnErr())give(lbase()+'-die-dxf.zip',zipB([{name:lbase()+'-die.dxf',data:dieDXF()}]),'application/zip')};
+$('#lxPrint').onclick=async()=>{if(blockOnErr())return;const d=await printPDF();give(lbase()+'-print.pdf',typeof d==='string'?d:new Blob([d],{type:'application/pdf'}),'application/pdf')};
+$('#lxPkg').onclick=async()=>{if(blockOnErr())return;const pr=await printPDF();give(lbase()+'-package.zip',zipB([{name:lbase()+'-die.pdf',data:diePDF()},{name:lbase()+'-die.dxf',data:dieDXF()},{name:lbase()+'-print.pdf',data:pr},{name:lbase()+'-job-sheet.txt',data:jobSheet()}]),'application/zip')};
+/* ---------- gallery + routing ---------- */
+const CATS=[['all','All'],['b','Boxes and cartons'],['s','Shaped boxes'],['g','Geometric'],['p','Folders and print']];
+let cat='all',gview='3d';try{gview=localStorage.getItem('dieline-gview')||'3d'}catch(e){}
+const gal=$('#gal');
+const POP=['dfolder','folder','card','cert','env','tent','tag','hanger','jewelry','perfume','mailer'];
+const gcard=([k,T])=>{const p={...DEF,...T.def,tpl:k,windows:[]},o=gen(p);
+ const die=`<svg class="die" viewBox="${-o.w*0.05} ${-o.h*0.05} ${o.w*1.1} ${o.h*1.1}" aria-hidden="true">${o.crease.map(q=>`<path class="k" d="${D(q)}"/>`).join('')}${o.cut.map(q=>`<path class="c" d="${D(q)}"/>`).join('')}</svg>`;
+ return `<button class="gcard" data-t="${k}" data-g="${T.g}"><span class="art"><span class="m3">${render3(model(p),-0.6,0.45)}</span>${die}</span><b>${T.name}</b><span class="gd">${DESC[k]||''}</span></button>`};
+$('#galPop').innerHTML=POP.filter(k=>TPL[k]).map(k=>gcard([k,TPL[k]])).join('');
+gal.innerHTML=Object.entries(TPL).sort((a,b)=>'bsgp'.indexOf(a[1].g)-'bsgp'.indexOf(b[1].g)).map(gcard).join('');
+$('#cats').innerHTML=CATS.map(([g,t])=>`<button data-c="${g}" aria-pressed="${g===cat}">${t}</button>`).join('');
+function filterGal(){const q=$('#q').value.trim().toLowerCase();let n=0;$('#popWrap').hidden=!!q||cat!=='all';
+ $$('#gal .gcard').forEach(b=>{const T=TPL[b.dataset.t],m=(cat==='all'||T.g===cat)&&(!q||(T.name+' '+(DESC[b.dataset.t]||'')).toLowerCase().includes(q));b.hidden=!m;if(m)n++});
+ $('#galCount').textContent=n+' of '+Object.keys(TPL).length+' designs';$('#galEmpty').hidden=n>0}
+function setView(v){gview=v;gal.classList.toggle('dieview',v==='die');$('#galPop').classList.toggle('dieview',v==='die');$$('#home .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));try{localStorage.setItem('dieline-gview',v)}catch(e){}}
+$('#q').addEventListener('input',filterGal);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));filterGal()});
+$$('#home .seg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+const setHash=h=>{try{if(location.hash!=='#'+h)history.replaceState(null,'','#'+h)}catch(e){}};
+function go(k){if(TPL[k]){openTpl(k);document.title=TPL[k].name+' · Dieline Studio';setHash(k)}else{showHome();setHash('gallery')}}
+$('#home').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(b){hov=null;go(b.dataset.t)}});
+let hov=null;
+$('#home').addEventListener('pointerover',e=>{const b=e.target.closest('.gcard');if(!b||b===hov||RM||gview==='die')return;hov=b;const k=b.dataset.t,F=model({...DEF,...TPL[k].def,tpl:k,windows:[]}),el=b.querySelector('.m3');let ya=-0.6;
+ const step=()=>{if(hov!==b)return;ya+=0.012;el.innerHTML=render3(F,ya,0.45);requestAnimationFrame(step)};requestAnimationFrame(step)});
+$('#home').addEventListener('pointerout',e=>{const b=e.target.closest('.gcard');if(b&&!b.contains(e.relatedTarget)){if(hov===b){hov=null;const k=b.dataset.t;b.querySelector('.m3').innerHTML=render3(model({...DEF,...TPL[k].def,tpl:k,windows:[]}),-0.6,0.45)}}});
+function showHome(){document.body.classList.add('home');const T=TPL[S.tpl];$('#resume').innerHTML=T?`<button class="btn sm" id="resumeBtn">Continue editing: ${T.name}</button>`:'';
+ const rb=$('#resumeBtn');if(rb)rb.onclick=()=>go(S.tpl);filterGal();document.title='Dieline Studio'}
+function route(){const h=location.hash.slice(1);if(TPL[h]){openTpl(h);document.title=TPL[h].name+' · Dieline Studio'}else showHome()}
+$('#back').onclick=()=>go('gallery');$('#homeLink').onclick=e=>{e.preventDefault();go('gallery')};
+window.addEventListener('hashchange',route);
+setView(gview);geo=gen(S);renderControls();route();
+}
+</script>
+</body></html>
