@@ -933,17 +933,18 @@ function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Arra
 const PT=25.4/72,IN=25.4;
 const MK=o=>Object.assign({shape:'target',size:5,stroke:0.5,anchor:'sheet',dx:5,dy:5,corners:{ul:true,ur:true,ll:true,lr:true},extra:{on:false,corner:'ul',shift:15},movingStart:0,face:'up',color:'k',crop:false,slug:true},o);
 const DEF_PROFILES=[
- {id:'dsm1000',name:'Duplo DSM-1000',kind:'platen die cutter',builtIn:true,ver:4,
+ {id:'dsm1000',name:'Duplo DSM-1000',kind:'platen die cutter',builtIn:true,ver:5,
   prog:{max:3,minLen:{2:396,3:516},interval:{2:[120,370],3:[120,237]}},refSide:'right',defAlignX:'right',
-  minW:279,minH:279,maxW:530,maxH:750,defSheetW:508,defSheetH:711.2,
+  minW:279,minH:234,maxW:530,maxH:750,defSheetW:508,defSheetH:711.2,shortFeed:{len:420,minW:318},
   minLead:10,minTrail:10,minLeft:10,minRight:23,defLead:10,defTrail:10,defLeft:10,defRight:33,
   minGutterX:0,minGutterY:0,defGutterX:3,defGutterY:3,allowShared:true,
   maxCutW:494,maxCutH:710,maxRuleLen:5000,minGsm:120,maxGsm:600,maxCaliper:1.0,speed:3100,
   marks:MK({shape:'dsm',size:3}),
   sep:{enabled:true,pending:false,minLead:50,minTrail:50,minLeft:35,minRight:35,defLead:50,defTrail:50,defLeft:35,defRight:35,
-   minGutterX:20,minGutterY:50,defGutterX:20,defGutterY:50,allowShared:false,units:3,extraUnits:4,unitPitch:61,guidePitch:48,guideOffset:12.5},
+   minGutterX:20,minGutterY:50,defGutterX:20,defGutterY:50,allowShared:false,units:3,extraUnits:4,unitPitch:61,guidePitch:48,guideOffset:12.5,
+   minItemLen:150,minItemW:20,minGsm:209.4,speed:1600,stockNote:'Separation works on art/coated paper 209.4–279 gsm and coated cardboard 270–600 gsm; fine paper and chip cardboard cannot be separated.'},
   dieNotes:'DSM-1000 die board 820 x 520 mm, 18 mm (+/-0.5) thick; blade height 23.6 mm (23.55-23.8); total blade length 5000 mm or less per press; press area 730 x 502 mm, max cutting area 710 x 494 mm; 8 mm board edge to first blade (brackets) plus 10 mm for sponge; keep 4 mm clear along both feed-direction edges of the die. Width alignment: W2 (non-operator paper edge to blade) = W1 (die reference to blade) + 15 mm.',
-  notes:'Rules from the DSM-1000 spec sheet and instruction manual (Rev.2609).'},
+  notes:'Rules from the DSM-1000 spec sheet and DSM-1000/SF/SP instruction manual (Rev.2607/2609).'},
  {id:'ud310',name:'Duplo UD-310 Rotary Die Cutter',kind:'rotary die cutter',builtIn:true,ver:2,rotary:true,defAlignX:'center',
   minW:8.267*IN,minH:11.693*IN,maxW:15.35*IN,maxH:20.47*IN,defSheetW:13*IN,defSheetH:19*IN,
   minLead:10,minTrail:10,minLeft:10,minRight:10,defLead:25,defTrail:10,defLeft:10,defRight:10,
@@ -1012,7 +1013,7 @@ function impose(J){const{W,H,m,gx,gy,iw,ih}=J,availW=W-m.left-m.right,availH=H-m
   const search=(useRule,useIv)=>{let best=null;
    for(const P of Ps){if(P>1&&!fixedP&&H<(prog.minLen[P]||0)-0.5)continue;
     const cs=J.cols>0?[J.cols]:rng(maxC),rMax=J.rows>0?J.rows:Math.min(pressR,Math.floor(sheetR/P)),rs=J.rows>0?[J.rows]:rng(rMax);
-    for(const c of cs)for(const r of rs){if(useRule&&J.maxN>0&&c*r>J.maxN)continue;if(P>1&&r*P>sheetR&&!fixedP)continue;
+    for(const c of cs)for(const r of rs){if(useRule&&J.maxN>0&&c*r>J.maxN)continue;if(useRule&&J.minPitch>0&&c>1&&w+gx<J.minPitch-0.05)continue;if(P>1&&r*P>sheetR&&!fixedP)continue;
      const I=r*(h+gy);if(P>1&&useIv){const iv=prog.interval[P];if(iv&&(I<iv[0]-0.5||I>iv[1]+0.5))continue}
      const bw=c*w+(c-1)*gx,bh=r*h+(r-1)*gy,s=[c*r*P,-P,-Math.max(bw/limW,bh/limH)];
      if(!best||s[0]>best.s[0]||(s[0]===best.s[0]&&(s[1]>best.s[1]||(s[1]===best.s[1]&&s[2]>best.s[2]))))best={c,r,P,I,s}}}
@@ -1022,7 +1023,7 @@ function impose(J){const{W,H,m,gx,gy,iw,ih}=J,availW=W-m.left-m.right,availH=H-m
   if(!best)best=search(false,false)||{c:0,r:0,P:1,I:0};
   const noRule=J.maxN>0?search(false,true):null,n=best.c*best.r*best.P;let limitedBy=null;
   if(noRule&&noRule.c*noRule.r*noRule.P>n)limitedBy='rule';else if(unitsCap&&n<sheetC*sheetR)limitedBy='units';else if(n<sheetC*sheetR&&best.P===1&&maxC*pressR<sheetC*sheetR)limitedBy='area';
-  const fits=n>0&&best.c*w+(best.c-1)*gx<=availW+0.5&&(best.r*best.P)*h+(best.r*best.P-1)*gy<=availH+0.5&&!(J.minCellH>0&&h<J.minCellH-0.05);
+  const fits=n>0&&best.c*w+(best.c-1)*gx<=availW+0.5&&(best.r*best.P)*h+(best.r*best.P-1)*gy<=availH+0.5&&!(J.minCellH>0&&h<J.minCellH-0.05)&&!(J.minCellW>0&&w<J.minCellW-0.05);
   return{rot,w,h,c:best.c,r:best.r,P:best.P,I:best.I,intervalForced,geoC:maxC,geoR:pressR,sheetN:sheetC*sheetR,limitedBy,n,fits}};
  let pick;if(J.rot==='auto'){const a=tryRot(0),b=tryRot(90);pick=a.fits!==b.fits?(a.fits?a:b):b.n>a.n?b:a}else pick=tryRot(+J.rot||0);
  const cols=pick.c,rowsPer=pick.r,P=pick.P,rows=rowsPer*P,bw=cols*pick.w+Math.max(0,cols-1)*gx,bh=rows*pick.h+Math.max(0,rows-1)*gy;
@@ -1107,7 +1108,7 @@ function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.
  if(m.maxCutW>0){J.maxBlockW=m.maxCutW;J.maxBlockH=m.maxCutH}
  const sepOn=isSep();if(sepOn&&m.sep.units)J.maxCols=m.sep.units+(L.sepExtra?m.sep.extraUnits:0)+1;
  if(Mc.prog){J.prog=Mc.prog;J.presses=L.presses}
- if(sepOn&&m.sep.minItemLen)J.minCellH=m.sep.minItemLen;
+ if(sepOn&&m.sep.minItemLen)J.minCellH=m.sep.minItemLen;if(sepOn&&m.sep.minItemW)J.minCellW=m.sep.minItemW;if(sepOn&&m.sep.units&&m.sep.unitPitch)J.minPitch=m.sep.unitPitch;
  if(m.maxRuleLen>0&&perItem>0)J.maxN=Math.max(1,Math.floor(m.maxRuleLen/perItem));
  const lay=impose(J);out.job=J;out.lay=lay;const n=lay.cols*lay.rows;
  const all=placeTypes(T,lay.placements,lay,L.dedupe);out.byType=all.byType;out.dupRemoved=all.removed;
@@ -1133,6 +1134,7 @@ function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.
  else if(n&&auto&&lay.limitedBy==='area')M('info',`Limited to ${n}-up by the ${fmtWH(m.maxCutW,m.maxCutH)} max cutting area. The sheet itself would hold ${lay.sheetN}.`);
  if(!n)M('err',`Nothing fits. The item (${fmtWH(geo.w,geo.h)}) plus margins is larger than the sheet: try a bigger sheet, smaller margins, or the other orientation.`);
  if(m.maxW>0&&(W>m.maxW+0.5||H>m.maxH+0.5))M('err',`Sheet ${fmtWH(W,H)} is larger than the ${m.name} maximum (${fmtWH(m.maxW,m.maxH)}).`);
+ if(m.shortFeed&&H<m.shortFeed.len-0.5&&W<m.shortFeed.minW-0.5&&W>=m.minW-0.5&&H>=m.minH-0.5)M('err',`Sheets shorter than ${fmtU(m.shortFeed.len)} in the feed direction must be at least ${fmtU(m.shortFeed.minW)} wide (long-edge feed minimum ${fmtWH(m.shortFeed.minW,m.minH)}; short-edge feed minimum ${fmtWH(m.minW,m.shortFeed.len)}).`);
  if(m.minW>0&&(W<m.minW-0.5||H<m.minH-0.5))M('err',`Sheet ${fmtWH(W,H)} is smaller than the machine minimum (${fmtWH(m.minW,m.minH)}).`);
  const mn=minOf(m),mlab=m.modeLabel.toLowerCase();if(mk.shape==='ud310')mn.lead=Math.max(mn.lead,25);
  const cl=n?{lead:lay.block[1],trail:H-lay.block[3],left:lay.block[0],right:W-lay.block[2]}:mg;
@@ -1151,8 +1153,11 @@ function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.
   const g=parseFloat(L.gsm);out.nick=g>0?(g<=209.7?'0.3 mm':'0.5 mm'):'0.3 mm up to 209.7 gsm, 0.5 mm above'}
  if(mk.shape==='ud310'&&n&&lay.block[1]<25-0.05)M('err',`With UD-310 registration marks the first cut must be at least 25 mm from the lead edge (20 mm below the Y mark). It is ${fmtU(lay.block[1])}.`);
  if(m.maxGutterYRec&&lay.rows>1&&L.gy>m.maxGutterYRec+0.05)M('info',`Gap along the feed is ${fmtU(L.gy)}; the ${Mc.name} guide recommends ${fmtU(mn.gy)}–${fmtU(m.maxGutterYRec)}.`);
- if(sepOn&&m.sep.minGsm){const g=parseFloat(L.gsm);if(!(g>0))M('info',`The separator needs ${m.sep.minGsm} gsm or heavier stock. Enter the stock weight above to check it.`);else if(g<m.sep.minGsm)M('err',`${g} gsm stock is too light for waste separation; it needs ${m.sep.minGsm} gsm or heavier.`)}
- if(sepOn&&m.sep.minItemLen&&n&&lay.cellH<m.sep.minItemLen-0.05)M('err',`Pieces are ${fmtU(lay.cellH)} long in the feed direction; the separator needs at least ${fmtU(m.sep.minItemLen)}. Try the other orientation.`);
+ if(sepOn&&m.sep.minGsm){const g=parseFloat(L.gsm);if(!(g>0))M('info',`The separator needs ${m.sep.minGsm} gsm or heavier stock. Enter the stock weight above to check it.${m.sep.stockNote?' '+m.sep.stockNote:''}`);else if(g<m.sep.minGsm)M('err',`${g} gsm stock is too light for waste separation; it needs ${m.sep.minGsm} gsm or heavier.${m.sep.stockNote?' '+m.sep.stockNote:''}`)}
+ if(sepOn&&(m.sep.minItemLen||m.sep.minItemW)&&n){const mL=m.sep.minItemLen||0,mW=m.sep.minItemW||0,ok=(w,h)=>h>=mL-0.05&&w>=mW-0.05;
+  if(!ok(lay.cellW,lay.cellH)){const other=ok(lay.cellH,lay.cellW);
+   M('err',other?`Pieces are ${fmtU(lay.cellH)} long in the feed direction (${fmtU(lay.cellW)} across); waste separation on the ${Mc.name} needs pieces at least ${fmtU(mW)} wide × ${fmtU(mL)} long in the feed direction. Set Orientation to the other way.`
+    :`This piece (${fmtWH(geo.w,geo.h)}) is too small for waste separation on the ${Mc.name}: separated pieces must be at least ${fmtU(mW)} wide × ${fmtU(mL)} long in the feed direction, whichever way it is turned. Use die-cut only, or make the piece longer.`)}}
  if(out.extrasSkipped.length)M('info','Feed knife left off: there is no clear strip ahead of the first cut. The die maker will place a dummy cut if one is needed.');
  if(out.dsmProblems)for(const pr of out.dsmProblems)M('err',pr);
  if(!m.allowShared&&(lay.cols>1&&L.gx<0.05||lay.rows>1&&L.gy<0.05))M('err',`Zero gutter (shared cut lines) isn't allowed for ${mlab} on this machine.`);
@@ -1413,7 +1418,7 @@ function drawLayout(){LY=computeLayout();const c=LY,lay=c.lay,L=S.lay,W=L.sheetW
  if(sh.guides&&lay.presses>1)lay.pressBlocks.forEach((b,i)=>{const pd=2.5;s+=`<rect x="${b[0]-pd}" y="${b[1]-pd}" width="${b[2]-b[0]+2*pd}" height="${b[3]-b[1]+2*pd}" fill="none" stroke="#0057B8" data-sw="1.5" data-da="8 4"/>`+lab(b[0]-pd,b[1]-pd-1.5,i?`Press ${i+1} · same die`:'Press 1 · this is the die','#0057B8')});
  if(sh.guides&&c.sepPos)for(const q of c.sepPos)s+=`<path d="M${q.x} -2V${H+2}" stroke="#7C3AED" fill="none" data-sw="1.5" data-da="6 4"/>`+lab(q.x,-3,q.t,'#7C3AED','middle');
  s+=`<g class="marks">${c.markPrims.concat(c.cropPrims).map(prim).join('')}${c.slugText?`<text x="${c.slugPos[0]}" y="${c.slugPos[1]}" font-size="2.1" style="fill:#333">${esc(c.slugText)}</text>`:''}</g>`;
- s+=`<text x="${W/2}" y="-9" data-fs="11" text-anchor="middle" style="fill:var(--acc)" font-weight="600">▲ LEAD EDGE · FEED DIRECTION ▼</text>`;
+ s+=`<text x="${W/2}" y="${c.sepPos?-22:-9}" data-fs="11" text-anchor="middle" style="fill:var(--acc)" font-weight="600">▲ LEAD EDGE · FEED DIRECTION ▼</text>`;
  svg.innerHTML=s;setVB();layChips();layChecks();layCR();layCard()}
 function layChips(){const c=LY,lay=c.lay,L=S.lay,m=rules(),n=lay.cols*lay.rows,q=+L.qty||0,sp=m.speeds?(m.speeds[L.speedIdx]||m.speeds[0])[1]:m.speed;
  const sheets=n&&q?Math.ceil(q/n):0,mins=sheets&&sp?sheets/sp*60:0;
@@ -1431,6 +1436,8 @@ function layCard(){const el=$('#lCard');if(!el)return;const m=rules(),mn=minOf(m
  if(m.prog)A.push(`Progressive pressing: up to ${m.prog.max} presses per sheet (2 presses: sheet ≥ ${fmtU(m.prog.minLen[2])}, interval ${fmtU(m.prog.interval[2][0])}–${fmtU(m.prog.interval[2][1])}; 3 presses: sheet ≥ ${fmtU(m.prog.minLen[3])}, interval ${fmtU(m.prog.interval[3][0])}–${fmtU(m.prog.interval[3][1])})`);
  if(mn.lead||mn.left||mn.right)A.push(`Min to first cut: lead ${fmtU(mn.lead)}, trail ${fmtU(mn.trail)}, left ${fmtU(mn.left)}, right${ref} ${fmtU(mn.right)}`);
  if(mn.gx||mn.gy)A.push(`Min gap between items: ${fmtU(mn.gx)} across, ${fmtU(mn.gy)} along feed`);
+ if(isSep()&&(m.sep.minItemLen||m.sep.minItemW))A.push(`Smallest separated piece: <b>${fmtU(m.sep.minItemW||0)} wide × ${fmtU(m.sep.minItemLen||0)} long</b> (feed direction)`);
+ if(isSep()&&m.sep.stockNote)A.push(esc(m.sep.stockNote));
  if(isSep()&&m.sep.units)A.push(`Separation: ${m.sep.units}${L.sepExtra?' + '+m.sep.extraUnits:''} separation units → up to ${m.sep.units+(L.sepExtra?m.sep.extraUnits:0)+1} across`);
  if(m.maxGsm>0)A.push(`Stock ${m.minGsm}–${m.maxGsm} gsm or up to ${m.maxCaliper} mm thick${m.speed?' · up to '+m.speed.toLocaleString()+' sheets/hr':''}`);
  if(m.notes)A.push('<i>'+esc(m.notes)+'</i>');el.innerHTML=A.join('<br>')}
@@ -1684,7 +1691,7 @@ const PF=[['name','Machine name','line'],['_h','Sheet limits'],['minW','Min widt
  ['minGutterX','Min gap across','len'],['minGutterY','Min gap along feed','len'],['defGutterX','Default gap across','len'],['defGutterY','Default gap along feed','len'],['allowShared','Allow zero gap','chk'],
  ['_h','Die-cut + waste separation'],['sep.enabled','Machine has separation','chk'],['sep.pending','Specs pending','chk'],['sep.allowShared','Allow zero gap','chk'],['sep.minLead','Min lead','len'],['sep.minTrail','Min trail','len'],['sep.minLeft','Min left','len'],['sep.minRight','Min right','len'],
  ['sep.minGutterX','Min gap across','len'],['sep.minGutterY','Min gap along feed','len'],['sep.defGutterX','Default gap across','len'],['sep.defGutterY','Default gap along feed','len'],['sep.units','Separation units (std)','num'],['sep.extraUnits','Additional units (option)','num'],
- ['sep.unitPitch','Min unit-to-unit pitch','len'],['sep.guidePitch','Min guide-to-unit pitch','len'],['sep.guideOffset','Guide outside item edge','len'],['sep.minGsm','Min gsm for separation','num'],['sep.minItemLen','Min item length (feed)','len'],
+ ['sep.unitPitch','Min unit-to-unit pitch','len'],['sep.guidePitch','Min guide-to-unit pitch','len'],['sep.guideOffset','Guide outside item edge','len'],['sep.minGsm','Min gsm for separation','num'],['sep.minItemLen','Min item length (feed)','len'],['sep.minItemW','Min item width (across)','len'],['sep.speed','Speed with separation (sheets/hr)','num'],
  ['_h','Registration marks'],['marks.shape','Shape','sel:'+MARK_SHAPES.map(q=>q.join('=')).join(',')],['marks.anchor','Relative to','sel:sheet=Sheet edges,block=Die block'],['marks.size','Size / strip width','len'],['marks.dx','From side','len'],['marks.dy','From lead/trail','len'],['marks.stroke','Line weight (pt)','num'],
  ['marks.corners.ul','Lead-L','chk'],['marks.corners.ur','Lead-R','chk'],['marks.corners.ll','Trail-L','chk'],['marks.corners.lr','Trail-R','chk'],['marks.extra.on','Orientation mark','chk'],['marks.extra.corner','Next to','sel:ul=Lead-L,ur=Lead-R,ll=Trail-L,lr=Trail-R'],['marks.extra.shift','Orientation offset','len'],
  ['marks.color','Mark colour','sel:k=100% K,reg=Registration'],['marks.crop','Crop marks','chk'],['marks.slug','Job info line','chk'],['_h','Notes'],['notes','Notes shown to users','text'],['dieNotes','Die board notes (printed on the die PDF)','text']];
