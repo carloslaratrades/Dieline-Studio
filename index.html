@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: precise shop-floor tool; calm, exact, nothing decorative
-   IDEA: a die-maker's drafting table: flat board on a real millimetre grid
+   IDEA: a die-maker's drafting table: flat board on a real millimeter grid
    PICTURE: the live dieline itself, large, cut red / crease blue / perf green
    COLOR+TYPE: steel-grey chrome, white board, cut red as the one accent; Inter Tight + Inter
    LAYOUT: controls column left, drafting table right, folded preview + yield underneath */
@@ -957,7 +957,7 @@ const DEF_PROFILES=[
   dieColorNote:'Cut = lime, crease = blue, perforation = dashed lime, kiss cut / partial / wavy = aqua, plate holes = fuchsia, plate mark = orange, sheet going into cutter = dashed black.',
   sheetDashed:true,
   dieExtras:{holes:{fromLead:5,spacing:120,r:1},feed:{fromLead:10,len:100},wavy:{off:0.25*IN,min:0.125*IN}},
-  dieNotes:'UD-310 flexible die on a magnetic cylinder. Supply vector die lines at 1:1 (plates are made to 4/1000 in). Max die plate 14 x 20 in. Plate holes 120 mm apart, centred 5 mm from the lead edge; first knife 10 mm from the lead edge. Wavy partial lines each side outside the cutting area (0.25 in from trim, min 0.125 in). A dummy cut may be added 10 mm from the lead edge to help feeding.',
+  dieNotes:'UD-310 flexible die on a magnetic cylinder. Supply vector die lines at 1:1 (plates are made to 4/1000 in). Max die plate 14 x 20 in. Plate holes 120 mm apart, centered 5 mm from the lead edge; first knife 10 mm from the lead edge. Wavy partial lines each side outside the cutting area (0.25 in from trim, min 0.125 in). A dummy cut may be added 10 mm from the lead edge to help feeding.',
   notes:'Rules from the UD-310 prepress & die line guide (March 2026) and UD-310 spec sheet.'},
  {id:'dpc600',name:'Duplo DPC-600 PKG Digital Die Cutter',kind:'digital die cutter',builtIn:true,ver:1,pending:true,defAlignX:'center',
   minW:0,minH:0,maxW:0,maxH:0,defSheetW:508,defSheetH:711.2,
@@ -1063,15 +1063,15 @@ function dsmMarks(W,H,o){const t=o.thick||3,inset=12,out={prims:[],white:[],info
 function ud310Marks(W,H,o){const t=o.thick||3,out={prims:[],white:[],info:{faces:[]}};
  const bar=(x0,x1,y0,y1)=>{out.prims.push({k:'fr',x:x0,y:y0,w:x1-x0,h:y1-y0});const wy0=Math.max(0,y0-1),wy1=Math.min(25,y1+1);out.white.push({k:'wr',x:x0-1,y:wy0,w:x1-x0+2,h:wy1-wy0})};
  bar(W/2-50,W/2+50,5,5+t);
- if(o.face==='up'||o.face==='both'){const cx=W/2-100;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face up: 100 mm left of centre')}
- if(o.face==='down'||o.face==='both'){const cx=W/2+76;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face down: 76 mm right of centre')}
+ if(o.face==='up'||o.face==='both'){const cx=W/2-100;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face up: 100 mm left of center')}
+ if(o.face==='down'||o.face==='both'){const cx=W/2+76;bar(cx-t/2,cx+t/2,5,25);out.info.faces.push('face down: 76 mm right of center')}
  return out}
 function dotMarks(W,H,o){const r=(o.size||3.2)/2;return{prims:[[20,20],[W-20,20],[20,H-45.4],[W-20,H-45.4]].map(([x,y])=>({k:'fc',x,y,r})),white:[]}}
 function cropMarkPrims(b,len,off,w){const[x0,y0,x1,y1]=b,P=[];for(const[x,y,sx,sy]of[[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]]){P.push({k:'ln',a:[x+sx*off,y],b:[x+sx*(off+len),y],w});P.push({k:'ln',a:[x,y+sy*off],b:[x,y+sy*(off+len)],w})}return P}
 function rotaryExtras(W,H,block,ex,want){const out=[];if(!ex)return out;
  if(ex.holes&&want.holes){const y=ex.holes.fromLead,r=ex.holes.r||1,half=ex.holes.spacing/2;
   out.push({key:'holes',label:'Plate holes',spot:'PLATE_HOLE',layer:'PLATE_HOLES',aci:6,cmyk:[0,1,0,0],col:'#FF00FF',circles:[[W/2-half,y,r],[W/2+half,y,r]],lines:[]});
-  out.push({key:'platemark',label:'Plate centre mark',spot:'PLATE_MARK',layer:'PLATE_MARK',aci:30,cmyk:[0,0.5,1,0],col:'#FF8000',circles:[],lines:[[[W/2,0],[W/2,3]]]})}
+  out.push({key:'platemark',label:'Plate center mark',spot:'PLATE_MARK',layer:'PLATE_MARK',aci:30,cmyk:[0,0.5,1,0],col:'#FF8000',circles:[],lines:[[[W/2,0],[W/2,3]]]})}
  if(ex.feed&&want.feed){const y=ex.feed.fromLead,half=ex.feed.len/2;
   if(block[1]>=y+2)out.push({key:'feed',label:'Feed knife (dummy cut)',spot:'PARTIAL',layer:'FEED_KNIFE',aci:4,cmyk:[0.7,0,0.1,0],col:'#00B8C8',circles:[],lines:[[[W/2-half,y],[W/2+half,y]]]});
   else out.push({key:'feed',skipped:true,label:'Feed knife (dummy cut)'})}
@@ -1469,7 +1469,7 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  ${Mc.prog?LF('presses','Presses per sheet','sel',[['auto','Auto (most up)'],['1','1 press'],['2','2 presses (progressive)'],['3','3 presses (progressive)']]):''}
  <div id="lCR"></div>
  ${LF('gx','Gap across')}${LF('gy','Gap along feed')}${LF('m.lead','Lead margin')}${LF('m.trail','Trail margin')}${LF('m.left','Left margin')}${LF('m.right','Right margin'+(m.refSide==='right'?' (non-operator)':''))}
- ${LF('alignX','Position across','sel',[['center','Centred'],['left','Toward left'],['right','Toward right'+(m.refSide==='right'?' (non-operator)':'')]])}${LF('alignY','Position along feed','sel',[['center','Centred'],['lead','Toward lead edge'],['trail','Toward trail edge']])}
+ ${LF('alignX','Position across','sel',[['center','Centered'],['left','Toward left'],['right','Toward right'+(m.refSide==='right'?' (non-operator)':'')]])}${LF('alignY','Position along feed','sel',[['center','Centered'],['lead','Toward lead edge'],['trail','Toward trail edge']])}
  ${LF('qty','Quantity (finished pieces)','int')}${LF('dedupe','Remove duplicate shared cut lines','chk')}${LF('show.guides','Show margins, presses and separation guides','chk')}</section>
  <section><details${S.layOpen&&S.layOpen.marks?' open':''} data-sec="marks"><summary><h2>Registration marks</h2></summary>
  ${LF('marks.shape','Mark type','sel',MARK_SHAPES)}`;
@@ -1479,7 +1479,7 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  else if(mk.shape!=='none')h+=LF('marks.size','Size')+LF('marks.stroke','Line weight (pt)','num')+LF('marks.anchor','Measured from','sel',[['sheet','Sheet edges'],['block','Die block']])+LF('marks.dx','From side')+LF('marks.dy','From lead / trail')
   +`<div class="cg">${[['ul','Lead-left'],['ur','Lead-right'],['ll','Trail-left'],['lr','Trail-right']].map(([k,t])=>LF('marks.corners.'+k,t,'chk')).join('')}</div>`+LF('marks.extra.on','Orientation mark (extra)','chk')
   +(mk.extra.on?LF('marks.extra.corner','Next to','sel',[['ul','Lead-left'],['ur','Lead-right'],['ll','Trail-left'],['lr','Trail-right']])+LF('marks.extra.shift','Orientation offset'):'');
- h+=LF('marks.color','Mark colour','sel',[['k','100% K'],['reg','Registration (all plates)']])+LF('marks.crop','Crop marks at the die block','chk')+LF('marks.slug','Job info line in the trail margin','chk')+LF('job','Job name','txt')+`</details></section>
+ h+=LF('marks.color','Mark color','sel',[['k','100% K'],['reg','Registration (all plates)']])+LF('marks.crop','Crop marks at the die block','chk')+LF('marks.slug','Job info line in the trail margin','chk')+LF('job','Job name','txt')+`</details></section>
  <section><details${S.layOpen&&S.layOpen.art?' open':''} data-sec="art"><summary><h2>Artwork (optional)</h2></summary>
  <p class="hint">Add the print artwork as a PDF the same size as the flat design (bleed outside the trim box is fine). It's stepped into every position on the preview and the print PDF.</p>
  <label class="btn sm up">Choose artwork PDF<input type="file" id="lArt" accept=".pdf,application/pdf" hidden></label> <button class="lnk" id="lArtX"${art?'':' hidden'}>Remove</button>
@@ -1487,10 +1487,10 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  ${LF('artBox','Finished size from','sel',[['trim','Trim box'],['crop','Crop box']])}${LF('artX','Nudge art right')}${LF('artY','Nudge art down')}${LF('bleed','Bleed')}
  ${LF('show.art','Show artwork in the preview','chk')}${LF('exp.proof','Add die lines to the print PDF (proof only)','chk')}</details></section>
  <section><details${S.layOpen&&S.layOpen.die?' open':''} data-sec="die"><summary><h2>Die file settings</h2></summary>
- <p class="hint">Spot colour and layer names used in the die PDF, print PDF and DXF.</p>
+ <p class="hint">Spot color and layer names used in the die PDF, print PDF and DXF.</p>
  ${DTYPES.map(t=>LF('exp.spot.'+t,LTYPES[t].label,'txt')).join('')}${LF('exp.spot.marks','Reg marks','txt')}
- ${LF('exp.dxfUnits','DXF units','sel',[['mm','Millimetres'],['in','Inches']])}${LF('exp.dxfMarks','Include reg marks in the die files','chk')}${LF('exp.dxfSheet','Include the sheet outline','chk')}
- ${m.dieExtras?`<p class="hint">${esc(Mc.name)} die extras:</p>${LF('exp.extras.holes','Plate holes and centre mark','chk')}${LF('exp.extras.feed','Feed knife (dummy cut)','chk')}${LF('exp.extras.wavy','Wavy tension lines','chk')}`:''}
+ ${LF('exp.dxfUnits','DXF units','sel',[['mm','Millimeters'],['in','Inches']])}${LF('exp.dxfMarks','Include reg marks in the die files','chk')}${LF('exp.dxfSheet','Include the sheet outline','chk')}
+ ${m.dieExtras?`<p class="hint">${esc(Mc.name)} die extras:</p>${LF('exp.extras.holes','Plate holes and center mark','chk')}${LF('exp.extras.feed','Feed knife (dummy cut)','chk')}${LF('exp.extras.wavy','Wavy tension lines','chk')}`:''}
  ${LF('exp.perfSpec','Perforation spec (e.g. 4T × 4T)','txt')}${LF('exp.notes','Notes for the die maker','txt')}</details></section>
  <section><h2>Export</h2>
  <div class="xg"><button class="btn" id="lxDie">Die PDF</button><button class="btn" id="lxDxf">Die DXF (zip)</button><button class="btn" id="lxPrint">Print PDF</button><button class="btn pri" id="lxPkg">Die-maker package</button></div>
@@ -1570,7 +1570,7 @@ function wrapTxt(t,n){const out=[];for(const para of String(t).split('\n')){let 
 
 /* ---------- exports ---------- */
 const lbase=()=>{const L=S.lay,n=LY?LY.lay.cols*LY.lay.rows:0;return((L.job||base()).replace(/[^\w\- .]+/g,'').trim().replace(/\s+/g,'-')||'die-layout')+`-${machine().id}-${n}up`};
-function dieNotesFor(c){const m=machine(),P=[];if(m.dieNotes)P.push(m.dieNotes);if(m.dieColorNote)P.push('Colours: '+m.dieColorNote);
+function dieNotesFor(c){const m=machine(),P=[];if(m.dieNotes)P.push(m.dieNotes);if(m.dieColorNote)P.push('Colors: '+m.dieColorNote);
  if(c.extras.length)P.push('Included: '+c.extras.map(e=>e.label.toLowerCase()).join(', ')+'.');
  if(c.align2)P.push(`This layout: W2 = ${fmtU(c.align2.W2)} so W1 on the die = ${fmtU(c.align2.W1)}.`);
  if(c.lay.presses>1)P.push(`Progressive pressing: this die is pressed ${c.lay.presses} times per sheet at ${fmtU(c.lay.interval)} intervals (other presses shown grey for reference only).`);
@@ -1645,7 +1645,7 @@ function setupLines(c){const m=machine(),Lr=[],L=S.lay;
  if(c.align2){Lr.push(`Width alignment: W2 (${m.refSide==='right'?'non-operator':'reference'} paper edge to nearest blade) = ${fmtU(c.align2.W2)}  ->  W1 on the die = ${fmtU(c.align2.W1)} (W2 = W1 + 15 mm)`);
   Lr.push(`Feed alignment suggestion: L2 = ${fmtU(c.align2.L2)} (trail edge of sheet to the trail-most blade line). Measure L1 on the die at the same blade and enter L1/L2 in the PC CONTROLLER.`);
   if(c.lay.presses>1){Lr.push(`Progressive pressing: ${c.lay.presses} presses, interval ${fmtU(c.lay.interval)}. Trail edge of sheet to the trail-most blade of each press block:`);c.align2.pressL2.forEach((v,i)=>Lr.push(`  Press block ${i+1} (counting from the lead edge): ${fmtU(v)}`))}}
- if(c.ud310){Lr.push(`UD-310 registration marks: Y mark 100 x 3 mm centred, 5 mm from the lead edge; X mark 3 x 20 mm, 5 mm from the lead edge (${c.ud310.faces.join('; ')}).`);Lr.push(`First cut is ${fmtU(c.lay.block[1])} from the lead edge (25 mm minimum with marks).`)}
+ if(c.ud310){Lr.push(`UD-310 registration marks: Y mark 100 x 3 mm centered, 5 mm from the lead edge; X mark 3 x 20 mm, 5 mm from the lead edge (${c.ud310.faces.join('; ')}).`);Lr.push(`First cut is ${fmtU(c.lay.block[1])} from the lead edge (25 mm minimum with marks).`)}
  if(m.speeds)Lr.push(`Speed: ${(m.speeds[L.speedIdx]||m.speeds[0]).join(' - up to ')} sheets/hr`);
  if(c.dsm){Lr.push(`Registration marks (REGISTRATION MARK KIT): black strips ${fmtU(L.marks.size)} wide, 12 mm in from the ${m.refSide==='left'?'left':'right (non-operator)'} edge.`);
   Lr.push(`  Fixed-side width mark (scanner 1): ${c.dsm.fixed[0]}-${c.dsm.fixed[1]} mm from the lead edge`);if(c.dsm.moving)Lr.push(`  Moving-side width mark (scanner 2): ${c.dsm.moving[0]}-${c.dsm.moving[1]} mm from the lead edge (set mark scanner 2 here)`);
@@ -1685,7 +1685,7 @@ function zipB(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
 /* ---------- machine profile editor (import / export JSON) ---------- */
 let editing=null;
 const PF=[['name','Machine name','line'],['_h','Sheet limits'],['minW','Min width','len'],['minH','Min length','len'],['maxW','Max width','len'],['maxH','Max length','len'],['defSheetW','Default width','len'],['defSheetH','Default length','len'],
- ['maxCutW','Max cutting area width','len'],['maxCutH','Max cutting area length','len'],['maxRuleLen','Max blade length per press','len'],['refSide','Width reference edge','sel:right=Right (non-operator),left=Left,=None'],['defAlignX','Default position across','sel:center=Centred,right=Toward right edge,left=Toward left edge'],
+ ['maxCutW','Max cutting area width','len'],['maxCutH','Max cutting area length','len'],['maxRuleLen','Max blade length per press','len'],['refSide','Width reference edge','sel:right=Right (non-operator),left=Left,=None'],['defAlignX','Default position across','sel:center=Centered,right=Toward right edge,left=Toward left edge'],
  ['_h','Stock & speed (0 = no limit)'],['minGsm','Min gsm','num'],['maxGsm','Max gsm','num'],['maxCaliper','Max caliper (mm)','num'],['speed','Speed (sheets/hr)','num'],
  ['_h','Die-cut only: clearances & gaps'],['minLead','Min lead','len'],['minTrail','Min trail','len'],['minLeft','Min left','len'],['minRight','Min right','len'],['defLead','Default lead','len'],['defTrail','Default trail','len'],['defLeft','Default left','len'],['defRight','Default right','len'],
  ['minGutterX','Min gap across','len'],['minGutterY','Min gap along feed','len'],['defGutterX','Default gap across','len'],['defGutterY','Default gap along feed','len'],['allowShared','Allow zero gap','chk'],
@@ -1694,7 +1694,7 @@ const PF=[['name','Machine name','line'],['_h','Sheet limits'],['minW','Min widt
  ['sep.unitPitch','Min unit-to-unit pitch','len'],['sep.guidePitch','Min guide-to-unit pitch','len'],['sep.guideOffset','Guide outside item edge','len'],['sep.minGsm','Min gsm for separation','num'],['sep.minItemLen','Min item length (feed)','len'],['sep.minItemW','Min item width (across)','len'],['sep.speed','Speed with separation (sheets/hr)','num'],
  ['_h','Registration marks'],['marks.shape','Shape','sel:'+MARK_SHAPES.map(q=>q.join('=')).join(',')],['marks.anchor','Relative to','sel:sheet=Sheet edges,block=Die block'],['marks.size','Size / strip width','len'],['marks.dx','From side','len'],['marks.dy','From lead/trail','len'],['marks.stroke','Line weight (pt)','num'],
  ['marks.corners.ul','Lead-L','chk'],['marks.corners.ur','Lead-R','chk'],['marks.corners.ll','Trail-L','chk'],['marks.corners.lr','Trail-R','chk'],['marks.extra.on','Orientation mark','chk'],['marks.extra.corner','Next to','sel:ul=Lead-L,ur=Lead-R,ll=Trail-L,lr=Trail-R'],['marks.extra.shift','Orientation offset','len'],
- ['marks.color','Mark colour','sel:k=100% K,reg=Registration'],['marks.crop','Crop marks','chk'],['marks.slug','Job info line','chk'],['_h','Notes'],['notes','Notes shown to users','text'],['dieNotes','Die board notes (printed on the die PDF)','text']];
+ ['marks.color','Mark color','sel:k=100% K,reg=Registration'],['marks.crop','Crop marks','chk'],['marks.slug','Job info line','chk'],['_h','Notes'],['notes','Notes shown to users','text'],['dieNotes','Die board notes (printed on the die PDF)','text']];
 const getP=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o),setP=(o,p,v)=>{const ks=p.split('.'),last=ks.pop(),t=ks.reduce((x,k)=>x[k]==null?(x[k]={}):x[k],o);t[last]=v};
 function openProfiles(){editing=clone(machine());fillPSel();renderPForm();$('#pModal').hidden=false;$('#pSel').focus()}
 function fillPSel(){$('#pSel').innerHTML=PROFILES.map(p=>`<option value="${esc(p.id)}"${editing&&p.id===editing.id?' selected':''}>${esc(p.name)}${p.builtIn?'':' (custom)'}</option>`).join('')}
