@@ -1824,7 +1824,7 @@ const shown=()=>Object.entries(TPL).filter(([k])=>!CATALOG.hidden.includes(k));
 function buildGallery(){$('#galPop').innerHTML=CATALOG.popular.filter(k=>TPL[k]&&!CATALOG.hidden.includes(k)).map(k=>gcard([k,TPL[k]])).join('');
  gal.innerHTML=shown().sort((a,b)=>'bsgp'.indexOf(a[1].g)-'bsgp'.indexOf(b[1].g)).map(gcard).join('');$('#popWrap').querySelector('.ghead').hidden=!$('#galPop').children.length;if(typeof filterGal==='function')filterGal()}
 buildGallery();
-if(location.protocol!=='file:')fetch('catalog.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v)return;window.__published=j;if(catLocal)return;CATALOG=Object.assign(CAT0(),j);catSource='published catalog.json';applyCatalog();buildGallery();if(document.body.classList.contains('admin'))renderAdmin()}).catch(()=>{});
+if(location.protocol!=='file:')fetch('catalog.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v)return;window.__published=j;if(catLocal)return;CATALOG=Object.assign(CAT0(),j);catSource='published catalog.json';applyCatalog();buildGallery();if(document.body.classList.contains('admin')&&admOK())renderAdmin()}).catch(()=>{});
 $('#cats').innerHTML=CATS.map(([g,t])=>`<button data-c="${g}" aria-pressed="${g===cat}">${t}</button>`).join('');
 function filterGal(){const q=$('#q').value.trim().toLowerCase();let n=0;$('#popWrap').hidden=!!q||cat!=='all';
  $$('#gal .gcard').forEach(b=>{const T=TPL[b.dataset.t];if(!T)return;const m=(cat==='all'||T.g===cat)&&(!q||(T.name+' '+(DESC[b.dataset.t]||'')).toLowerCase().includes(q));b.hidden=!m;if(m)n++});
@@ -1852,7 +1852,7 @@ const miniDie=k=>{try{const o=gen({...DEF,...TPL[k].def,tpl:k});return `<svg vie
 function renderAdmin(){const C=CATALOG,all=Object.keys(TPL),pre=adminPre||{},cur=TPL[S.tpl];
  const pop=C.popular.filter(k=>TPL[k]);
  let h=`<div class="ahead"><button class="lnk back" data-a="home">← Gallery</button><h2>Admin · Design catalog</h2>
-  <button class="btn sm" data-a="export">Export catalog.json</button><button class="btn sm" data-a="import">Import…</button><button class="btn sm" data-a="reset">Reset</button><input type="file" id="admIn" accept=".json,application/json" hidden></div>
+  <button class="btn sm" data-a="export">Export catalog.json</button><button class="btn sm" data-a="import">Import…</button><button class="btn sm" data-a="reset">Reset</button><button class="btn sm" data-a="lock">Lock</button><input type="file" id="admIn" accept=".json,application/json" hidden></div>
   <p class="hint">Using: <b>${esc(catSource)}</b>. Changes save in this browser straight away. To give everyone the same catalog, export <b>catalog.json</b> and put it in the GitHub repo next to index.html; browsers without their own edits load it automatically.</p>
   <section class="card"><h3>Most popular <span class="hint">(${pop.length}, shown in this order at the top of the gallery)</span></h3><div class="alist">
   ${pop.map((k,i)=>`<div class="prow"><span class="n">${i+1}</span><b>${esc(TPL[k].name)}</b>${C.hidden.includes(k)?'<span class="tag2">hidden</span>':''}<button class="btn sm icon" data-a="up" data-k="${k}" aria-label="Move ${esc(TPL[k].name)} up"${i?'':' disabled'}>↑</button><button class="btn sm icon" data-a="down" data-k="${k}" aria-label="Move ${esc(TPL[k].name)} down"${i<pop.length-1?'':' disabled'}>↓</button><button class="btn sm" data-a="unpop" data-k="${k}">Remove</button></div>`).join('')||'<p class="hint">Nothing here: the Most popular row is hidden.</p>'}
@@ -1873,12 +1873,20 @@ function renderAdmin(){const C=CATALOG,all=Object.keys(TPL),pre=adminPre||{},cur
   <span class="acts"><button class="btn sm" data-a="togpop" data-k="${k}" aria-pressed="${ip}">${ip?'★ Popular':'☆ Popular'}</button><button class="btn sm" data-a="toghide" data-k="${k}">${hid?'Show':'Hide'}</button><button class="btn sm" data-a="open" data-k="${k}">Open</button>
   ${T.custom?`<button class="btn sm" data-a="upd" data-k="${k}"${baseOf(S.tpl)===T.base?'':' disabled title="Open this template, change it, then update"'}>Update from current</button><button class="btn sm danger" data-a="del" data-k="${k}">Delete</button>`:''}</span></div>`}).join('')||'<p class="hint">No designs match.</p>';
  h+=`</div></section>`;$('#admin').innerHTML=h}
-function showAdmin(pre){adminPre=pre||null;document.body.classList.remove('home');document.body.classList.add('admin');document.title='Admin · Dieline Studio';renderAdmin();window.scrollTo(0,0)}
+/* admin password gate (hash only; unlock lasts for this browser tab) */
+const ADM_H='4e06807fe025b13a090a25ecc576f2afa7fd298f12ec12ed171a700ff6b40593';
+const admOK=()=>{try{return sessionStorage.getItem('dieline-admin')===ADM_H}catch(e){return false}};
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showAdminGate(pre){adminPre=pre||null;document.body.classList.remove('home');document.body.classList.add('admin');document.title='Admin · Dieline Studio';
+ $('#admin').innerHTML=`<div class="ahead"><button class="lnk back" data-a="home">← Gallery</button><h2>Admin · Design catalog</h2></div><section class="card" style="max-width:420px"><h3>Admin password</h3><form id="admGate" class="aform" style="grid-template-columns:1fr"><label>Password<input id="admPw" type="password" autocomplete="current-password" required></label><p class="hint" id="admErr" role="alert"></p><div><button class="btn sm pri" type="submit">Unlock</button></div></form></section>`;
+ $('#admPw').focus();$('#admGate').onsubmit=async e=>{e.preventDefault();const h=await sha256($('#admPw').value);if(h===ADM_H){try{sessionStorage.setItem('dieline-admin',h)}catch(err){}renderAdmin();if(adminPre&&$('#admName')){$('#admName').focus();$('#admName').select()}}else{$('#admErr').textContent='That password is not right.';$('#admPw').select()}}}
+function showAdmin(pre){if(!admOK()){showAdminGate(pre);return}adminPre=pre||null;document.body.classList.remove('home');document.body.classList.add('admin');document.title='Admin · Dieline Studio';renderAdmin();window.scrollTo(0,0)}
 function catChanged(){applyCatalog();saveCatalog();buildGallery();renderAdmin()}
 function addTemplate(params){const name=$('#admName').value.trim(),base=$('#admBase').value;if(!name){toast('Give the template a name first');$('#admName').focus();return}
  const id='c'+Date.now().toString(36);CATALOG.custom.push({id,name,base,desc:$('#admDesc').value.trim(),g:$('#admG').value||'',params});if($('#admPop').checked)CATALOG.popular.push(id);adminPre=null;catChanged();toast('Template added: '+name)}
 $('#admin').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,C=CATALOG,P=C.popular;
  if(a==='home'){go('gallery');return}
+ if(a==='lock'){try{sessionStorage.removeItem('dieline-admin')}catch(err){}go('gallery');toast('Admin locked');return}
  if(a==='open'){go(k);return}
  if(a==='export'){const blob=new Blob([JSON.stringify(CATALOG,null,2)],{type:'application/json'});give('catalog.json',blob,'application/json');return}
  if(a==='import'){$('#admIn').click();return}
@@ -1901,7 +1909,7 @@ $('#admin').addEventListener('change',e=>{const t=e.target;
  applyCatalog();saveCatalog();buildGallery()});
 $('#admin').addEventListener('input',e=>{if(e.target.id==='admQ'){adminQ=e.target.value;const pos=e.target.selectionStart;renderAdmin();const q=$('#admQ');q.focus();q.setSelectionRange(pos,pos)}});
 $('#adminLink').onclick=()=>{setHash('admin');showAdmin()};
-$('#saveTpl').onclick=()=>{setHash('admin');showAdmin({base:baseOf(S.tpl),name:TPL[S.tpl].custom?'':TPL[S.tpl].name+' (custom)',desc:''});$('#admName').focus();$('#admName').select()};
+$('#saveTpl').onclick=()=>{setHash('admin');showAdmin({base:baseOf(S.tpl),name:TPL[S.tpl].custom?'':TPL[S.tpl].name+' (custom)',desc:''});if($('#admName')){$('#admName').focus();$('#admName').select()}};
 
 $('#back').onclick=()=>go('gallery');$('#homeLink').onclick=e=>{e.preventDefault();go('gallery')};
 window.addEventListener('hashchange',route);
