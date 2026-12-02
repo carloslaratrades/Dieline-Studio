@@ -91,10 +91,17 @@ main{padding:16px;display:grid;gap:16px;align-content:start}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gl{fill:none;stroke:var(--grid)}.glue path{fill:var(--glue);fill-opacity:.5}.wfill path{fill:var(--win)}
 .cut path{fill:none;stroke:var(--cut);stroke-linejoin:round;stroke-linecap:round}.crease path{fill:none;stroke:var(--crease)}.perf path{fill:none;stroke:var(--perf)}.hit{fill:transparent;stroke:transparent;cursor:move;pointer-events:all}.hit:hover,.hit.on{stroke:var(--acc);fill:var(--acc);fill-opacity:.08}
-.dtip{position:absolute;right:12px;top:12px;background:var(--ink);color:var(--panel);border-radius:8px;padding:5px 10px;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
+.dtip{position:absolute;right:12px;top:58px;background:var(--ink);color:var(--panel);border-radius:8px;padding:5px 10px;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
 .emb path{fill:var(--emb);fill-opacity:.18;stroke:var(--emb)}
 .lbl text{fill:var(--lbl);font-family:Inter,sans-serif;font-weight:500;text-anchor:middle;dominant-baseline:middle}
 .chips{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
+.vtog{position:absolute;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:calc(100% - 24px);z-index:2}
+.vtog .grp{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.vtog .grp button,.vtog .grp label{border:0;border-right:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:13px;padding:0 10px;min-height:32px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.vtog .grp>:last-child{border-right:0}.vtog .grp button[aria-pressed=true]{background:var(--acc);color:#fff}.vtog .grp button[aria-pressed=true] i{background:#fff}
+.vtog i{width:8px;height:8px;border-radius:2px;background:currentColor;display:inline-block;opacity:.8}.vtog .op{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);padding:0 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:32px}.vtog .op input{width:80px}
+.stage.movingart{cursor:move}
+@media(min-width:900px){.stage .chips{max-width:calc(100% - 470px)}}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
 .legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:calc(100% - 190px)}
@@ -228,6 +235,7 @@ body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom 
   <div class="stage" id="stage">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-label="Dieline preview"></svg>
     <div class="chips" id="chips"></div>
+    <div class="vtog" id="vtog" role="toolbar" aria-label="Show on canvas"></div><input type="file" id="artIn2" accept=".pdf,application/pdf" hidden>
     <div class="legend"><span><i class="sw c"></i>Cut</span><span><i class="sw k"></i>Crease</span><span><i class="sw p"></i>Perf</span><span><i class="sw g"></i>Glue</span><span><i class="sw w"></i>Window</span><span><i class="sw e"></i>Emboss</span></div>
     <div class="zoom"><button id="rl" class="rotb" title="Rotate design 90° counter-clockwise" aria-label="Rotate design left">⟲ 90°</button><button id="rr" class="rotb" title="Rotate design 90° clockwise" aria-label="Rotate design right">⟳ 90°</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf">Fit</button></div>
   </div>
@@ -922,12 +930,14 @@ function renderWins(){const names=geo?geo.panels.map(q=>q.n):[];
 const stage=$('#stage'),svg=$('#svg');let geo=null,vb={x:0,y:0,w:100,h:100};
 function labelsSVG(o){return o.labels.map(l=>`<text x="${l.x.toFixed(2)}" y="${l.y.toFixed(2)}" font-size="${l.s.toFixed(2)}"${l.r?` transform="rotate(${l.r} ${l.x.toFixed(2)} ${l.y.toFixed(2)})"`:''}>${esc(l.t)}</text>`).join('')}
 const paths=(ps,z='')=>ps.map(p=>`<path d="${D(p)}${z}"/>`).join('');
-function draw(){if(view==='layout'){drawLayout();return}
+function draw(){renderVtog();if(view==='layout'){drawLayout();return}const dv=S.dview;
+ let artS='';if(art&&art.img&&dv.art){const b=artBox(),v=art.img.view,x0=(v[0]-b.x)*PT+(+S.lay.artX||0),y0=(b.y+b.h-v[3])*PT+(+S.lay.artY||0);
+  artS=`<image href="${art.img.url}" x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${((v[2]-v[0])*PT).toFixed(3)}" height="${((v[3]-v[1])*PT).toFixed(3)}" preserveAspectRatio="none" opacity="${dv.op}"/>`}
  svg.innerHTML=`<defs><pattern id="gr" width="10" height="10" patternUnits="userSpaceOnUse"><path class="gl" d="M10 0H0V10"/></pattern></defs>
- <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>
- <g class="glue">${paths(geo.glue,'Z')}</g><g class="wfill">${paths(geo.win,'Z')}</g>
- <g class="lbl">${S.labels?labelsSVG(geo):''}</g>
- <g class="crease" id="gC">${paths(geo.crease)}</g><g class="perf" id="gP">${paths(geo.perf)}</g><g class="perf" id="gF">${paths(geo.fperf)}</g><g class="cut" id="gK">${paths(geo.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${geo.emb.map(D).join('')}"/></g><g id="hits">${geo.sel.map((q,k)=>`<path class="hit${drag&&drag.k===k?' on':''}" data-sel="${k}" d="${D(q.pts)}Z"><title>${esc(q.lab)} · drag to move</title></path>`).join('')}</g>`;
+ <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/>${artS}
+ ${dv.die?`<g class="glue">${paths(geo.glue,'Z')}</g><g class="wfill"${artS?' opacity="0.35"':''}>${paths(geo.win,'Z')}</g>
+ <g class="lbl">${S.labels&&!artS?labelsSVG(geo):''}</g>
+ <g class="crease" id="gC">${paths(geo.crease)}</g><g class="perf" id="gP">${paths(geo.perf)}</g><g class="perf" id="gF">${paths(geo.fperf)}</g><g class="cut" id="gK">${paths(geo.cut)}</g><g class="emb" id="gE"><path fill-rule="evenodd" d="${geo.emb.map(D).join('')}"/></g>`:''}<g id="hits">${geo.sel.map((q,k)=>`<path class="hit${drag&&drag.k===k?' on':''}" data-sel="${k}" d="${D(q.pts)}Z"><title>${esc(q.lab)} · drag to move</title></path>`).join('')}</g>`;
  setVB()}
 function setVB(){const r=stage.getBoundingClientRect();if(!r.width)return;const k=r.width/vb.w;
  svg.querySelectorAll('[data-sw]').forEach(e=>{e.setAttribute('stroke-width',e.dataset.sw/k);if(e.dataset.da)e.setAttribute('stroke-dasharray',e.dataset.da.split(' ').map(v=>v/k).join(' '))});svg.querySelectorAll('[data-fs]').forEach(e=>e.setAttribute('font-size',e.dataset.fs/k));
@@ -935,9 +945,9 @@ function setVB(){const r=stage.getBoundingClientRect();if(!r.width)return;const 
  const gK=$('#gK'),gC=$('#gC'),gP=$('#gP'),gl=svg.querySelector('.gl');
  if(gK)gK.setAttribute('stroke-width',1.6/k);if(gC){gC.setAttribute('stroke-width',1.4/k);gC.setAttribute('stroke-dasharray',`${6/k} ${4/k}`)}
  if(gP){gP.setAttribute('stroke-width',1.8/k);gP.setAttribute('stroke-dasharray',`${2/k} ${3/k}`)}const gF=$('#gF');if(gF)gF.setAttribute('stroke-width',1.6/k);const gE=$('#gE');if(gE)gE.setAttribute('stroke-width',1.2/k);const gH=$('#hits');if(gH){gH.setAttribute('stroke-width',2/k);gH.setAttribute('stroke-dasharray',`${5/k} ${3/k}`)}if(gl)gl.setAttribute('stroke-width',1/k)}
-function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+64,y0:-52}:{w:geo.w,h:geo.h,y0:0};
- let w=E.w*1.1,h=E.h*1.1+0.0001;const ar=r.width/r.height;if(w/h<ar)w=h*ar;else h=w/ar;
- vb={x:E.w/2-w/2,y:E.y0+E.h/2-h/2,w,h};setVB()}
+function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+30,y0:-26}:{w:geo.w,h:geo.h,y0:0};
+ const top=r.width<600?12:56,bot=r.width<600?12:56,sc=Math.min(r.width*0.94/E.w,Math.max(40,r.height-top-bot)*0.96/E.h),w=r.width/sc,h=r.height/sc;
+ vb={x:E.w/2-w/2,y:E.y0-top/sc-((r.height-top-bot)/sc-E.h)/2,w,h};setVB()}
 function zoomAt(ux,uy,f){vb.x=ux-(ux-vb.x)*f;vb.y=uy-(uy-vb.y)*f;vb.w*=f;vb.h*=f;setVB()}
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  zoomAt(vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h,Math.exp(e.deltaY*0.0015))},{passive:false});
@@ -949,16 +959,19 @@ function syncDragInputs(q){const set=(id,v)=>{const el=$(id);if(el&&document.act
  else if(q.t==='e'){set(`#e${q.i}dx`,S.emb[q.i].dx);set(`#e${q.i}dy`,S.emb[q.i].dy)}
  else if(q.t==='p')set(`#p${q.i}pos`,S.perfs[q.i].pos);else set('#f-winY',S.winY)}
 function tipText(q){const t=selTarget(q);if(q.t==='p')return `${q.lab} · ${fmt(t.pos)} ${S.unit} from center`;if(q.t==='cw')return `Front window · ${fmt(t.winY)} ${S.unit} down`;return `${q.lab} · ${fmt(t.dx)} right, ${fmt(t.dy)} down (${S.unit})`}
-stage.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-sel]');if(h&&geo.sel[+h.dataset.sel]){const k=+h.dataset.sel,q=geo.sel[k],t=selTarget(q);
+let artDrag=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.vtog,.zoom,.legend'))return;if(S.dview.move&&art){artDrag={x0:e.clientX,y0:e.clientY,ax:+S.lay.artX||0,ay:+S.lay.artY||0};stage.setPointerCapture(e.pointerId);e.preventDefault();return}const h=e.target.closest&&e.target.closest('[data-sel]');if(h&&geo.sel[+h.dataset.sel]){const k=+h.dataset.sel,q=geo.sel[k],t=selTarget(q);
   drag={k,q,x0:e.clientX,y0:e.clientY,b:q.t==='p'?{pos:+t.pos||0}:q.t==='cw'?{winY:+t.winY||0}:{dx:+t.dx||0,dy:+t.dy||0}};stage.setPointerCapture(e.pointerId);e.preventDefault();
   let tip=$('#dtip');if(!tip){tip=document.createElement('div');tip.id='dtip';tip.className='dtip';stage.appendChild(tip)}tip.textContent=tipText(q);return}
  if(e.target.closest('button'))return;pan={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);stage.classList.add('drag')});
-stage.addEventListener('pointermove',e=>{if(drag){const r=stage.getBoundingClientRect();let mx=(e.clientX-drag.x0)*vb.w/r.width,my=(e.clientY-drag.y0)*vb.h/r.height;
+stage.addEventListener('pointermove',e=>{if(artDrag){const r=stage.getBoundingClientRect();let mx=(e.clientX-artDrag.x0)*vb.w/r.width,my=(e.clientY-artDrag.y0)*vb.h/r.height;if(e.shiftKey){if(Math.abs(mx)>Math.abs(my))my=0;else mx=0}
+  if(view==='layout'&&LY&&LY.lay.rot)[mx,my]=[my,-mx];S.lay.artX=Math.round((artDrag.ax+mx)*10)/10;S.lay.artY=Math.round((artDrag.ay+my)*10)/10;draw();const t=$('#dtip')||(()=>{const d=document.createElement('div');d.id='dtip';d.className='dtip';stage.appendChild(d);return d})();t.textContent=`Artwork ${fmt(S.lay.artX)} → · ${fmt(S.lay.artY)} ↓ ${S.unit}`;return}
+ if(drag){const r=stage.getBoundingClientRect();let mx=(e.clientX-drag.x0)*vb.w/r.width,my=(e.clientY-drag.y0)*vb.h/r.height;
   if(e.shiftKey){if(Math.abs(mx)>Math.abs(my))my=0;else mx=0}[mx,my]=unrot(mx,my);const q=drag.q,t=selTarget(q);
   if(q.t==='p'){const pf=S.perfs[q.i];pf.pos=r5(drag.b.pos+(pf.dir==='v'?mx:my))}else if(q.t==='cw')S.winY=r5(drag.b.winY+my);else{t.dx=r5(drag.b.dx+mx);t.dy=r5(drag.b.dy+my)}
   geo=gen(S);draw();syncDragInputs(q);const tip=$('#dtip');if(tip)tip.textContent=tipText(q);return}
  if(!pan)return;const r=stage.getBoundingClientRect();vb.x-=(e.clientX-pan.x)*vb.w/r.width;vb.y-=(e.clientY-pan.y)*vb.h/r.height;pan={x:e.clientX,y:e.clientY};setVB()});
-const endPan=()=>{if(drag){drag=null;const tip=$('#dtip');if(tip)tip.remove();update(false);return}pan=null;stage.classList.remove('drag')};stage.addEventListener('pointerup',endPan);stage.addEventListener('pointercancel',endPan);
+const endPan=()=>{if(artDrag){artDrag=null;const tip=$('#dtip');if(tip)tip.remove();save();if(view==='layout'){const a=$('#l-artX'),b=$('#l-artY');if(a)a.value=fmt(S.lay.artX);if(b)b.value=fmt(S.lay.artY)}return}if(drag){drag=null;const tip=$('#dtip');if(tip)tip.remove();update(false);return}pan=null;stage.classList.remove('drag')};stage.addEventListener('pointerup',endPan);stage.addEventListener('pointercancel',endPan);
 const rotBy=d=>{S.drot=String(((+S.drot||0)+d+360)%360);const el=$('#f-drot');if(el)el.value=S.drot;update();toast(S.drot==='0'?'Design back to 0°':'Design rotated '+S.drot+'°')};
 $('#rl').onclick=()=>rotBy(-90);$('#rr').onclick=()=>rotBy(90);
 $('#zi').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.8);$('#zo').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.25);$('#zf').onclick=fit;
@@ -1023,8 +1036,9 @@ const LSHEETS=[['20 × 28 in',508,711.2],['20 × 26 in',508,660.4],['19 × 25 in
 const LDEF=()=>{const m=DEF_PROFILES[0];return{v:2,machine:'dsm1000',mode:'diecut',sheetW:m.defSheetW,sheetH:m.defSheetH,rot:'auto',presses:'auto',cols:0,rows:0,gx:3,gy:3,
  m:{lead:10,trail:10,left:10,right:33},alignX:'right',alignY:'center',qty:0,sepExtra:false,gsm:'',caliper:'',speedIdx:0,bleed:3.175,dedupe:true,artX:0,artY:0,artBox:'trim',job:'',
  marks:clone(m.marks),exp:{spot:{cut:'CUT',crease:'CREASE',perf:'PERF',emboss:'EMBOSS',deboss:'DEBOSS',marks:'REG_MARKS'},dxfUnits:'mm',perfSpec:'',notes:'',dxfMarks:true,dxfSheet:true,proof:false,extras:{holes:true,feed:true,wavy:true}},
- show:{art:true,guides:true}}};
+ show:{art:true,die:true,marks:true,guides:true}}};
 if(!S.lay||S.lay.v!==2)S.lay=LDEF();else S.lay=deepMerge(LDEF(),S.lay);
+S.dview=Object.assign({art:true,die:true,op:0.85,move:false},S.dview||{});S.lay.show=Object.assign({art:true,die:true,marks:true,guides:true},S.lay.show);
 const machine=()=>PROFILES.find(p=>p.id===S.lay.machine)||PROFILES[0];
 const hasSep=m=>!!(m&&m.sep&&m.sep.enabled);
 const isSep=()=>S.lay.mode==='separation'&&hasSep(machine());
@@ -1486,12 +1500,12 @@ function drawLayout(){LY=computeLayout();const c=LY,lay=c.lay,L=S.lay,W=L.sheetW
  <rect class="sheetbg" x="0" y="0" width="${W}" height="${H}" vector-effect="non-scaling-stroke"/>`;
  if(sh.guides)s+=`<path class="lmarg" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z M${mg.left} ${mg.lead}V${H-mg.trail}H${W-mg.right}V${mg.lead}Z"/><rect class="lguide" x="${mg.left}" y="${mg.lead}" width="${Math.max(0,W-mg.left-mg.right)}" height="${Math.max(0,H-mg.lead-mg.trail)}" vector-effect="non-scaling-stroke"/>`;
  s+=artG;
- if(sh.guides&&c.markWhite.length)s+=`<g class="lwhite">${c.markWhite.map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`).join('')}</g>`;
- s+=`<g class="emb" id="gE"><path fill-rule="evenodd" d="${[...bt.emboss,...bt.deboss].map(p=>D(p)+'Z').join('')}"/></g><g class="crease" id="gC">${paths(bt.crease)}</g><g class="perf" id="gP">${paths(bt.perf)}</g><g class="cut" id="gK">${paths(bt.cut)}</g>`;
- for(const e of c.extras)s+=`<g fill="none" stroke="${e.col}" data-sw="1.4">${e.circles.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}${e.lines.map(p=>`<path d="${D(p)}"/>`).join('')}</g>`;
+ if(sh.guides&&sh.marks!==false&&c.markWhite.length)s+=`<g class="lwhite">${c.markWhite.map(q=>`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`).join('')}</g>`;
+ if(sh.die!==false){s+=`<g class="emb" id="gE"><path fill-rule="evenodd" d="${[...bt.emboss,...bt.deboss].map(p=>D(p)+'Z').join('')}"/></g><g class="crease" id="gC">${paths(bt.crease)}</g><g class="perf" id="gP">${paths(bt.perf)}</g><g class="cut" id="gK">${paths(bt.cut)}</g>`;
+ for(const e of c.extras)s+=`<g fill="none" stroke="${e.col}" data-sw="1.4">${e.circles.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}${e.lines.map(p=>`<path d="${D(p)}"/>`).join('')}</g>`}
  if(sh.guides&&lay.presses>1)lay.pressBlocks.forEach((b,i)=>{const pd=2.5;s+=`<rect x="${b[0]-pd}" y="${b[1]-pd}" width="${b[2]-b[0]+2*pd}" height="${b[3]-b[1]+2*pd}" fill="none" stroke="#0057B8" data-sw="1.5" data-da="8 4"/>`+lab(b[0]-pd,b[1]-pd-1.5,i?`Press ${i+1} · same die`:'Press 1 · this is the die','#0057B8')});
  if(sh.guides&&c.sepPos)for(const q of c.sepPos)s+=`<path d="M${q.x} -2V${H+2}" stroke="#7C3AED" fill="none" data-sw="1.5" data-da="6 4"/>`+lab(q.x,-3,q.t,'#7C3AED','middle');
- s+=`<g class="marks">${c.markPrims.concat(c.cropPrims).map(prim).join('')}${c.slugText?`<text x="${c.slugPos[0]}" y="${c.slugPos[1]}" font-size="2.1" style="fill:#333">${esc(c.slugText)}</text>`:''}</g>`;
+ if(sh.marks!==false)s+=`<g class="marks">${c.markPrims.concat(c.cropPrims).map(prim).join('')}${c.slugText?`<text x="${c.slugPos[0]}" y="${c.slugPos[1]}" font-size="2.1" style="fill:#333">${esc(c.slugText)}</text>`:''}</g>`;
  s+=`<text x="${W/2}" y="${c.sepPos?-22:-9}" data-fs="11" text-anchor="middle" style="fill:var(--acc)" font-weight="600">▲ LEAD EDGE · FEED DIRECTION ▼</text>`;
  svg.innerHTML=s;setVB();layChips();layChecks();layCR();layCard()}
 function layChips(){const c=LY,lay=c.lay,L=S.lay,m=rules(),n=lay.cols*lay.rows,q=+L.qty||0,sp=m.speeds?(m.speeds[L.speedIdx]||m.speeds[0])[1]:m.speed;
@@ -1544,7 +1558,7 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  <div id="lCR"></div>
  ${LF('gx','Gap across')}${LF('gy','Gap along feed')}${LF('m.lead','Lead margin')}${LF('m.trail','Trail margin')}${LF('m.left','Left margin')}${LF('m.right','Right margin'+(m.refSide==='right'?' (non-operator)':''))}
  ${LF('alignX','Position across','sel',[['center','Centered'],['left','Toward left'],['right','Toward right'+(m.refSide==='right'?' (non-operator)':'')]])}${LF('alignY','Position along feed','sel',[['center','Centered'],['lead','Toward lead edge'],['trail','Toward trail edge']])}
- ${LF('qty','Quantity (finished pieces)','int')}${LF('dedupe','Remove duplicate shared cut lines','chk')}${LF('show.guides','Show margins, presses and separation guides','chk')}</section>
+ ${LF('qty','Quantity (finished pieces)','int')}${LF('dedupe','Remove duplicate shared cut lines','chk')}</section>
  <section><details${S.layOpen&&S.layOpen.marks?' open':''} data-sec="marks"><summary><h2>Registration marks</h2></summary>
  ${LF('marks.shape','Mark type','sel',MARK_SHAPES)}`;
  if(mk.shape==='dsm')h+=LF('marks.size','Strip width')+LF('marks.movingStart','Moving-side mark start (0 = auto)','int')+`<p class="hint">Strips sit 12 mm in from the ${m.refSide==='left'?'left':'right (non-operator)'} edge with their white keep-clear areas (shown green).</p>`;
@@ -1559,7 +1573,7 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  <label class="btn sm up">Choose artwork PDF<input type="file" id="lArt" accept=".pdf,application/pdf" hidden></label> <button class="lnk" id="lArtX"${art?'':' hidden'}>Remove</button>
  <p class="hint" id="lArtS"></p>
  ${LF('artBox','Finished size from','sel',[['trim','Trim box'],['crop','Crop box']])}${LF('artX','Nudge art right')}${LF('artY','Nudge art down')}${LF('bleed','Bleed')}
- ${LF('show.art','Show artwork in the preview','chk')}${LF('exp.proof','Add die lines to the print PDF (proof only)','chk')}</details></section>
+ ${LF('exp.proof','Add die lines to the print PDF (proof only)','chk')}</details></section>
  <section><details${S.layOpen&&S.layOpen.die?' open':''} data-sec="die"><summary><h2>Die file settings</h2></summary>
  <p class="hint">Spot color and layer names used in the die PDF, print PDF and DXF.</p>
  ${DTYPES.map(t=>LF('exp.spot.'+t,LTYPES[t].label,'txt')).join('')}${LF('exp.spot.marks','Reg marks','txt')}
@@ -1798,6 +1812,20 @@ $('#pImportIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';i
    if(p.marks)cv(p.marks,['size','dx','dy']);if(p.marks&&p.marks.extra)cv(p.marks.extra,['shift']);
    if(p.prog){for(const q in p.prog.minLen)p.prog.minLen[q]/=ptMM;for(const q in p.prog.interval)p.prog.interval[q]=p.prog.interval[q].map(v=>v/ptMM)}}
   p.id='p'+Date.now();p.builtIn=false;p.marks=deepMerge(MK({}),p.marks||{});p.sep=p.sep||{enabled:false};PROFILES.push(p);editing=clone(p);saveProfiles();fillPSel();renderPForm();toast('Imported '+p.name)}catch(err){toast('Import failed: '+err.message)}};
+/* ---------- canvas view toggles (design and sheet layout) ---------- */
+function renderVtog(){const el=$('#vtog');if(!el)return;const lay=view==='layout',sh=lay?S.lay.show:S.dview,dv=S.dview;
+ const B=(k,t,tip)=>`<button data-v="${k}" aria-pressed="${sh[k]!==false}" title="${tip}"><i></i>${t}</button>`;
+ let h=`<div class="grp" role="group" aria-label="Layers">${B('art','Artwork',art?'Show the artwork':'Add artwork to see it here')}${B('die','Die lines','Cut, crease, perf and emboss lines')}${lay?B('marks','Marks','Registration marks, crop marks, job info line')+B('guides','Guides','Margins, presses and separation units'):''}</div>`;
+ if(art){h+=`<div class="grp"><button data-v="move" aria-pressed="${!!dv.move}" title="Drag on the canvas to line the artwork up with the die line">✥ Move art</button></div>`;if(!lay)h+=`<label class="op">Art<input type="range" min="0.2" max="1" step="0.05" value="${dv.op}" data-v="op" aria-label="Artwork opacity"></label>`}
+ h+=`<div class="grp">${art?`<button data-v="artx" title="Remove ${esc(art.name)}">✕ Art</button>`:''}<button data-v="artadd" title="Add the artwork PDF (same size as the flat design)">${art?'Replace art':'＋ Artwork PDF'}</button></div>`;
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}stage.classList.toggle('movingart',!!(art&&dv.move))}
+$('#vtog').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const k=b.dataset.v,lay=view==='layout',sh=lay?S.lay.show:S.dview;
+ if(k==='artadd'){$('#artIn2').click();return}
+ if(k==='artx'){art=null;S.dview.move=false;if(lay)renderLayout();save();draw();return}
+ if(k==='move'){S.dview.move=!S.dview.move;if(S.dview.move&&!sh.art)sh.art=true;toast(S.dview.move?'Drag on the canvas to move the artwork. Hold Shift to move straight.':'Artwork position saved');save();draw();return}
+ sh[k]=sh[k]===false;if(k==='art'&&sh.art&&!art)$('#artIn2').click();save();draw()});
+$('#vtog').addEventListener('input',e=>{if(e.target.dataset.v==='op'){S.dview.op=+e.target.value;const im=svg.querySelector('image');if(im)im.setAttribute('opacity',S.dview.op);save()}});
+$('#artIn2').addEventListener('change',e=>{loadArt(e.target).then(()=>draw())});
 window.__lay={get LY(){return LY},get S(){return S},computeLayout,KIND,model,render3,gen,DEF,TPL};
 $$('#pModal [data-close]').forEach(b=>b.onclick=()=>{$('#pModal').hidden=true});
 $('#pModal').addEventListener('keydown',e=>{if(e.key==='Escape')$('#pModal').hidden=true});
@@ -1844,7 +1872,7 @@ function showHome(){document.body.classList.remove('admin');document.body.classL
  const rb=$('#resumeBtn');if(rb)rb.onclick=()=>go(S.tpl);filterGal();document.title='Dieline Studio'}
 function route(){const h=location.hash.slice(1);if(h==='admin'){showAdmin();return}document.body.classList.remove('admin');if(TPL[h]){openTpl(h);document.title=TPL[h].name+' · Dieline Studio'}else showHome()}
 /* ---------- admin: catalog editor ---------- */
-const snapS=()=>{const o=JSON.parse(JSON.stringify(S));for(const k of['tpl','view','lay','layOpen','unit','labels'])delete o[k];return o};
+const snapS=()=>{const o=JSON.parse(JSON.stringify(S));for(const k of['tpl','view','lay','layOpen','unit','labels','dview'])delete o[k];return o};
 const baseOf=k=>TPL[k]&&TPL[k].custom?TPL[k].base:k;
 const GNAME={b:'Boxes and cartons',s:'Shaped boxes',g:'Geometric',p:'Folders and print'};
 let adminQ='',adminPre=null;
