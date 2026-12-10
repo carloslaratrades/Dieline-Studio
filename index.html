@@ -13,7 +13,7 @@
    LAYOUT: controls column left, drafting table right, folded preview + yield underneath */
 :root{color-scheme:light dark;
 --bg:light-dark(#e6eaee,#111316);--panel:light-dark(#ffffff,#1a1d21);--ink:light-dark(#15171a,#e9ecef);--mute:light-dark(#5b646e,#9aa3ad);--line:light-dark(#d3d9df,#2c3137);
---board:light-dark(#fbfaf7,#16181b);--grid:light-dark(#e7e3da,#24282d);--cut:light-dark(#e2231a,#ff5a4f);--crease:light-dark(#1f6fd1,#5ba3ff);--perf:light-dark(#178a4a,#3fcf7f);--glue:light-dark(#f3d27a,#7a6320);--win:light-dark(#cfe3f7,#23384d);--emb:light-dark(#b0168f,#ff6ad5);--lbl:light-dark(#9aa0a8,#6d7580);--face:light-dark(#f6f3ec,#2a2e33);--acc:#e2231a}
+--board:light-dark(#fbfaf7,#16181b);--grid:light-dark(#e7e3da,#24282d);--cut:light-dark(#e2231a,#ff5a4f);--crease:light-dark(#1f6fd1,#5ba3ff);--fold:light-dark(#1f9d55,#3ddc84);--perf:light-dark(#e07a00,#ffa53a);--glue:light-dark(#f3d27a,#7a6320);--win:light-dark(#cfe3f7,#23384d);--emb:light-dark(#b0168f,#ff6ad5);--lbl:light-dark(#9aa0a8,#6d7580);--face:light-dark(#f6f3ec,#2a2e33);--acc:#e2231a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -54,7 +54,7 @@ body.admin .app,body.admin .ex,body.admin #home{display:none!important}body:not(
 .gcard b{font:600 16px "Inter Tight",Inter,sans-serif;margin:6px 4px 0}.gd{font-size:13px;color:var(--mute);margin:0 4px;line-height:1.35}
 .art{display:block;height:170px;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,light-dark(#e9e4da,#24272b),var(--board) 70%);position:relative;overflow:hidden}
 .art,.art *{pointer-events:none}.art svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
-.art .die path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}.art .die .c{stroke:var(--cut)}.art .die .k{stroke:var(--crease);opacity:.6}
+.art .die path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}.art .die .c{stroke:var(--cut)}.art .die .k{stroke:var(--fold);opacity:.7}
 .gal .die{display:none}.gal.dieview .die{display:block}.gal.dieview .m3{display:none}
 .empty{padding:30px 0}.ghead{font-size:18px;color:var(--ink);margin:6px 0 12px}#gal{margin-top:0}#popWrap .gal{margin-bottom:26px}
 .crumb{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.back{color:var(--crease)!important;padding:0!important;margin-bottom:6px}
@@ -64,7 +64,7 @@ body.admin .app,body.admin .ex,body.admin #home{display:none!important}body:not(
 @media(prefers-reduced-motion:reduce){.gcard{transition:none}}
 .tp{display:grid;gap:4px;justify-items:center;align-content:start;padding:8px 6px;border:1px solid var(--line);border-radius:8px;background:var(--board);font-size:12px;line-height:1.2;text-align:center;min-height:96px}
 .tp svg{width:100%;height:54px}.tp svg path{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
-.tp .c{stroke:var(--cut)}.tp .k{stroke:var(--crease);opacity:.6}
+.tp .c{stroke:var(--cut)}.tp .k{stroke:var(--fold);opacity:.7}
 .tp[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.row h2{margin:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -90,7 +90,7 @@ main{padding:16px;display:grid;gap:16px;align-content:start}
 .stage.drag{cursor:grabbing}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gl{fill:none;stroke:var(--grid)}.glue path{fill:var(--glue);fill-opacity:.5}.wfill path{fill:var(--win)}
-.cut path{fill:none;stroke:var(--cut);stroke-linejoin:round;stroke-linecap:round}.crease path{fill:none;stroke:var(--crease)}.perf path{fill:none;stroke:var(--perf)}.hit{fill:transparent;stroke:transparent;cursor:move;pointer-events:all}.hit:hover,.hit.on{stroke:var(--acc);fill:var(--acc);fill-opacity:.08}
+.cut path{fill:none;stroke:var(--cut);stroke-linejoin:round;stroke-linecap:round}.crease path{fill:none;stroke:var(--fold)}.perf path{fill:none;stroke:var(--perf)}.hit{fill:transparent;stroke:transparent;cursor:move;pointer-events:all}.hit:hover,.hit.on{stroke:var(--acc);fill:var(--acc);fill-opacity:.08}
 .dtip{position:absolute;right:12px;top:58px;background:var(--ink);color:var(--panel);border-radius:8px;padding:5px 10px;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
 .emb path{fill:var(--emb);fill-opacity:.18;stroke:var(--emb)}
 .lbl text{fill:var(--lbl);font-family:Inter,sans-serif;font-weight:500;text-anchor:middle;dominant-baseline:middle}
@@ -106,7 +106,7 @@ main{padding:16px;display:grid;gap:16px;align-content:start}
 .chip b{font-weight:600;font-variant-numeric:tabular-nums}
 .legend{position:absolute;left:12px;bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:calc(100% - 190px)}
 .sw{display:inline-block;width:22px;vertical-align:middle;margin-right:5px}
-.sw.c{border-top:2px solid var(--cut)}.sw.k{border-top:2px dashed var(--crease)}.sw.p{border-top:2px dotted var(--perf)}.sw.g{height:10px;background:var(--glue);opacity:.7;width:14px}.sw.w{height:10px;background:var(--win);width:14px}.sw.e{height:10px;width:14px;border:1.5px solid var(--emb)}
+.sw.c{border-top:2px solid var(--cut)}.sw.k{border-top:2px solid var(--fold)}.sw.p{border-top:2px dotted var(--perf)}.sw.g{height:10px;background:var(--glue);opacity:.7;width:14px}.sw.w{height:10px;background:var(--win);width:14px}.sw.e{height:10px;width:14px;border:1.5px solid var(--emb)}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .zoom button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600}
 .below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
@@ -258,7 +258,7 @@ body.lay .below,body.lay .legend,body.lay .ex,body.lay .rotb{display:none}.zoom 
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],PI=Math.PI;
-const TD=['Length','Width','Height'],TU=['t','inside','glue','tuck','dust',['radius','Tuck corner radius']];
+const TD=['Front/Back','Sides','Height'],TU=['t','inside','glue','tuck','dust',['radius','Tuck corner radius']];
 const TPL={
  rte:{g:'b',name:'Reverse tuck end',kind:'tube',top:['none','dust','tuck','dust'],bot:['tuck','dust','none','dust'],use:TU,dims:TD,def:{L:60,W:30,H:120,radius:6}},
  ste:{g:'b',name:'Straight tuck end',kind:'tube',top:['none','dust','tuck','dust'],bot:['none','dust','tuck','dust'],use:TU,dims:TD,def:{L:60,W:30,H:120,radius:6}},
@@ -943,7 +943,7 @@ function setVB(){const r=stage.getBoundingClientRect();if(!r.width)return;const 
  svg.querySelectorAll('[data-sw]').forEach(e=>{e.setAttribute('stroke-width',e.dataset.sw/k);if(e.dataset.da)e.setAttribute('stroke-dasharray',e.dataset.da.split(' ').map(v=>v/k).join(' '))});svg.querySelectorAll('[data-fs]').forEach(e=>e.setAttribute('font-size',e.dataset.fs/k));
  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
  const gK=$('#gK'),gC=$('#gC'),gP=$('#gP'),gl=svg.querySelector('.gl');
- if(gK)gK.setAttribute('stroke-width',1.6/k);if(gC){gC.setAttribute('stroke-width',1.4/k);gC.setAttribute('stroke-dasharray',`${6/k} ${4/k}`)}
+ if(gK)gK.setAttribute('stroke-width',1.6/k);if(gC){gC.setAttribute('stroke-width',1.5/k);gC.removeAttribute('stroke-dasharray')}
  if(gP){gP.setAttribute('stroke-width',1.8/k);gP.setAttribute('stroke-dasharray',`${2/k} ${3/k}`)}const gF=$('#gF');if(gF)gF.setAttribute('stroke-width',1.6/k);const gE=$('#gE');if(gE)gE.setAttribute('stroke-width',1.2/k);const gH=$('#hits');if(gH){gH.setAttribute('stroke-width',2/k);gH.setAttribute('stroke-dasharray',`${5/k} ${3/k}`)}if(gl)gl.setAttribute('stroke-width',1/k)}
 function fit(){const r=stage.getBoundingClientRect();if(!r.width||!geo)return;const E=view==='layout'?{w:S.lay.sheetW,h:S.lay.sheetH+30,y0:-26}:{w:geo.w,h:geo.h,y0:0};
  const top=r.width<600?12:56,bot=r.width<600?12:56,sc=Math.min(r.width*0.94/E.w,Math.max(40,r.height-top-bot)*0.96/E.h),w=r.width/sc,h=r.height/sc;
@@ -1033,7 +1033,7 @@ const saveProfiles=()=>{try{localStorage.setItem('dieline-profiles',JSON.stringi
 const LSHEETS=[['20 × 28 in',508,711.2],['20 × 26 in',508,660.4],['19 × 25 in',482.6,635],['B2 500 × 707 mm',500,707],['A2 420 × 594 mm',420,594],['520 × 720 mm',520,720],['530 × 750 mm (DSM-1000 max)',530,750],
  ['12 × 18 in',304.8,457.2],['13 × 19 in',330.2,482.6],['13 × 20 in',330.2,508],['13 × 26 in',330.2,660.4],['14.33 × 20.5 in',364,520.7],['11 × 17 in (Tabloid)',279.4,431.8],['8.5 × 11 in (Letter)',215.9,279.4],
  ['SRA3 320 × 450 mm',320,450],['330 × 483 mm',330,483],['A3 297 × 420 mm',297,420],['SRA4 225 × 320 mm',225,320],['A4 210 × 297 mm',210,297]];
-const LDEF=()=>{const m=DEF_PROFILES[0];return{v:2,machine:'dsm1000',mode:'diecut',sheetW:m.defSheetW,sheetH:m.defSheetH,rot:'auto',presses:'auto',cols:0,rows:0,gx:3,gy:3,
+const LDEF=()=>{const m=DEF_PROFILES[0];return{v:2,machine:'dsm1000',mode:'diecut',sheetW:m.defSheetW,sheetH:m.defSheetH,rot:'auto',presses:'auto',nest:'off',cols:0,rows:0,gx:3,gy:3,
  m:{lead:10,trail:10,left:10,right:33},alignX:'right',alignY:'center',qty:0,sepExtra:false,gsm:'',caliper:'',speedIdx:0,bleed:3.175,dedupe:true,artX:0,artY:0,artBox:'trim',job:'',
  marks:clone(m.marks),exp:{spot:{cut:'CUT',crease:'CREASE',perf:'PERF',emboss:'EMBOSS',deboss:'DEBOSS',marks:'REG_MARKS'},dxfUnits:'mm',perfSpec:'',notes:'',dxfMarks:true,dxfSheet:true,proof:false,extras:{holes:true,feed:true,wavy:true}},
  show:{art:true,die:true,marks:true,guides:true}}};
@@ -1083,10 +1083,78 @@ function impose(J){const{W,H,m,gx,gy,iw,ih}=J,availW=W-m.left-m.right,availH=H-m
  const cols=pick.c,rowsPer=pick.r,P=pick.P,rows=rowsPer*P,bw=cols*pick.w+Math.max(0,cols-1)*gx,bh=rows*pick.h+Math.max(0,rows-1)*gy;
  let bx=m.left+(availW-bw)/2;if(J.alignX==='left')bx=m.left;if(J.alignX==='right')bx=W-m.right-bw;
  const by=J.alignY==='lead'?m.lead:J.alignY==='trail'?H-m.trail-bh:m.lead+(availH-bh)/2;
- const placements=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=bx+c*(pick.w+gx),y=by+r*(pick.h+gy);placements.push({r,c,press:Math.floor(r/Math.max(1,rowsPer)),cell:[x,y,x+pick.w,y+pick.h]})}
+ const placements=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=bx+c*(pick.w+gx),y=by+r*(pick.h+gy);placements.push({r,c,press:Math.floor(r/Math.max(1,rowsPer)),cell:[x,y,x+pick.w,y+pick.h],m:placeM(pick.rot,x,y,iw,ih)})}
  const pressBlocks=[];for(let p=0;p<P;p++){const cs=placements.filter(q=>q.press===p).map(q=>q.cell);if(cs.length)pressBlocks.push([Math.min(...cs.map(c=>c[0])),Math.min(...cs.map(c=>c[1])),Math.max(...cs.map(c=>c[2])),Math.max(...cs.map(c=>c[3]))])}
  return{rot:pick.rot,cols,rows,rowsPer,presses:P,interval:P>1?rowsPer*(pick.h+gy):0,intervalForced:pick.intervalForced,pressBlocks,maxCols:pick.geoC,maxRows:pick.geoR,autoCols:pick.c,autoRows:pick.r,
   sheetN:pick.sheetN,limitedBy:pick.limitedBy,cellW:pick.w,cellH:pick.h,block:[bx,by,bx+bw,by+bh],availW,availH,placements}}
+
+/* ---------- nesting: every other item turned 180° so the shapes interlock ----------
+   Works from the item's cut outline profile. pattern(): pairs A, B(180°) along x with B shifted s across; rows stack at pitch R.
+   Direction 'y' runs the same maths on the item with x and y swapped. */
+const placeM=(rot,x,y,iw,ih)=>rot===90?[0,1,-1,0,x+ih,y]:rot===180?[-1,0,0,-1,x+iw,y+ih]:rot===270?[0,-1,1,0,x,y+iw]:[1,0,0,1,x,y];
+const mApply=(m,[a,b])=>[m[0]*a+m[2]*b+m[4],m[1]*a+m[3]*b+m[5]];
+function chainLoops(paths,tol=0.05){const P=paths.filter(p=>p.length>1).map(p=>p.slice()),eq=(a,b)=>Math.abs(a[0]-b[0])<tol&&Math.abs(a[1]-b[1])<tol,loops=[];
+ while(P.length){let cur=P.shift(),grew=true;while(grew&&!(cur.length>3&&eq(cur[0],cur[cur.length-1]))){grew=false;const e=cur[cur.length-1];
+   for(let i=0;i<P.length;i++){const q=P[i];if(eq(q[0],e)){cur=cur.concat(q.slice(1));P.splice(i,1);grew=true;break}if(eq(q[q.length-1],e)){cur=cur.concat(q.slice(0,-1).reverse());P.splice(i,1);grew=true;break}}}
+  if(cur.length>3&&eq(cur[0],cur[cur.length-1]))loops.push(cur)}
+ const ar=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return Math.abs(a/2)};
+ return loops.sort((a,b)=>ar(b)-ar(a))}
+function nestProfiles(segs,w,h,q){const nx=Math.ceil(w/q)+1,ny=Math.ceil(h/q)+1,Lx=new Float64Array(ny).fill(1e9),Rx=new Float64Array(ny).fill(-1e9),Ty=new Float64Array(nx).fill(1e9),By=new Float64Array(nx).fill(-1e9);
+ const add=(x,y)=>{const i=Math.min(ny-1,Math.max(0,Math.floor(y/q))),k=Math.min(nx-1,Math.max(0,Math.floor(x/q)));if(x<Lx[i])Lx[i]=x;if(x>Rx[i])Rx[i]=x;if(y<Ty[k])Ty[k]=y;if(y>By[k])By[k]=y};
+ for(const p of segs)for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(q/2)));for(let t=0;t<=n;t++)add(a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n)}
+ const fill=(A,B)=>{for(let i=0;i<A.length;i++)if(A[i]>B[i]){let j=1;while(j<A.length){const a=i-j,b=i+j;if(a>=0&&A[a]<=B[a]){A[i]=A[a];B[i]=B[a];break}if(b<A.length&&A[b]<=B[b]){A[i]=A[b];B[i]=B[b];break}j++}}};
+ fill(Lx,Rx);fill(Ty,By);return{Lx,Rx,Ty,By,nx,ny}}
+const dil=(A,g,mx)=>{const o=new Float64Array(A.length);for(let i=0;i<A.length;i++){let v=mx?-1e9:1e9;for(let j=Math.max(0,i-g);j<=Math.min(A.length-1,i+g);j++)v=mx?Math.max(v,A[j]):Math.min(v,A[j]);o[i]=v}return o};
+function nestPatterns(segs,w,h,gA,gR){const q=Math.max(0.25,Math.max(w,h)/700),pf=nestProfiles(segs,w,h,q),{Lx,Rx,Ty,By,nx,ny}=pf;
+ const LxB=Lx.map((_,i)=>w-Rx[ny-1-i]),RxB=Lx.map((_,i)=>w-Lx[ny-1-i]),TyB=Ty.map((_,k)=>h-By[nx-1-k]),ByB=Ty.map((_,k)=>h-Ty[nx-1-k]);
+ const gb=Math.ceil(gR/q),RxD=dil(Rx,gb,true),RxBD=dil(RxB,gb,true),out=[],step=Math.max(q,Math.round(h/48/q)*q);
+ for(let s=-h*0.8;s<=h*0.8+1e-9;s+=step){const sb=Math.round(s/q),ss=sb*q;let dAB=-1e9,dBA=-1e9;
+  for(let i=0;i<ny;i++){const j=i-sb;if(j<0||j>=ny)continue;dAB=Math.max(dAB,RxD[i]-LxB[j]);dBA=Math.max(dBA,RxBD[j]-Lx[i])}
+  if(dAB<-1e8)continue;dAB+=gA;dBA+=gA;dAB=Math.max(dAB,1);dBA=Math.max(dBA,1);const P=dAB+dBA;if(P>2*w+2*gA+1e-6)continue;
+  // stack identical rows: vertical profile of the row over one period
+  const nb=Math.ceil(P/q)+1,top=new Float64Array(nb).fill(1e9),bot=new Float64Array(nb).fill(-1e9),gbx=Math.ceil(gA/q);
+  const put=(x0,y0,T,B)=>{for(let k=0;k<nx;k++){const x=x0+k*q;let b=Math.floor(((x%P)+P)%P/q);if(b>=nb)b=nb-1;if(T[k]+y0<top[b])top[b]=T[k]+y0;if(B[k]+y0>bot[b])bot[b]=B[k]+y0}};
+  for(let kk=-2;kk<=2;kk++){put(kk*P,0,Ty,By);put(kk*P+dAB,ss,TyB,ByB)}
+  const botD=dil(bot,gbx,true);let R=-1e9;for(let b=0;b<nb;b++)if(top[b]<1e8)R=Math.max(R,botD[b]-top[b]);for(let b=0;b<nb;b++)if(top[b]>1e8)R=Math.max(R,0);R+=gR;
+  const rowTop=Math.min(0,ss),rowH=Math.max(h,h+ss)-rowTop;out.push({s:ss,dAB,P,R,rowTop,rowH,dens:(2*w*h)/(P*R)})}
+ out.sort((a,b)=>b.dens-a.dens);const best=out.slice(0,8);const z=out.find(o=>Math.abs(o.s)<1e-9);if(z&&!best.includes(z))best.push(z);return best}
+function nestImpose(J,segs){const{W,H,m}=J,availW=W-m.left-m.right,availH=H-m.lead-m.trail,limW=J.maxBlockW>0?Math.min(availW,J.maxBlockW):availW,limH=J.maxBlockH>0?Math.min(availH,J.maxBlockH):availH;
+ const prog=J.prog,Ps=prog?(J.presses==='auto'||J.presses==null?[1,2,3]:[+J.presses]):[1];let best=null;
+ const rots=J.rot==='auto'?[0,90]:[+J.rot||0],dirs=J.nest==='x'?['x']:J.nest==='y'?['y']:['x','y'];
+ for(const rot of rots){const iw=rot?J.ih:J.iw,ih=rot?J.iw:J.ih,base=segs.map(p=>p.map(([a,b])=>rot?[J.ih-b,a]:[a,b]));
+  for(const dir of dirs){const sw=dir==='y',S2=sw?base.map(p=>p.map(([a,b])=>[b,a])):base,w=sw?ih:iw,h=sw?iw:ih,gA=sw?J.gy:J.gx,gR=sw?J.gx:J.gy;
+   for(const pt of nestPatterns(S2,w,h,gA,gR)){
+    // along = items in the pair direction, cross = rows. In 'y' the pair direction is the feed.
+    const posA=i=>Math.floor(i/2)*pt.P+(i%2)*pt.dAB,lenA=c=>c<1?0:posA(c-1)+w,lenR=(r,c)=>r<1?0:(r-1)*pt.R+(c>1?pt.rowH:h);
+    const limA=sw?limH:limW,limR=sw?limW:limH,totA=sw?availH:availW,totR=sw?availW:availH;
+    let cMax=0;while(lenA(cMax+1)<=limA+1e-6&&cMax<400)cMax++;
+    for(const P of Ps){if(P>1&&H<(prog.minLen[P]||0)-0.5)continue;
+     if(!sw){let rMaxT=0;while(lenR(rMaxT+1,2)<=totR+1e-6&&rMaxT<400)rMaxT++;
+      const cs=J.cols>0?[J.cols]:rng(cMax);for(const c of cs){let rP=0;while(lenR(rP+1,c)<=limR+1e-6&&rP<400)rP++;const rM=J.rows>0?J.rows:Math.min(rP,Math.floor(rMaxT/P));
+       for(const r of (J.rows>0?[J.rows]:rng(rM))){if(J.maxN>0&&c*r>J.maxN)continue;const I=r*pt.R;if(P>1){const iv=prog.interval[P];if(iv&&(I<iv[0]-0.5||I>iv[1]+0.5))continue}
+        const n=c*r*P,sc=[n,-P,-(lenA(c)*lenR(r*P,c))];if(!best||sc[0]>best.sc[0]||(sc[0]===best.sc[0]&&(sc[1]>best.sc[1]||(sc[1]===best.sc[1]&&sc[2]>best.sc[2]))))best={sc,rot,dir,pt,c,r,P,iw,ih,w,h,cMax,rP}}}}
+     else{// pairs run along the feed: a press must hold an even count along the feed so every press is the same die
+      let aT=0;while(lenA(aT+1)<=totA+1e-6&&aT<400)aT++;let rMx=0;while(lenR(rMx+1,2)<=limR+1e-6&&rMx<400)rMx++;
+      const cs=J.cols>0?[J.cols]:rng(rMx);for(const c of cs){const aM=J.rows>0?J.rows:Math.min(cMax,Math.floor(aT/P));
+       for(const a of (J.rows>0?[J.rows]:rng(aM))){if(P>1&&a%2)continue;if(J.maxN>0&&c*a>J.maxN)continue;if(lenA(a*P)>totA+1e-6)continue;const I=(a/2)*pt.P;if(P>1){const iv=prog.interval[P];if(iv&&(I<iv[0]-0.5||I>iv[1]+0.5))continue}
+        const n=c*a*P,sc=[n,-P,-(lenA(a*P)*lenR(c,a))];if(!best||sc[0]>best.sc[0]||(sc[0]===best.sc[0]&&(sc[1]>best.sc[1]||(sc[1]===best.sc[1]&&sc[2]>best.sc[2]))))best={sc,rot,dir,pt,c,r:a,P,iw,ih,w,h,cMax:rMx,rP:cMax}}}}}}}}
+ if(!best)return null;
+ const{rot,dir,pt,c,r,P}=best,iw=J.iw,ih=J.ih,sw=dir==='y',w0=rot?ih:iw,h0=rot?iw:ih,pl=[];
+ // build in "pattern space" (u along the pair direction, v across), then map to the sheet
+ const nA=sw?r*P:c,nR=sw?c:r*P,posA=i=>Math.floor(i/2)*pt.P+(i%2)*pt.dAB,spanA=posA(nA-1)+(sw?h0:w0)*0+ (sw?w0*0:0);
+ const items=[];for(let j=0;j<nR;j++)for(let i=0;i<nA;i++){const isB=i%2===1,u=posA(i),v=j*pt.R+(isB?pt.s:0)-(nA>1?pt.rowTop:0);items.push({i,j,isB,u,v})}
+ const itemW=sw?h0:w0,itemH=sw?w0:h0;// in pattern space the item is w×h (as passed to nestPatterns)
+ const bwP=Math.max(...items.map(t=>t.u+best.w)),bhP=Math.max(...items.map(t=>t.v+best.h));
+ const BW=sw?bhP:bwP,BH=sw?bwP:bhP;
+ let bx=m.left+(availW-BW)/2;if(J.alignX==='left')bx=m.left;if(J.alignX==='right')bx=W-m.right-BW;
+ const by=J.alignY==='lead'?m.lead:J.alignY==='trail'?H-m.trail-BH:m.lead+(availH-BH)/2;
+ for(const t of items){const x=bx+(sw?t.v:t.u),y=by+(sw?t.u:t.v),rr=(rot+(t.isB?180:0))%360,cw=rot?ih:iw,ch=rot?iw:ih;
+  const row=sw?Math.floor(t.i/1):t.j,press=sw?Math.floor(t.i/r):Math.floor(t.j/r);
+  pl.push({r:sw?t.i:t.j,c:sw?t.j:t.i,press,nestB:t.isB,cell:[x,y,x+cw,y+ch],m:placeM(rr,x,y,J.iw,J.ih)})}
+ const pressBlocks=[];for(let p=0;p<P;p++){const cs=pl.filter(q=>q.press===p).map(q=>q.cell);if(cs.length)pressBlocks.push([Math.min(...cs.map(c=>c[0])),Math.min(...cs.map(c=>c[1])),Math.max(...cs.map(c=>c[2])),Math.max(...cs.map(c=>c[3]))])}
+ const cols=sw?c:c,rows=sw?r*P:r*P;
+ return{nested:true,nest:{dir,s:pt.s,dAB:pt.dAB,P:pt.P,R:pt.R},rot,cols:sw?c:c,rows:sw?r*P:r*P,rowsPer:r,presses:P,interval:P>1?(sw?(r/2)*pt.P:r*pt.R):0,pressBlocks,
+  maxCols:sw?best.cMax:best.cMax,maxRows:sw?best.rP:best.rP,autoCols:c,autoRows:r,sheetN:0,limitedBy:null,cellW:rot?ih:iw,cellH:rot?iw:ih,block:[bx,by,bx+BW,by+BH],availW,availH,placements:pl}}
 
 /* marks (DieLayout markPlacements / markPrims / dsmMarks / ud310Marks / cropMarkPrims / rotaryExtras), y from the lead edge */
 function markPlacements(sp,W,H,block){const box=sp.anchor==='block'?block:[0,0,W,H],s=sp.anchor==='block'?-1:1,h=sp.size/2;
@@ -1139,14 +1207,16 @@ const primsBox=ps=>ps.map(primBox).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a
 function cellClip(pl,lay,bleed,gx,gy){const[x0,y0,x1,y1]=pl.cell,bx=Math.min(bleed,gx/2),by=Math.min(bleed,gy/2);
  return[x0-(pl.c>0?bx:bleed),y0-(pl.r>0?by:bleed),x1+(pl.c<lay.cols-1?bx:bleed),y1+(pl.r<lay.rows-1?by:bleed)]}
 
+function artClips(pl,lay,c){const L=S.lay;if(!lay.nested||!c.outline){const r=cellClip(pl,lay,+L.bleed||0,L.gx,L.gy);return[[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]]]}
+ const b=Math.min(+L.bleed||0,Math.min(L.gx,L.gy)/2),base=c.outline.map(q=>mApply(pl.m,q)),out=[base];if(b>0.01)for(let k=0;k<12;k++){const a=k*Math.PI/6,dx=b*Math.cos(a),dy=b*Math.sin(a);out.push(base.map(([x,y])=>[x+dx,y+dy]))}return out}
 /* die line types */
-const LTYPES={cut:{label:'Cut',cmyk:[0,1,1,0],aci:1,col:'#E3262F',dash:null,rule:true},crease:{label:'Crease',cmyk:[1,0.55,0,0],aci:5,col:'#1F6FD1',dash:[3,1.5],rule:true},
- perf:{label:'Perforation',cmyk:[0.85,0,1,0.2],aci:3,col:'#178A4A',dash:[1,1],rule:true},emboss:{label:'Emboss',cmyk:[0,1,0,0],aci:6,col:'#B0168F',dash:null,rule:false},deboss:{label:'Deboss',cmyk:[0.6,0.9,0,0],aci:200,col:'#6B1BB0',dash:null,rule:false}};
+const LTYPES={cut:{label:'Cut',cmyk:[0,1,1,0],aci:1,col:'#E3262F',dash:null,rule:true},crease:{label:'Crease',cmyk:[0.85,0,1,0.1],aci:3,col:'#1F9D55',dash:null,rule:true},
+ perf:{label:'Perforation',cmyk:[0,0.5,1,0],aci:30,col:'#E07A00',dash:[1,1],rule:true},emboss:{label:'Emboss',cmyk:[0,1,0,0],aci:6,col:'#B0168F',dash:null,rule:false},deboss:{label:'Deboss',cmyk:[0.6,0.9,0,0],aci:200,col:'#6B1BB0',dash:null,rule:false}};
 const DTYPES=Object.keys(LTYPES);
 const ltStyle=t=>{const dc=machine().dieColors||{},o=dc[t];return{cmyk:o?o.cmyk:LTYPES[t].cmyk,aci:o?o.aci:LTYPES[t].aci,dash:o&&o.dash!==undefined?(o.dash?o.dash.map(v=>v*PT):null):LTYPES[t].dash}};
 const itemTypes=()=>({cut:geo.cut,crease:geo.crease,perf:[...geo.perf,...(geo.fperfL||[])],emboss:geo.emb.filter(q=>q.kind!=='deboss'),deboss:geo.emb.filter(q=>q.kind==='deboss')});
 function placeTypes(T,pls,lay,dedupe){const iw=geo.w,ih=geo.h,out={};let removed=0;
- for(const t of DTYPES){out[t]=[];for(const pl of pls){const x=pl.cell[0],y=pl.cell[1],f=lay.rot?([a,b])=>[x+(ih-b),y+a]:([a,b])=>[x+a,y+b];for(const p of T[t])out[t].push(p.map(f))}}
+ for(const t of DTYPES){out[t]=[];for(const pl of pls){const f=q=>mApply(pl.m,q);for(const p of T[t])out[t].push(p.map(f))}}
  if(dedupe)for(const t of['cut','crease','perf']){const seen=new Set(),r=v=>Math.round(v*50)/50,res=[];
   for(const p of out[t]){let run=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],k1=r(a[0])+','+r(a[1])+';'+r(b[0])+','+r(b[1]),k2=r(b[0])+','+r(b[1])+';'+r(a[0])+','+r(a[1]);
     if(seen.has(k1)||seen.has(k2)){removed++;if(run.length>1)res.push(run);run=[b]}else{seen.add(k1);run.push(b)}}if(run.length>1)res.push(run)}out[t]=res}
@@ -1164,7 +1234,11 @@ function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.
  if(Mc.prog){J.prog=Mc.prog;J.presses=L.presses}
  if(sepOn&&m.sep.minItemLen)J.minCellH=m.sep.minItemLen;if(sepOn&&m.sep.minItemW)J.minCellW=m.sep.minItemW;if(sepOn&&m.sep.units&&m.sep.unitPitch)J.minPitch=m.sep.unitPitch;
  if(m.maxRuleLen>0&&perItem>0)J.maxN=Math.max(1,Math.floor(m.maxRuleLen/perItem));
- const lay=impose(J);out.job=J;out.lay=lay;const n=lay.cols*lay.rows;
+ let lay=impose(J);
+ if(L.nest&&L.nest!=='off'&&!sepOn&&T.cut.length){try{const nl=nestImpose({...J,nest:L.nest==='across'?'x':L.nest==='along'?'y':'both'},T.cut);
+  if(nl){const nN=nl.cols*nl.rows,sN=lay.cols*lay.rows;if(L.nest!=='auto'||nN>sN){nl.sheetN=lay.sheetN;out.nestFrom=sN;lay=nl}else out.nestNoGain=true}}catch(e){console.warn(e)}}
+ out.outline=(chainLoops(T.cut)[0])||null;
+ out.job=J;out.lay=lay;const n=lay.cols*lay.rows;
  const all=placeTypes(T,lay.placements,lay,L.dedupe);out.byType=all.byType;out.dupRemoved=all.removed;
  if(lay.presses>1){out.dieByType=placeTypes(T,lay.placements.filter(p=>p.press===0),lay,L.dedupe).byType;out.ghostByType=placeTypes(T,lay.placements.filter(p=>p.press>0),lay,false).byType}else out.dieByType=out.byType;
  // marks
@@ -1181,9 +1255,13 @@ function computeLayout(){const L=S.lay,m=rules(),Mc=machine(),out={msgs:[]},W=L.
  if(n&&lay.presses>1){M('info',`Progressive pressing: the die holds ${lay.cols*lay.rowsPer} (${lay.cols} across × ${lay.rowsPer} down) and presses ${lay.presses} times per sheet, ${fmtU(lay.interval)} apart, for ${n} per sheet. The die files contain one press only.`);
   const iv=Mc.prog.interval[lay.presses];if(iv&&(lay.interval<iv[0]-0.5||lay.interval>iv[1]+0.5))M('err',`Press interval ${fmtU(lay.interval)} is outside the ${fmtU(iv[0])}–${fmtU(iv[1])} range the ${Mc.name} supports for ${lay.presses} presses. Change the rows per press.`);
   if(H<(Mc.prog.minLen[lay.presses]||0)-0.5)M('err',`${lay.presses} presses need a sheet at least ${fmtU(Mc.prog.minLen[lay.presses])} long.`);
-  if(lay.rows*lay.cellH+(lay.rows-1)*L.gy>lay.availH+0.5)M('err',`${lay.presses} presses of ${lay.rowsPer} rows do not fit along the sheet inside the margins.`)}
+  if(!lay.nested&&lay.rows*lay.cellH+(lay.rows-1)*L.gy>lay.availH+0.5)M('err',`${lay.presses} presses of ${lay.rowsPer} rows do not fit along the sheet inside the margins.`)}
  const auto=!+L.cols&&!+L.rows;
- if(n&&auto&&lay.limitedBy==='rule')M('info',`Limited to ${n}-up by blade length: each item uses ${mmR(perItem)} of rule and the die board allows ${mmR(m.maxRuleLen)} per press. The sheet itself would hold ${lay.sheetN}.${Mc.prog&&L.presses!=='auto'?' Set Presses to Auto to let progressive pressing fit more.':''}`);
+ if(n&&lay.nested)M('info',`Nested: every other piece is turned 180° so the shapes interlock ${lay.nest.dir==='x'?'across the sheet':'along the feed'}. ${n}-up${out.nestFrom!=null&&out.nestFrom!==n?` (a straight grid fits ${out.nestFrom})`:''}. Gaps between pieces stay at least ${fmtU(Math.min(L.gx,L.gy))}.`);
+ if(L.nest==='auto'&&out.nestNoGain&&n)M('info','Nesting would not fit more pieces on this sheet, so the straight grid is used.');
+ if(L.nest!=='off'&&sepOn)M('info','Nesting is off for waste separation: the separator needs straight gaps between pieces.');
+ if(n&&lay.nested&&art&&+L.bleed>Math.min(L.gx,L.gy)/2+0.01)M('info',`Nested pieces sit close together, so artwork bleed is trimmed to ${fmtU(Math.min(L.gx,L.gy)/2)} around each piece. Widen the gaps for more bleed.`);
+ if(n&&auto&&!lay.nested&&lay.limitedBy==='rule')M('info',`Limited to ${n}-up by blade length: each item uses ${mmR(perItem)} of rule and the die board allows ${mmR(m.maxRuleLen)} per press. The sheet itself would hold ${lay.sheetN}.${Mc.prog&&L.presses!=='auto'?' Set Presses to Auto to let progressive pressing fit more.':''}`);
  else if(n&&auto&&lay.limitedBy==='units')M('info',`Limited to ${lay.cols} across by the number of separation units. The sheet itself would hold ${lay.sheetN}.`);
  else if(n&&auto&&lay.limitedBy==='area')M('info',`Limited to ${n}-up by the ${fmtWH(m.maxCutW,m.maxCutH)} max cutting area. The sheet itself would hold ${lay.sheetN}.`);
  if(!n)M('err',`Nothing fits. The item (${fmtWH(geo.w,geo.h)}) plus margins is larger than the sheet: try a bigger sheet, smaller margins, or the other orientation.`);
@@ -1417,16 +1495,16 @@ $('#addWin').onclick=()=>{const q=[...geo.panels].sort((a,b)=>b.w*b.h-a.w*a.h)[0
 
 /* ---------- exports ---------- */
 const base=()=>`${S.tpl}-${dimsText('x')}${S.unit}${+S.drot?'-rot'+S.drot:''}`;
-const info=()=>`Dieline Studio - ${TPL[S.tpl].name} - ${dimsText(' x ')} ${S.unit} - flat ${fmt(geo.w)} x ${fmt(geo.h)} ${S.unit} - CUT red, CREASE blue dashed, PERF green, EMBOSS magenta - scale 1:1`;
+const info=()=>`Dieline Studio - ${TPL[S.tpl].name} - ${dimsText(' x ')} ${S.unit} - flat ${fmt(geo.w)} x ${fmt(geo.h)} ${S.unit} - CUT red, CREASE green, PERF orange dashed, EMBOSS magenta - scale 1:1`;
 function svgOut(o){const m=5,W=o.w+2*m,H=o.h+2*m;
  return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(3)}mm" height="${H.toFixed(3)}mm" viewBox="${-m} ${-m} ${W.toFixed(3)} ${H.toFixed(3)}">
 <desc>${esc(info())}</desc>
 <g id="GLUE" fill="#F3D27A" fill-opacity="0.45" stroke="none">${paths(o.glue,'Z')}</g>
 ${S.labels?`<g id="LABELS" font-family="Helvetica, Arial, sans-serif" fill="#8A8F98" text-anchor="middle" dominant-baseline="middle">${labelsSVG(o)}</g>`:''}
-<g id="CREASE" fill="none" stroke="#1F6FD1" stroke-width="0.25" stroke-dasharray="3 1.5">${paths(o.crease)}</g>
-${o.perf.length?`<g id="PERF" fill="none" stroke="#178A4A" stroke-width="0.25" stroke-dasharray="1 1">${paths(o.perf)}</g>`:''}
-${o.fperf.length?`<g id="FOLD_PERF" fill="none" stroke="#178A4A" stroke-width="0.25">${paths(o.fperf)}</g>`:''}
+<g id="CREASE" fill="none" stroke="#1F9D55" stroke-width="0.25">${paths(o.crease)}</g>
+${o.perf.length?`<g id="PERF" fill="none" stroke="#E07A00" stroke-width="0.25" stroke-dasharray="1 1">${paths(o.perf)}</g>`:''}
+${o.fperf.length?`<g id="FOLD_PERF" fill="none" stroke="#E07A00" stroke-width="0.25">${paths(o.fperf)}</g>`:''}
 <g id="CUT" fill="none" stroke="#E2231A" stroke-width="0.25" stroke-linejoin="round">${paths(o.cut)}</g>
 ${o.emb.some(q=>q.kind!=='deboss')?`<g id="EMBOSS" fill="none" stroke="#B0168F" stroke-width="0.25">${paths(o.emb.filter(q=>q.kind!=='deboss'))}</g>`:''}${o.emb.some(q=>q.kind==='deboss')?`<g id="DEBOSS" fill="none" stroke="#6A1BB0" stroke-width="0.25">${paths(o.emb.filter(q=>q.kind==='deboss'))}</g>`:''}
 </svg>`}
@@ -1435,15 +1513,15 @@ function dxfOut(o){const u=S.unit==='in'?1/25.4:1,f=n=>(n*u).toFixed(4),E=[];
  seg(o.cut,'CUT');seg(o.crease,'CREASE');seg(o.perf,'PERF');seg(o.fperf,'PERF');seg(o.emb.filter(q=>q.kind!=='deboss'),'EMBOSS');seg(o.emb.filter(q=>q.kind==='deboss'),'DEBOSS');
  return `0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n${u===1?4:1}\n0\nENDSEC
 0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB
-0\nTABLE\n2\nLAYER\n70\n5\n0\nLAYER\n2\nEMBOSS\n70\n0\n62\n6\n6\nCONTINUOUS\n0\nLAYER\n2\nDEBOSS\n70\n0\n62\n200\n6\nCONTINUOUS\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n5\n6\nCONTINUOUS\n0\nLAYER\n2\nPERF\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC
+0\nTABLE\n2\nLAYER\n70\n5\n0\nLAYER\n2\nEMBOSS\n70\n0\n62\n6\n6\nCONTINUOUS\n0\nLAYER\n2\nDEBOSS\n70\n0\n62\n200\n6\nCONTINUOUS\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nLAYER\n2\nPERF\n70\n0\n62\n30\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC
 0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
 function pdfOut(o){const k=72/25.4,m=10,pw=(o.w+2*m)*k,ph=(o.h+2*m)*k,f=n=>n.toFixed(3);
  const P=ps=>ps.map(p=>p.map(([x,y],i)=>`${f(x)} ${f(y)} ${i?'l':'m'}`).join('\n')+'\nS').join('\n');
  const cs=`BT /F1 7 Tf ${f(m*k)} ${f(m*k*0.35)} Td (${info().replace(/[\\()]/g,'\\$&')}) Tj ET
 q ${f(k)} 0 0 ${f(-k)} ${f(m*k)} ${f(ph-m*k)} cm 0.25 w 1 J 1 j
-0.122 0.435 0.82 RG [3 1.5] 0 d
+0.122 0.616 0.333 RG [] 0 d
 ${P(o.crease)}
-0.09 0.541 0.29 RG [1 1] 0 d
+0.878 0.478 0 RG [1 1] 0 d
 ${P(o.perf)}
 [] 0 d
 ${P(o.fperf)}
@@ -1487,11 +1565,11 @@ $('#xCopy').onclick=async()=>{try{await navigator.clipboard.writeText(svgOut(geo
 
 /* ---------- sheet layout: preview ---------- */
 function drawLayout(){LY=computeLayout();const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,mg=L.m,sh=L.show,iw=geo.w,ih=geo.h,n=lay.cols*lay.rows;
- const tfm=pl=>lay.rot?`matrix(0 1 -1 0 ${(pl.cell[0]+ih).toFixed(3)} ${pl.cell[1].toFixed(3)})`:`translate(${pl.cell[0].toFixed(3)} ${pl.cell[1].toFixed(3)})`;
+ const tfm=pl=>`matrix(${pl.m.map(v=>+v.toFixed(4)).join(' ')})`;
  let defs='',artG='';
  if(art&&art.img&&sh.art&&n){const b=artBox(),v=art.img.view,x0=(v[0]-b.x)*PT+(+L.artX||0),y0=(b.y+b.h-v[3])*PT+(+L.artY||0);
   defs+=`<image id="artI" href="${art.img.url}" x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${((v[2]-v[0])*PT).toFixed(3)}" height="${((v[3]-v[1])*PT).toFixed(3)}" preserveAspectRatio="none"/>`;
-  lay.placements.forEach((pl,i)=>{const r=cellClip(pl,lay,+L.bleed||0,L.gx,L.gy);defs+=`<clipPath id="ac${i}"><rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}"/></clipPath>`;artG+=`<g clip-path="url(#ac${i})"><use href="#artI" transform="${tfm(pl)}"/></g>`})}
+  lay.placements.forEach((pl,i)=>{defs+=`<clipPath id="ac${i}">${artClips(pl,lay,c).map(q=>`<path d="${D(q)}Z"/>`).join('')}</clipPath>`;artG+=`<g clip-path="url(#ac${i})"><use href="#artI" transform="${tfm(pl)}"/></g>`})}
  else artG=`<g class="lcells">${lay.placements.map(pl=>`<rect x="${pl.cell[0]}" y="${pl.cell[1]}" width="${lay.cellW}" height="${lay.cellH}"${pl.press?' class="gh"':''}/>`).join('')}</g>`;
  const bt=c.byType,prim=q=>q.k==='fr'?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}"/>`:q.k==='fc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}"/>`:q.k==='sc'?`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`:`<path d="M${q.a}L${q.b}" style="fill:none;stroke:#111;stroke-width:${q.w}"/>`;
  const lab=(x,y,t,col,anchor='start')=>`<text x="${x}" y="${y}" data-fs="11" fill="${col}" text-anchor="${anchor}" font-weight="600">${esc(t)}</text>`;
@@ -1510,7 +1588,7 @@ function drawLayout(){LY=computeLayout();const c=LY,lay=c.lay,L=S.lay,W=L.sheetW
  svg.innerHTML=s;setVB();layChips();layChecks();layCR();layCard()}
 function layChips(){const c=LY,lay=c.lay,L=S.lay,m=rules(),n=lay.cols*lay.rows,q=+L.qty||0,sp=m.speeds?(m.speeds[L.speedIdx]||m.speeds[0])[1]:m.speed;
  const sheets=n&&q?Math.ceil(q/n):0,mins=sheets&&sp?sheets/sp*60:0;
- $('#chips').innerHTML=`<span class="chip">Up <b>${n}${lay.presses>1?` · die ${lay.cols*lay.rowsPer}-up`:''}${lay.limitedBy==='rule'&&!+L.cols&&!+L.rows?' · blade limit':''}</b></span><span class="chip">Layout <b>${lay.cols} × ${lay.rows}${lay.presses>1?' · '+lay.presses+' presses':''}${lay.rot?' · 90°':''}</b></span>`
+ $('#chips').innerHTML=`<span class="chip">Up <b>${n}${lay.presses>1?` · die ${lay.cols*lay.rowsPer}-up`:''}${lay.limitedBy==='rule'&&!+L.cols&&!+L.rows?' · blade limit':''}</b></span><span class="chip">Layout <b>${lay.cols} × ${lay.rows}${lay.presses>1?' · '+lay.presses+' presses':''}${lay.rot?' · 90°':''}${lay.nested?' · nested':''}</b></span>`
   +`<span class="chip">Sheet <b>${fmtWH(L.sheetW,L.sheetH)}</b></span>${c.used?`<span class="chip">Sheet use <b>${Math.round(c.used*100)}%</b></span>`:''}`
   +`<span class="chip${m.maxRuleLen>0&&c.ruleLen>m.maxRuleLen?' bad':''}">Blade${lay.presses>1?' / press':''} <b>${mmR(c.ruleLen)}${m.maxRuleLen>0?' of '+mmR(m.maxRuleLen):''}</b></span>`
   +(sheets?`<span class="chip">Sheets <b>${sheets.toLocaleString()}</b></span>`:'')+(mins?`<span class="chip">Run <b>${lay.presses>1?'≥ ':''}${mins<60?Math.max(1,Math.round(mins))+' min':(mins/60).toFixed(1)+' h'}</b></span>`:'')}
@@ -1554,6 +1632,7 @@ function renderLayout(){const L=S.lay,Mc=machine(),m=rules(),mk=L.marks,sep=hasS
  ${LF('sheetW','Width (across)')}${LF('sheetH','Length (feed direction)')}<button class="btn sm" id="lSwap">Swap width and length</button></section>
  <section><h2>Layout</h2>
  ${LF('rot','Orientation','sel',[['auto','Best fit (auto)'],['0','As designed'],['90','Rotated 90°']])}
+ ${isSep()?'':LF('nest','Nesting','sel',[['off','Off (straight grid)'],['auto','Auto (when it fits more)'],['across','Head-to-tail across the sheet'],['along','Head-to-tail along the feed']])}
  ${Mc.prog?LF('presses','Presses per sheet','sel',[['auto','Auto (most up)'],['1','1 press'],['2','2 presses (progressive)'],['3','3 presses (progressive)']]):''}
  <div id="lCR"></div>
  ${LF('gx','Gap across')}${LF('gy','Gap along feed')}${LF('m.lead','Lead margin')}${LF('m.trail','Trail margin')}${LF('m.left','Left margin')}${LF('m.right','Right margin'+(m.refSide==='right'?' (non-operator)':''))}
@@ -1590,7 +1669,7 @@ function onLay(e){const el=e.target,p=el.dataset&&el.dataset.l;if(!p)return;cons
  if(ty==='chk')v=el.checked;else if(ty==='txt')v=el.value;else if(el.tagName==='SELECT')v=ty==='int'?+el.value:el.value;
  else{if(el.value===''&&(ty==='gsm'||ty==='cal')){v=''}else{v=parseFloat(el.value);if(!isFinite(v)||v<0)return;if(ty==='len')v=fromU(v);else if(ty==='int')v=Math.round(v)}}
  if(p==='speedIdx')v=+v;lset(p,v);const L=S.lay;
- if(p==='rot'||p==='presses'){L.cols=0;L.rows=0}
+ if(p==='rot'||p==='presses'||p==='nest'){L.cols=0;L.rows=0}
  if(p==='marks.shape'&&v==='ud310'&&L.m.lead<25){L.m.lead=25;toast('Lead margin set to 25 mm for the UD-310 registration marks')}
  if(p==='sheetW'||p==='sheetH'){const k=LSHEETS.findIndex(q=>Math.abs(q[1]-L.sheetW)<0.6&&Math.abs(q[2]-L.sheetH)<0.6);$('#lSheet').value=k<0?'c':String(k)}
  if(['job','exp.perfSpec','exp.notes'].includes(p)||p.startsWith('exp.spot.')){save();if(p==='job')draw();return}
@@ -1677,7 +1756,7 @@ function diePDF(){const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,Mc=machine(
  const lens=c.lens,Lx=(W+6)/PT,top=H/PT-14,rows=[];const B=(t,s=7,b=false,col)=>rows.push({t,s,b,col});
  B(L.job||TPL[S.tpl].name,11,true);B(`Die layout - ${Mc.name}${hasSep(Mc)?' ('+rules().modeLabel+')':''}`,7.5);B(new Date().toLocaleDateString(),6.5);B('');
  B(`Sheet ${fmtWH(W,H)} (width across x length in feed)`);B(`Lead edge at the top - feed direction down`);
- B(`${lay.cols*lay.rows}-up: ${lay.cols} across x ${lay.rows} down${lay.rot?', rotated 90 deg':''}`);
+ B(`${lay.cols*lay.rows}-up: ${lay.cols} across x ${lay.rows} down${lay.rot?', rotated 90 deg':''}`);if(lay.nested)B('Nested: every other piece turned 180 deg',7,true);
  if(lay.presses>1)B(`Progressive pressing: ${lay.presses} presses, interval ${fmtU(lay.interval)}. Die = ${lay.cols*lay.rowsPer}-up (${lay.cols} x ${lay.rowsPer}).`,7,true);
  B(`Item ${fmtWH(lay.cellW,lay.cellH)} - ${TPL[S.tpl].name} ${dimsText(' x ')} ${S.unit}`);B(`Gaps ${fmtU(L.gx)} across, ${fmtU(L.gy)} along feed`);
  B(`Margins: lead ${fmtU(L.m.lead)}, trail ${fmtU(L.m.trail)}, left ${fmtU(L.m.left)}, right ${fmtU(L.m.right)}`);B('');
@@ -1696,7 +1775,7 @@ function diePDF(){const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,Mc=machine(
 function dieDXF(){const c=LY,L=S.lay,H=L.sheetH,W=L.sheetW,u=L.exp.dxfUnits==='in'?1/25.4:1,f=n=>(+(n*u).toFixed(5)).toString(),o=[],P=(a,b)=>{o.push(String(a),String(b))};
  const line=(a,b,ly)=>{P(0,'LINE');P(8,ly);P(10,f(a[0]));P(20,f(H-a[1]));P(30,0);P(11,f(b[0]));P(21,f(H-b[1]));P(31,0)},circ=(x,y,r,ly)=>{P(0,'CIRCLE');P(8,ly);P(10,f(x));P(20,f(H-y));P(30,0);P(40,f(r))};
  const dc=machine().dieColors||{},layers=[];
- for(const t of DTYPES)if(c.dieByType[t].length){const st=ltStyle(t);layers.push({name:L.exp.spot[t]||LTYPES[t].label.toUpperCase(),aci:st.aci,lt:dc[t]&&dc[t].dash!==undefined?(dc[t].dash?'DASHED':'CONTINUOUS'):(t==='perf'||t==='crease')?'DASHED':'CONTINUOUS',type:t})}
+ for(const t of DTYPES)if(c.dieByType[t].length){const st=ltStyle(t);layers.push({name:L.exp.spot[t]||LTYPES[t].label.toUpperCase(),aci:st.aci,lt:dc[t]&&dc[t].dash!==undefined?(dc[t].dash?'DASHED':'CONTINUOUS'):t==='perf'?'DASHED':'CONTINUOUS',type:t})}
  for(const e of c.extras)if(!layers.some(q=>q.name===e.layer))layers.push({name:e.layer,aci:e.aci,lt:'CONTINUOUS'});
  if(L.exp.dxfSheet)layers.push({name:'SHEET',aci:machine().sheetDashed?7:8,lt:machine().sheetDashed?'DASHED':'CONTINUOUS'});
  const mkL=L.exp.spot.marks||'REG_MARKS';if(L.exp.dxfMarks)layers.push({name:mkL,aci:7,lt:'CONTINUOUS'});
@@ -1715,14 +1794,14 @@ async function printPDF(){const c=LY,lay=c.lay,L=S.lay,W=L.sheetW,H=L.sheetH,sp=
  k+=markColorOps(sp)+'\n'+pPrims(c.markPrims.concat(c.cropPrims))+'\n';if(L.exp.proof)k+=dieOps(c.byType,sp,0.5*PT)+'\n';k+='Q\n';
  const slug=c.slugText?`BT /F1 6 Tf ${S.lay.marks.color==='reg'?`${sp.id('All',[1,1,1,1])} cs 1 scn`:'0 0 0 1 k'} ${f3(c.slugPos[0]/PT)} ${f3((H-c.slugPos[1])/PT)} Td ${pstr(c.slugText)} Tj ET\n`:'';
  if(!art||!window.PDFLib)return rawPDF2(W/PT,H/PT,k+slug,sp,(L.job||TPL[S.tpl].name)+' - print');
- const{PDFDocument,degrees,PDFName,pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=PDFLib,K=1/PT,doc=await PDFDocument.create(),page=doc.addPage([W*K,H*K]);
+ const{PDFDocument,PDFName,pushGraphicsState,popGraphicsState,clip,endPath,moveTo,lineTo,closePath,concatTransformationMatrix}=PDFLib,K=1/PT,doc=await PDFDocument.create(),page=doc.addPage([W*K,H*K]);
  doc.setTitle((L.job||TPL[S.tpl].name)+' - print');doc.setCreator('Dieline Studio');
  const src=await PDFDocument.load(art.bytes,{ignoreEncryption:true}),spg=src.getPage(0),mb=art.media,emb=await doc.embedPage(spg,{left:mb.x,bottom:mb.y,right:mb.x+mb.w,top:mb.y+mb.h});
  const b=artBox(),tx=b.x-mb.x,ty=b.y-mb.y,th=b.h,dx=(+L.artX||0)*K,dy=(+L.artY||0)*K;
- for(const pl of lay.placements){const r=cellClip(pl,lay,+L.bleed||0,L.gx,L.gy);page.pushOperators(pushGraphicsState(),rectangle(r[0]*K,(H-r[3])*K,(r[2]-r[0])*K,(r[3]-r[1])*K),clip(),endPath());
-  const cx=pl.cell[0]*K,cy=pl.cell[1]*K;
-  if(!lay.rot)page.drawPage(emb,{x:cx-tx+dx,y:H*K-cy-ty-th-dy});else page.drawPage(emb,{x:cx-ty-dy,y:H*K-cy+tx-dx,rotate:degrees(-90)});
-  page.pushOperators(popGraphicsState())}
+ const ax=+L.artX||0,ay=+L.artY||0,c1=ax-PT*tx,c2=PT*(ty+th)+ay;
+ for(const pl of lay.placements){const ops=[pushGraphicsState()];for(const q of artClips(pl,lay,c)){q.forEach(([x,y],i)=>ops.push((i?lineTo:moveTo)(x*K,(H-y)*K)));ops.push(closePath())}ops.push(clip(),endPath());
+  const m=pl.m;ops.push(concatTransformationMatrix(m[0],-m[1],-m[2],m[3],(m[0]*c1+m[2]*c2+m[4])*K,(H-m[1]*c1-m[3]*c2-m[5])*K));page.pushOperators(...ops);
+  page.drawPage(emb,{x:0,y:0});page.pushOperators(popGraphicsState())}
  const ctx=doc.context,res=page.node.Resources(),dict=(nm)=>{let d=res.lookup(PDFName.of(nm));if(!d){d=ctx.obj({});res.set(PDFName.of(nm),d)}return d};
  const csd=dict('ColorSpace');sp.list.forEach((q,i)=>csd.set(PDFName.of('CS'+i),ctx.obj([PDFName.of('Separation'),PDFName.of(asc(q.name)),PDFName.of('DeviceCMYK'),ctx.obj({FunctionType:2,Domain:[0,1],C0:[0,0,0,0],C1:q.cmyk,N:1})])));
  dict('ExtGState').set(PDFName.of('GSop'),ctx.obj({Type:'ExtGState',OP:true,op:true,OPM:1}));
@@ -1745,6 +1824,7 @@ function jobSheet(){const c=LY,lay=c.lay,L=S.lay,m=machine(),n=lay.cols*lay.rows
  return[`DIELINE STUDIO - JOB SHEET`,'',`Job: ${L.job||TPL[S.tpl].name}`,`Date: ${new Date().toLocaleString()}`,`Design: ${TPL[S.tpl].name} - ${dimsText(' x ')} ${S.unit} (flat ${fmtWH(geo.w,geo.h)})${+S.drot?', design rotated '+S.drot+' deg':''}`,
   `Machine: ${m.name}`,hasSep(m)?`Mode: ${rules().modeLabel}`:'',L.gsm||L.caliper?`Stock: ${L.gsm?L.gsm+' gsm':''}${L.caliper?' '+L.caliper+' mm':''}`:'',q&&n?`Quantity: ${q} pieces = ${Math.ceil(q/n)} sheets`:'',art?`Artwork: ${art.name}`:'','',
   `Sheet: ${fmtWH(L.sheetW,L.sheetH)} (width across x length in feed direction)`,`Layout: ${n}-up, ${lay.cols} across x ${lay.rows} down${lay.rot?', rotated 90 deg':''}`,
+  lay.nested?`Nesting: every other piece turned 180 deg, interlocked ${lay.nest.dir==='x'?'across the sheet':'along the feed'} (pair pitch ${fmtU(lay.nest.P)}, row pitch ${fmtU(lay.nest.R)})`:'',
   lay.presses>1?`Progressive pressing: ${lay.presses} presses per sheet, interval ${fmtU(lay.interval)}; die = ${lay.cols*lay.rowsPer}-up (${lay.cols} x ${lay.rowsPer})`:'',
   `Item: ${fmtWH(lay.cellW,lay.cellH)}`,`Gaps: ${fmtU(L.gx)} across, ${fmtU(L.gy)} along feed`,`Margins: lead ${fmtU(L.m.lead)}, trail ${fmtU(L.m.trail)}, left ${fmtU(L.m.left)}, right ${fmtU(L.m.right)}`,`Bleed: ${fmtU(+L.bleed||0)}`,'',
   lay.presses>1?'Die lines for ONE press (spot / layer name - paths - rule length):':'Die lines (spot / layer name - paths - total rule length):',
